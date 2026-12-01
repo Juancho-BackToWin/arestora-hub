@@ -5,482 +5,383 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arestora Hub — Grupo Arestora</title>
 <meta name="theme-color" content="#0B2A5B">
+<meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Arestora Hub">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- Arestora Hub v5 (01/12/2026). Portada por tareas: Te necesita · Cómo va · Herramientas por área · Hoja de ruta.
+     Fuente de verdad del diseño y de las reglas: docs/HUB_MAESTRO.md. -->
 <style>
   :root{
-    --tinta:#0B2A5B; --tinta-2:#12336B;
+    --tinta:#0B2A5B; --tinta-2:#12336B; --azul:#1B4FD8;
     --papel:#EEF2F8; --carta:#FFFFFF;
     --texto:#152238; --suave:#5B6B85; --borde:#DDE4EF;
+    --rojo:#C4321F; --rojo-f:#FDEDEB; --ambar:#8A6100; --ambar-f:#FFF6DF; --verde:#1F7A3D; --verde-f:#E6F4EA;
     --radio:16px;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;min-width:0}
   html,body{margin:0;padding:0}
-  body{
-    background:var(--papel); color:var(--texto);
-    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit;text-decoration:none}
+  body{background:var(--papel);color:var(--texto);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .ancho{max-width:1180px;margin:0 auto;padding:0 16px}
 
-  /* ---------- cabecera ---------- */
-  header.top{
-    background:var(--tinta); color:#fff; padding:18px 20px 16px;
-    position:sticky; top:0; z-index:30; box-shadow:0 2px 14px rgba(11,42,91,.18);
-  }
-  .top-row{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}
-  .marca{
-    font-size:20px;font-weight:800;letter-spacing:.06em;
-    background:#1B4FD8;padding:10px 18px;border-radius:12px;flex:1;
-  }
-  .actu{
-    display:flex;align-items:center;gap:7px;flex:none;font-family:inherit;
-    padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;
-    border:1px solid rgba(255,255,255,.28);background:transparent;color:rgba(255,255,255,.6);
-    transition:.18s;
-  }
+  /* cabecera */
+  header.top{background:var(--tinta);color:#fff;padding:14px 0 12px;position:sticky;top:0;z-index:30;box-shadow:0 2px 14px rgba(11,42,91,.18)}
+  .top-row{display:flex;align-items:center;gap:10px}
+  .marca{font-size:18px;font-weight:800;letter-spacing:.06em;background:var(--azul);padding:9px 16px;border-radius:12px;flex:1;position:relative}
+  .actu{display:flex;align-items:center;gap:7px;flex:none;font:700 13px inherit;padding:9px 13px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:transparent;color:rgba(255,255,255,.6)}
   .actu:disabled{cursor:default}
-  .actu .punto{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}
-  .actu[data-estado="al-dia"]{color:rgba(255,255,255,.55)}
+  .actu .punto{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}
   .actu[data-estado="al-dia"] .punto{background:#5FD08A}
-  .actu[data-estado="actualizar"]{
-    background:#fff;color:var(--tinta);border-color:#fff;
-    animation:latido 1.8s ease-in-out infinite;
-  }
+  .actu[data-estado="actualizar"]{background:#fff;color:var(--tinta);border-color:#fff}
   .actu[data-estado="actualizar"] .punto{background:#E0620D}
-  .actu[data-estado="recargar"]{background:#fff;color:var(--tinta);border-color:#fff}
-  .actu[data-estado="recargar"] .punto{background:#1B4FD8}
-  .actu[data-estado="local"]{opacity:.5}
-  .actu[data-estado="local"] .punto{background:rgba(255,255,255,.4)}
-  @keyframes latido{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
-  @media(max-width:420px){.actu span:not(.punto){display:none}.actu{padding:9px 11px}}
-  .avatar{
-    width:44px;height:44px;border-radius:50%;background:#1B4FD8;
-    display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;
-  }
-  .buscador{max-width:1180px;margin:14px auto 0;position:relative}
-  .buscador input{
-    width:100%;padding:12px 14px 12px 40px;border-radius:12px;border:0;
-    font-size:15px;background:rgba(255,255,255,.14);color:#fff;outline:none;
-  }
-  .buscador input::placeholder{color:rgba(255,255,255,.6)}
-  .buscador input:focus{background:rgba(255,255,255,.22);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-  .lupa{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.65}
-  .filtros{display:flex;gap:8px;flex-wrap:wrap;max-width:1180px;margin:12px auto 0}
-  .chip{
-    border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;
-    padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;
-    font-family:inherit;transition:.15s;
-  }
-  .chip:hover{background:rgba(255,255,255,.12)}
-  .chip[aria-pressed="true"]{background:#fff;color:var(--tinta);border-color:#fff;font-weight:700}
+  @media(max-width:480px){.actu span:not(.punto){display:none}}
+  .cuenta{flex:none;border:0;cursor:pointer;width:42px;height:42px;border-radius:50%;background:var(--azul);color:#fff;font:700 14px inherit}
+  .fila2{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .buscador{flex:1 1 260px;position:relative}
+  .buscador input{width:100%;padding:11px 14px 11px 38px;border-radius:12px;border:0;font:15px inherit;background:rgba(255,255,255,.14);color:#fff;outline:none}
+  .buscador input::placeholder{color:rgba(255,255,255,.65)}
+  .buscador input:focus{background:rgba(255,255,255,.22);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+  .lupa{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.7}
+  .pestanas{display:flex;gap:6px;flex:none}
+  .pest{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;padding:9px 15px;border-radius:999px;font:600 14px inherit;cursor:pointer}
+  .pest[aria-pressed="true"]{background:#fff;color:var(--tinta);border-color:#fff}
+  .pest:focus-visible,.cuenta:focus-visible,.actu:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
-  .sello{
-    max-width:1180px;margin:11px auto 0;font-size:11px;letter-spacing:.05em;
-    color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums;
-  }
+  .globo{position:absolute;top:-9px;right:-9px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#D93025;color:#fff;font:800 12.5px/24px "Segoe UI",system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--tinta);font-variant-numeric:tabular-nums}
 
-  /* ---------- resumen ---------- */
-  .resumen{max-width:1180px;margin:18px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}
-  .kpi{
-    background:var(--carta);border:1px solid var(--borde);border-radius:14px;
-    padding:12px 16px;flex:1;min-width:calc(50% - 6px);
-  }
-  @media(min-width:700px){.kpi{min-width:120px}}
-  .kpi b{display:block;font-size:26px;line-height:1.1;color:var(--tinta)}
-  .kpi span{font-size:11.5px;color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
+  /* bloques */
+  section.bloque{margin-top:22px}
+  .bloque > h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:0 0 10px;font-weight:800}
+  .caja{background:var(--carta);border:1px solid var(--borde);border-radius:var(--radio);padding:6px 0}
 
-  /* ---------- espacios ---------- */
-  main{max-width:1180px;margin:0 auto;padding:0 0 40px}
-  .espacio{margin-top:26px}
-  .banda{
-    color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px;
-  }
-  .banda img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:5px;flex:none}
-  .banda h2{margin:0;font-size:21px;font-weight:800}
-  .banda p{margin:3px 0 0;font-size:13.5px;opacity:.9;line-height:1.35}
-  .rejilla{display:grid;gap:14px;padding:16px 20px;grid-template-columns:1fr}
+  /* Te necesita */
+  .tn{list-style:none;margin:0;padding:0}
+  .tn li{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--borde)}
+  .tn li:first-child{border-top:0}
+  .tn .ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;background:var(--rojo-f)}
+  .tn li.salud .ico{background:var(--ambar-f)}
+  .tn .txt{flex:1;font-size:15px;line-height:1.4}
+  .tn .de{display:block;font-size:12.5px;color:var(--suave);margin-top:2px}
+  .tn a.ir{flex:none;align-self:center;font:700 13px inherit;color:var(--azul);text-decoration:none;padding:8px 12px;border-radius:10px;background:#EEF3FE;white-space:nowrap}
+  .tn a.ir:hover{background:#DFE8FD}
+  .calma{padding:18px 16px;font-size:15px;color:var(--verde)}
+  .aviso-entrar{padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:15px}
+  .btn{display:inline-block;text-align:center;padding:11px 16px;border-radius:12px;font:700 14.5px inherit;border:0;cursor:pointer;text-decoration:none}
+  .btn.pri{background:var(--azul);color:#fff}
+
+  /* Cómo va */
+  .cifras{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+  @media(min-width:900px){.cifras{grid-template-columns:repeat(4,1fr)}}
+  .cifra{background:var(--carta);border:1px solid var(--borde);border-radius:14px;padding:14px 16px;text-decoration:none;display:block}
+  a.cifra:hover{border-color:var(--azul)}
+  .cifra b{display:block;font-size:26px;line-height:1.15;color:var(--tinta);font-variant-numeric:tabular-nums}
+  .cifra .et{display:block;font-size:13px;color:var(--texto);font-weight:600;margin-top:2px}
+  .cifra .sub{display:block;font-size:12px;color:var(--suave);margin-top:3px}
+  .cifra.pend{border-style:dashed;background:transparent}
+  .cifra.pend b{color:var(--suave);font-size:18px}
+
+  /* Herramientas */
+  .area{margin-top:14px}
+  .area h3{margin:0 0 8px;font-size:17px;color:var(--tinta)}
+  .area h3 small{font-weight:400;color:var(--suave);font-size:13px;margin-left:6px}
+  .rejilla{display:grid;gap:10px;grid-template-columns:1fr}
   @media(min-width:640px){.rejilla{grid-template-columns:repeat(2,1fr)}}
   @media(min-width:1000px){.rejilla{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--carta);border:1px solid var(--borde);border-left:5px solid var(--c);border-radius:14px;padding:14px;display:flex;gap:12px;position:relative}
+  .card .icono{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#F4F7FC;overflow:hidden;flex:none;font-size:22px}
+  .card .icono img{width:100%;height:100%;object-fit:contain;padding:4px}
+  .card .cuerpo{flex:1;display:flex;flex-direction:column;gap:6px}
+  .card h4{margin:0;font-size:16px;color:var(--c)}
+  .card p{margin:0;font-size:13.5px;line-height:1.4;color:#3D4C68}
+  .card .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .card .acc a{font:700 13px inherit;text-decoration:none;padding:7px 11px;border-radius:9px}
+  .card .acc a.p{background:var(--c);color:#fff}
+  .card .acc a.s{background:#F1F4FA;color:var(--suave)}
+  .card .acc a:hover{filter:brightness(1.07)}
+  .card .globo{box-shadow:0 0 0 3px var(--papel)}
 
-  /* ---------- tarjetas ---------- */
-  .card{
-    background:var(--carta);border:1px solid var(--borde);border-radius:var(--radio);
-    padding:18px;display:flex;flex-direction:column;gap:12px;position:relative;
-    border-left:5px solid var(--borde);transition:.18s;
-  }
-  .card.on{border-left-color:var(--c);box-shadow:0 3px 14px rgba(11,42,91,.07)}
-  .card.on:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(11,42,91,.12)}
-  .card.off{opacity:.72}
-  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .icono{
-    width:64px;height:64px;border-radius:12px;display:grid;place-items:center;
-    background:#F4F7FC;overflow:hidden;flex:none;font-size:30px;
-  }
-  .icono img{width:100%;height:100%;object-fit:contain;padding:6px}
-  .pill{
-    font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:999px;
-    background:#EAEFF7;color:#5B6B85;white-space:nowrap;
-  }
-  .pill.activo{background:var(--c);color:#fff}
-  .pill.en_proceso{background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c)}
-  /* Pastilla de propuestas esperando el OK. Azul Arestora sobre carta clara.
-     El grupo envuelve para que en el móvil no se salga de la tarjeta. */
-  .pill-grupo{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .pill.okpend{background:#254D9D;color:#fff}
-  /* Globos de avisos (21/11/2026): número de cosas que esperan la intervención de Juancho.
-     Van por fuera de la esquina de la tarjeta, del título del espacio y de la marca. */
-  .globo{
-    position:absolute;top:-9px;right:-9px;z-index:2;min-width:26px;height:26px;padding:0 7px;
-    border-radius:999px;background:#D93025;color:#fff;font:800 13px/26px "Segoe UI",system-ui,sans-serif;
-    text-align:center;box-shadow:0 0 0 3px var(--papel),0 2px 8px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;
-  }
-  .marca,.banda h2{position:relative}
-  .marca .globo{top:-8px;right:-8px;box-shadow:0 0 0 3px var(--tinta)}
-  .logo-esp{position:relative;flex:none;display:block}
-  .logo-esp .globo{top:-10px;right:-10px;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
-  .banda h2 .globo{position:relative;top:-2px;right:auto;margin-left:10px;display:inline-block;vertical-align:middle;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
-  .avisos{margin:-4px 0 0;padding:10px 12px;border-radius:10px;background:#FDEDEB;list-style:none;font-size:13px;line-height:1.45;color:#7A1F17}
-  .avisos li+li{margin-top:4px}
-  .avisos a{text-decoration:underline;font-weight:600}
-  h3{margin:0;font-size:19px;font-weight:800;color:var(--c)}
-  .card.off h3{color:#41527A}
-  .desc{margin:0;font-size:14.5px;line-height:1.45;color:#3D4C68}
-  .meta{font-size:12px;color:var(--suave)}
-  .meta.acceso{font-size:11.5px;color:#7A8AA3;margin-top:-6px}
-  .acciones{margin-top:auto;display:flex;flex-direction:column;gap:8px}
-  .btn{
-    display:block;text-align:center;padding:13px 16px;border-radius:12px;
-    font-size:15px;font-weight:700;font-family:inherit;border:0;cursor:pointer;
-  }
-  .btn.primario{background:var(--c);color:#fff}
-  .btn.primario:hover{filter:brightness(1.08)}
-  .btn.mudo{background:#F1F4FA;color:#8494AE;cursor:default}
-  .btn.sec{background:#fff;border:1px solid var(--borde);color:var(--suave);font-size:13px;padding:9px}
-  .btn.sec:hover{border-color:var(--c);color:var(--c)}
+  /* Hoja de ruta */
+  .ruta-grupo{margin-top:16px}
+  .ruta-grupo h3{margin:0 0 8px;font-size:15px;color:var(--tinta)}
+  .ruta{list-style:none;margin:0;padding:0;background:var(--carta);border:1px solid var(--borde);border-radius:14px}
+  .ruta li{padding:12px 16px;border-top:1px solid var(--borde);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .ruta li:first-child{border-top:0}
+  .ruta .n{font-weight:700;color:var(--c,#41527A)}
+  .ruta .d{flex:1 1 280px;font-size:13.5px;color:#3D4C68}
+  .ruta a{font-size:13px;color:var(--azul)}
+  .pill{font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:999px;background:#EAEFF7;color:#5B6B85}
 
-  .vacio{padding:40px 20px;text-align:center;color:var(--suave)}
-
-  /* ---------- pendientes ---------- */
-  .pendientes{
-    max-width:1180px;margin:28px auto 0;padding:18px 20px;background:#FFF8E8;
-    border:1px solid #F0DFB0;border-radius:var(--radio);
-  }
-  .pendientes h4{margin:0 0 8px;font-size:14px;color:#8A6100;letter-spacing:.04em;text-transform:uppercase}
-  .pendientes ul{margin:0;padding-left:18px;font-size:13.5px;color:#6B5210;line-height:1.6}
-
-  footer{
-    background:var(--tinta);color:#fff;padding:22px 20px;margin-top:34px;
-    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;
-  }
-  footer span{opacity:.75}
+  .vacio{padding:30px 16px;text-align:center;color:var(--suave)}
+  .coherencia{margin-top:22px;padding:14px 16px;background:var(--ambar-f);border:1px solid #F0DFB0;border-radius:14px;font-size:13.5px;color:#6B5210}
+  .coherencia ul{margin:6px 0 0;padding-left:18px}
+  footer{background:var(--tinta);color:rgba(255,255,255,.8);padding:20px 0;margin-top:34px;font-size:13px}
+  footer .ancho{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="top-row">
-    <div class="marca" id="marca">ARESTORA HUB</div>
-    <button id="btnAct" class="actu" data-estado="comprobando" disabled
-            title="Comprobando si hay una versión más reciente">
-      <span class="punto"></span><span id="actTxt">Comprobando</span>
-    </button>
-    <div class="avatar">JA</div>
+  <div class="ancho">
+    <div class="top-row">
+      <div class="marca" id="marca">ARESTORA HUB</div>
+      <button id="btnAct" class="actu" data-estado="comprobando" disabled title="Comprobando si hay una versión más reciente"><span class="punto"></span><span id="actTxt">Comprobando</span></button>
+      <button class="cuenta" id="cuenta" type="button" title="Cuenta">JA</button>
+    </div>
+    <div class="fila2">
+      <div class="buscador"><span class="lupa" aria-hidden="true">&#128269;</span>
+        <input id="q" type="search" placeholder="Buscar herramienta o acción: odoo, leads, web, sello…" autocomplete="off" aria-label="Buscar"></div>
+      <div class="pestanas" role="group" aria-label="Vista">
+        <button class="pest" data-v="inicio" aria-pressed="true">Inicio</button>
+        <button class="pest" data-v="ruta" aria-pressed="false">Hoja de ruta</button>
+      </div>
+    </div>
   </div>
-  <div class="buscador">
-    <span class="lupa">&#128269;</span>
-    <input id="q" type="search" placeholder="Buscar herramienta, sector o vertical..." autocomplete="off">
-  </div>
-  <div class="filtros" id="filtros"></div>
-  <div class="sello" id="sello"></div>
 </header>
 
-<div class="resumen" id="resumen"></div>
-<main id="main"></main>
-<div id="pendientes"></div>
+<main class="ancho" id="vInicio">
+  <section class="bloque" id="bNecesita"><h2>Te necesita</h2><div class="caja" id="necesita"><div class="calma">Cargando…</div></div></section>
+  <section class="bloque" id="bCifras"><h2>Cómo va</h2><div class="cifras" id="cifras"></div></section>
+  <section class="bloque"><h2>Herramientas</h2><div id="herramientas"></div></section>
+  <div id="coherencia"></div>
+</main>
+<main class="ancho" id="vRuta" hidden>
+  <section class="bloque"><h2>Hoja de ruta</h2>
+    <p style="margin:0;color:var(--suave);font-size:14px">Lo que está en construcción o por venir. No ocupa la portada hasta que funciona.</p>
+    <div id="ruta"></div></section>
+</main>
 
-<footer>
+<footer><div class="ancho">
   <span id="pie-izq"></span>
+  <span>Seller (Amazon) es un negocio aparte y tiene su propio panel.</span>
   <span id="pie-der"></span>
-</footer>
+</div></footer>
 
 <script src="sesion.js"></script>
 <script>
-let CAT = null;
-/* Avisos por panel (21/11/2026): {n, lineas:[{t, href}]}. Claves: «tareas», «publicidad»,
-   «red» (Red BTW) y «lab» (Innovation Lab). Solo se leen con sesión abierta: sin sesión no hay globos. */
-let AV = {};
-const HUELLA = "415ed7080a78";
-const MODO = "sitio";   // "sitio" = publicado como web  |  "artefacto" = panel de Claude
-let filtro = "todo", texto = "";
-
-let ETQ = {};
-
-function contar(){
-  const c = {activo:0,en_proceso:0,proximamente:0,total:0};
-  CAT.espacios.forEach(e=>e.herramientas.forEach(h=>{c.total++; if(c[h.estado]!==undefined)c[h.estado]++;}));
-  return c;
-}
-
-function pintarResumen(){
-  const c = contar();
-  document.getElementById('resumen').innerHTML = `
-    <div class="kpi"><b>${c.total}</b><span>Herramientas</span></div>
-    <div class="kpi"><b>${c.activo}</b><span>Activas</span></div>
-    <div class="kpi"><b>${c.en_proceso}</b><span>En proceso</span></div>
-    <div class="kpi"><b>${c.proximamente}</b><span>Próximas</span></div>`;
-}
-
-function pintarFiltros(){
-  const opciones = [["todo","Todo"],["activo","Activo"],["en_proceso","En proceso"],["proximamente","Próximamente"]];
-  document.getElementById('filtros').innerHTML = opciones.map(([k,v])=>
-    `<button class="chip" data-f="${k}" aria-pressed="${filtro===k}">${v}</button>`).join('');
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;pintarFiltros();pintar();});
-}
-
-function coincide(h, esp){
-  if(filtro!=="todo" && h.estado!==filtro) return false;
-  if(!texto) return true;
-  const t = (h.nombre+" "+h.descripcion+" "+(h.sector||"")+" "+esp.nombre).toLowerCase();
-  return t.includes(texto);
-}
-
-function tarjeta(h){
-  // En el panel de Claude no hay servidor: solo funcionan los enlaces absolutos.
-  const relativa = h.url && !/^https?:\/\//i.test(h.url);
-  const activa = !!h.url && !(MODO === "artefacto" && relativa);
-  const icono = h.logo_src
-      ? `<div class="icono"><img src="${h.logo_src}" alt=""></div>`
-      : `<div class="icono">${h.emoji||"🛡️"}</div>`;
-  // Paneles privados del propio Hub (datos en Supabase): sin sesión, primero a entrar.html.
-  const conCuenta = !!h.privado && relativa;
-  const sinSesion = conCuenta && !(window.HubSesion && HubSesion.quizaConSesion());
-  const destino = sinSesion ? "entrar.html?volver=" + encodeURIComponent(h.url) : h.url;
-  const boton = activa
-      ? `<a class="btn primario" href="${destino}"${relativa?"":' target="_blank" rel="noopener"'}>${sinSesion?"Entrar con tu cuenta →":"Acceder al panel →"}</a>`
-      : `<span class="btn mudo">${h.estado==="activo"?"Pendiente de enlazar":(h.estado==="en_proceso"?"En desarrollo":"En preparación")}</span>`;
-  const carpeta = h.carpeta
-      ? `<button class="btn sec" data-copy="${h.carpeta.replace(/\\/g,'&#92;')}">Copiar ruta de la carpeta</button>` : "";
-  // Globo y lista de avisos. n es un número (Number) y los textos se escapan: los escriben
-  // tareas automáticas y la base de datos de la Red, nunca van como HTML.
-  const av = h.avisos ? AV[h.avisos] : null, n = av ? av.n : 0;
-  const globo = n > 0 ? `<span class="globo" title="${n} ${n === 1 ? "cosa espera" : "cosas esperan"} tu intervención">${n > 99 ? "99+" : n}</span>` : "";
-  const lista = n > 0 && av.lineas.length
-      ? `<ul class="avisos">${av.lineas.slice(0, 5).map(l => `<li>${l.href ? `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.t)}</a>` : esc(l.t)}</li>`).join("")}</ul>` : "";
-  return `<article class="card ${activa?'on':'off'}" style="--c:${h.color||'#1B4FD8'}">
-      ${globo}
-      <div class="card-top">${icono}<span class="pill-grupo"><span class="pill ${h.estado}">${(ETQ[h.estado]||{}).etiqueta||h.estado}</span></span></div>
-      <h3>${h.nombre}</h3>
-      <p class="desc">${h.descripcion}</p>
-      ${lista}
-      ${h.sector?`<div class="meta">${h.sector}</div>`:""}
-      ${conCuenta?`<div class="meta acceso">&#128274; Acceso con cuenta</div>`:(h.acceso&&h.acceso.length?`<div class="meta acceso">&#128274; Acceso: ${h.acceso.join(", ")}</div>`:"")}
-      <div class="acciones">${boton}${carpeta}</div>
-    </article>`;
-}
-
+const HUELLA = "hub-v5-20261201";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
+const eur0 = v => v === null ? null : new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(v);
 
-function pintarGlobos(){
-  const total = Object.values(AV).reduce((a, v) => a + (v ? v.n : 0), 0);
-  const m = document.getElementById('marca');
-  m.innerHTML = 'ARESTORA HUB' + (total > 0 ? `<span class="globo" title="${total} ${total === 1 ? "cosa espera" : "cosas esperan"} tu intervención">${total > 99 ? "99+" : total}</span>` : "");
-  // Número sobre el icono de la app en el móvil o el escritorio (si el sistema lo admite).
-  try{ if(total > 0 && navigator.setAppBadge) navigator.setAppBadge(total); else if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){}
-  document.title = (total > 0 ? `(${total}) ` : "") + "Arestora Hub — Grupo Arestora";
-}
+let CAT = null, vista = "inicio", texto = "";
+let P = {};            // paneles leídos de Supabase: {clave: {datos, actualizado}}
+let conSesion = false;
 
-function pintar(){
-  if(!CAT) return;
-  pintarGlobos();
-  const html = CAT.espacios.map(esp=>{
-    const hs = esp.herramientas.filter(h=>coincide(h,esp));
-    if(!hs.length) return "";
-    const ne = esp.herramientas.reduce((a, h) => a + (h.avisos && AV[h.avisos] ? AV[h.avisos].n : 0), 0);
-    const gEsp = ne > 0 ? `<span class="globo" title="${ne} ${ne === 1 ? "cosa espera" : "cosas esperan"} tu intervención">${ne > 99 ? "99+" : ne}</span>` : "";
-    /* El globo del espacio va por fuera de la esquina de su logo; si no hay logo, junto al título. */
-    const logo = esp.logo_src ? `<span class="logo-esp"><img src="${esp.logo_src}" alt="">${gEsp}</span>` : "";
-    return `<section class="espacio">
-      <div class="banda" style="background:${esp.color}">
-        ${logo}
-        <div><h2>${esp.nombre}${!esp.logo_src ? gEsp : ""}</h2><p>${esp.descripcion}</p></div>
-      </div>
-      <div class="rejilla">${hs.map(tarjeta).join('')}</div>
-    </section>`;
-  }).join('');
-  document.getElementById('main').innerHTML = html ||
-    `<div class="vacio">No hay herramientas que coincidan con la búsqueda.</div>`;
-  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
-    navigator.clipboard.writeText(b.dataset.copy);
-    const o=b.textContent; b.textContent="Ruta copiada ✓"; setTimeout(()=>b.textContent=o,1600);
-  });
-}
-
-function pintarPendientes(){
-  const av=[];
-  CAT.espacios.forEach(e=>e.herramientas.forEach(h=>{
-    if(h.estado==="activo" && !h.url) av.push(`<b>${h.nombre}</b> está marcada como activa pero no tiene URL de acceso.`);
-    if(!h.logo_src && !h.emoji) av.push(`<b>${h.nombre}</b> no tiene logotipo ni icono.`);
-    if(h.notas && h.notas.startsWith("PENDIENTE")) av.push(`<b>${h.nombre}</b>: ${h.notas.replace("PENDIENTE: ","")}`);
-  }));
-  document.getElementById('pendientes').innerHTML = av.length
-    ? `<div class="pendientes"><h4>Coherencia del catálogo — ${av.length} punto(s) a resolver</h4><ul>${[...new Set(av)].map(x=>`<li>${x}</li>`).join('')}</ul></div>`
-    : "";
-}
-
-document.getElementById('q').oninput = e=>{texto=e.target.value.trim().toLowerCase();pintar();};
-
-/* ---------- carga del catálogo ----------
-   El catálogo ya no vive dentro de esta página: se pide cada vez que se abre, así que
-   siempre se ve lo último publicado sin tener que republicar el HTML. Los logotipos van
-   aparte porque casi nunca cambian y pesan; el catálogo, que es lo que se toca, es ligero.
-   Si no hay red se usa la última copia guardada en el propio navegador. */
-
-function pintarTodo(){
-  ETQ = CAT.estados;
-  const n = CAT.espacios.reduce((a,e)=>a+e.herramientas.length,0);
-  document.getElementById('sello').textContent =
-    "v" + CAT.meta.version + " · catálogo " + CAT.meta.generado + " · " + n + " herramientas";
-  document.getElementById('pie-izq').textContent =
-    "© " + new Date().getFullYear() + " " + CAT.meta.organizacion + " — Uso interno exclusivo";
-  document.getElementById('pie-der').textContent =
-    "Arestora Hub v" + CAT.meta.version + " · catálogo " + CAT.meta.generado;
-  pintarResumen(); pintarFiltros(); pintar(); pintarPendientes();
-}
-
-function fusionar(cat, logos){
-  if(!logos) return cat;
-  cat.espacios.forEach(e=>{
-    if(logos.espacios && logos.espacios[e.id]) e.logo_src = logos.espacios[e.id];
-    e.herramientas.forEach(h=>{
-      if(logos.herramientas && logos.herramientas[h.id]) h.logo_src = logos.herramientas[h.id];
-    });
-  });
-  return cat;
-}
-
-async function cargarCatalogo(){
-  try{
-    const [rc, rl] = await Promise.all([
-      fetch('catalogo.json?t=' + Date.now(), {cache:'no-store'}),
-      fetch('logos.json')
-    ]);
-    if(!rc.ok) throw new Error('catalogo');
-    const cat = await rc.json();
-    const logos = rl.ok ? await rl.json() : null;
-    CAT = fusionar(cat, logos);
-    try{
-      localStorage.setItem('hub_catalogo', JSON.stringify(cat));
-      if(logos) localStorage.setItem('hub_logos', JSON.stringify(logos));
-    }catch(e){}
-    pintarTodo();
-  }catch(e){
-    try{
-      const cat = JSON.parse(localStorage.getItem('hub_catalogo'));
-      const logos = JSON.parse(localStorage.getItem('hub_logos') || 'null');
-      if(!cat) throw new Error('sin copia');
-      CAT = fusionar(cat, logos);
-      pintarTodo();
-      document.getElementById('pendientes').insertAdjacentHTML('afterbegin',
-        '<div class="pendientes"><h4>Sin conexión — estás viendo la última copia guardada</h4></div>');
-    }catch(e2){
-      document.getElementById('main').innerHTML =
-        '<div class="vacio">No se ha podido cargar el catálogo y no hay copia guardada en este dispositivo. Comprueba la conexión y vuelve a intentarlo.</div>';
-    }
-  }
-}
-
-cargarCatalogo();
-
-/* ---------- avisos (globos) ----------
-   Los paneles privados viven en Supabase (hub_paneles): «tareas» y «publicidad» los escriben
-   las tareas programadas; «red» lo envía la base de datos de la Red BTW cada 15 minutos
-   (recuentos, sin nombres ni importes). Va aparte del catálogo a propósito: si Supabase falla
-   o no hay sesión, el Hub se pinta igual, sin globos. */
-function leerAvisos(clave, d){
-  d = d || {};
-  if(clave === "lab"){
-    /* Innovation Lab: lo que espera a Juancho + lo nuevo desde su última visita al panel. */
-    const ps = Array.isArray(d.pendientes) ? d.pendientes : [];
-    let visto = null; try{ visto = localStorage.getItem("hub_lab_visto"); }catch(e){}
-    const nuevos = visto && Array.isArray(d.eventos) ? d.eventos.filter(e => e && e.fecha > visto).length : 0;
-    const lineas = ps.map(p => ({ t: String(p.texto || ""), href: "" }));
-    if(nuevos) lineas.push({ t: `${nuevos} ${nuevos === 1 ? "novedad" : "novedades"} desde tu última visita`, href: "" });
-    return { n: (Number(d.total) || 0) + nuevos, lineas };
-  }
-  if(clave === "red"){
-    const ps = Array.isArray(d.pendientes) ? d.pendientes : [];
-    return { n: Number(d.total) || 0, lineas: ps.map(p => ({ t: String(p.texto || ""), href: /^https:\/\/red\.grupoarestora\.com\//.test(p.enlace || "") ? p.enlace : "" })) };
-  }
-  const ok = Array.isArray(d.esperan_ok) ? d.esperan_ok.filter(x => x && (x.que || x.tarea)) : [];
-  return { n: ok.length, lineas: ok.map(x => ({ t: String(x.que || x.tarea) })) };
-}
-async function cargarOK(){
-  try{
-    if(!window.HubSesion || !HubSesion.quizaConSesion()) { if(Object.keys(AV).length){ AV = {}; if(CAT) pintar(); } return; }
-    const s = await HubSesion.sesion(); if(!s) return;
-    const claves = ["tareas", "publicidad", "red", "lab", "geo"], nuevo = {};
-    await Promise.all(claves.map(async k => {
-      try{ const p = await HubSesion.leerPanel(k); if(p) nuevo[k] = leerAvisos(k, p.datos); }catch(e){}
-    }));
-    if(JSON.stringify(nuevo) === JSON.stringify(AV)) return;
-    AV = nuevo;
-    if(CAT) pintar();
-  }catch(e){ /* sin aviso: el Hub no depende de esto */ }
-}
-cargarOK();
-setInterval(cargarOK, 5 * 60 * 1000);
-document.addEventListener('visibilitychange', () => { if(!document.hidden) cargarOK(); });
-
-/* ---------- botón Actualizar ----------
-   Compara la huella incrustada en esta página con la del fichero version.json que
-   está publicado junto a ella. Solo se activa si son distintas. Si la página se abre
-   como fichero local (file://) no hay servidor al que preguntar y el botón se oculta. */
-const btn = document.getElementById('btnAct'), txt = document.getElementById('actTxt');
-function estado(e, t, titulo){ btn.dataset.estado = e; txt.textContent = t; btn.title = titulo;
-  btn.disabled = (e !== 'actualizar'); }
-
-async function comprobar(){
-  if(MODO === 'artefacto'){
-    estado('recargar','Recargar','Vuelve a cargar el Hub para traer la última versión publicada por Claude.');
-    btn.disabled = false;
-    return;
-  }
-  if(location.protocol === 'file:'){
-    estado('local','Sin publicar','Estás viendo una copia local. El aviso de actualizaciones solo funciona en la versión publicada en internet.');
-    return;
-  }
-  try{
-    const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'});
-    if(!r.ok) throw 0;
-    const v = await r.json();
-    if(v.huella && v.huella !== HUELLA){
-      estado('actualizar','Actualizar','Hay una versión más reciente del Hub. Pulsa para cargarla.');
-    }else{
-      estado('al-dia','Al día','Estás viendo la última versión publicada.');
-    }
-  }catch(e){ estado('local','Sin conexión','No se ha podido comprobar si hay versiones nuevas.'); }
-}
-
-btn.onclick = async () => {
-  txt.textContent = 'Cargando';
-  btn.disabled = true;
-  try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(e){}
-  try{ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }catch(e){}
-  location.reload(true);
+/* Paneles privados que alimentan la portada. limite_h: cuántas horas puede pasar sin
+   actualizarse antes de avisar (los mismos límites que usa cada panel en su banda). */
+const PANELES = {
+  tareas:     {nombre:"Tareas programadas", url:"tareas.html",        limite_h:14},
+  publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
+  red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
+  lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
+  geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2}
 };
 
-comprobar();
-setInterval(comprobar, 5 * 60 * 1000);
-document.addEventListener('visibilitychange', () => { if(!document.hidden) comprobar(); });
-
-if('serviceWorker' in navigator && location.protocol !== 'file:' && MODO === 'sitio'){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- Te necesita: todo lo que espera a Juancho, de todos los paneles, en una lista ---------- */
+function pendientesDe(k, d){
+  d = d || {};
+  const enlaceRed = e => /^https:\/\/red\.grupoarestora\.com\//.test(e || "") ? e : "";
+  if(k === "red")  return (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href: enlaceRed(p.enlace) || PANELES.red.url}));
+  if(k === "lab"){
+    const l = (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href:PANELES.lab.url}));
+    let visto = null; try{ visto = localStorage.getItem("hub_lab_visto"); }catch(e){}
+    const nuevos = visto && Array.isArray(d.eventos) ? d.eventos.filter(e => e && e.fecha > visto).length : 0;
+    if(nuevos) l.push({t:`${nuevos} ${nuevos === 1 ? "novedad" : "novedades"} en el Lab desde tu última visita`, href:PANELES.lab.url});
+    return l;
+  }
+  return (Array.isArray(d.esperan_ok) ? d.esperan_ok : []).filter(x => x && (x.que || x.tarea)).map(x => ({t:String(x.que || x.tarea), href:PANELES[k].url}));
 }
+function horasDesde(iso){ const t = Date.parse(iso); return isNaN(t) ? null : (Date.now() - t) / 36e5; }
+function hace(h){ return h < 1 ? `${Math.max(1, Math.round(h*60))} min` : h <= 48 ? `${Math.round(h)} h` : `${Math.round(h/24)} días`; }
+
+function listaNecesita(){
+  const L = [];
+  for(const k of Object.keys(PANELES)){
+    const p = P[k]; if(!p) continue;
+    pendientesDe(k, p.datos).forEach(x => L.push({...x, de:PANELES[k].nombre, tipo:"ok"}));
+    const h = horasDesde(p.actualizado);
+    if(h !== null && h > PANELES[k].limite_h)
+      L.push({t:`${PANELES[k].nombre} no se actualiza desde hace ${hace(h)}: la tarea que lo alimenta puede estar parada`, href:PANELES[k].url, de:"Vigilancia del Hub", tipo:"salud"});
+  }
+  // Automatizaciones en rojo según la salud del Lab.
+  const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
+  sal.filter(s => s && s.estado === "rojo").forEach(s => L.push({t:`${s.k}: ${s.texto}`, href:PANELES.lab.url, de:"Salud de las automatizaciones", tipo:"salud"}));
+  return L;
+}
+
+function pintarNecesita(){
+  const c = $("#necesita");
+  if(!conSesion){
+    c.innerHTML = `<div class="aviso-entrar"><span style="flex:1 1 220px">Entra con tu cuenta para ver lo que espera tu intervención y las cifras del negocio.</span><a class="btn pri" href="entrar.html?volver=hub.html">Entrar con tu cuenta</a></div>`;
+    return;
+  }
+  const L = listaNecesita().filter(x => !texto || (x.t + " " + x.de).toLowerCase().includes(texto));
+  const n = L.length;
+  pintarGlobo(n);
+  if(!n){ c.innerHTML = `<div class="calma">✓ Nada espera tu intervención. Todos los paneles están al día.</div>`; return; }
+  c.innerHTML = `<ul class="tn">${L.map(x => `<li class="${x.tipo}"><span class="ico" aria-hidden="true">${x.tipo === "salud" ? "⚠" : "●"}</span>
+     <span class="txt">${esc(x.t)}<span class="de">${esc(x.de)}</span></span>
+     ${x.href ? `<a class="ir" href="${esc(x.href)}"${/^https?:/.test(x.href) ? ' target="_blank" rel="noopener"' : ""}>Ir →</a>` : ""}</li>`).join("")}</ul>`;
+}
+function pintarGlobo(n){
+  $("#marca").innerHTML = "ARESTORA HUB" + (n > 0 ? `<span class="globo" title="${n} ${n === 1 ? "cosa espera" : "cosas esperan"} tu intervención">${n > 99 ? "99+" : n}</span>` : "");
+  document.title = (n > 0 ? `(${n}) ` : "") + "Arestora Hub — Grupo Arestora";
+  try{ if(n > 0 && navigator.setAppBadge) navigator.setAppBadge(n); else if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){}
+}
+
+/* ---------- Cómo va: cifras que ya existen en los paneles. Lo que falta conectar se dice, no se inventa ---------- */
+function pintarCifras(){
+  const c = $("#cifras");
+  if(!conSesion){ $("#bCifras").hidden = true; return; }
+  $("#bCifras").hidden = false;
+  const T = [];
+  const pub = P.publicidad && P.publicidad.datos, m = pub && pub.resultados && pub.resultados.mes_actual || {};
+  const leads = num(m.leads), le = num(m.leads_empresa), gasto = num(m.gasto);
+  T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "De empresa: pendiente del dato de Odoo" : `${le} de empresa`, href:"publicidad.html"});
+  T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes", sub: le ? `${eur0(gasto / le)} por lead de empresa` : "Coste por lead de empresa: sin dato", href:"publicidad.html"});
+  const pr = P.geo && P.geo.datos && P.geo.datos.presencia;
+  const pct = pr ? num(pr.pct) : null;
+  T.push({b: pct === null ? "—" : `${Math.round(pct)} %`, et:"Presencia en respuestas de IA", sub: pr ? `${pr.aparece ?? 0} de ${pr.medidas ?? 0} respuestas medidas` : "Sin medición", href:"visibilidad-ia.html"});
+  const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
+  const rojas = sal.filter(s => s && s.estado === "rojo").length, verdes = sal.filter(s => s && s.estado === "verde").length;
+  T.push({b: sal.length ? `${verdes}/${sal.length}` : "—", et:"Automatizaciones en verde", sub: rojas ? `${rojas} en rojo: mira «Te necesita»` : "Ninguna en rojo", href:"innovation.html"});
+  c.innerHTML = T.map(t => `<a class="cifra" href="${t.href}"><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`).join("")
+    + `<div class="cifra pend"><b>Facturación del mes</b><span class="et">Pendiente de conectar Odoo</span><span class="sub">Fase 3 del plan del Hub</span></div>`
+    + `<div class="cifra pend"><b>Propuestas abiertas</b><span class="et">Pendiente de conectar Odoo</span><span class="sub">Fase 3 del plan del Hub</span></div>`;
+}
+
+/* ---------- Herramientas: solo lo que funciona, agrupado por lo que vas a hacer ---------- */
+function todas(){ const r = []; CAT.espacios.forEach(e => e.herramientas.forEach(h => r.push({...h, espacio:e.nombre}))); return r; }
+function coincide(h){ return !texto || [h.nombre, h.descripcion, h.sector, h.espacio, h.area].join(" ").toLowerCase().includes(texto); }
+function avisosDe(h){ const k = h.avisos; return k && P[k] ? pendientesDe(k, P[k].datos).length : 0; }
+
+function tarjeta(h){
+  const relativa = h.url && !/^https?:\/\//i.test(h.url);
+  const sinSesion = h.privado && relativa && !conSesion;
+  const destino = sinSesion ? "entrar.html?volver=" + encodeURIComponent(h.url) : h.url;
+  const nueva = relativa ? "" : ' target="_blank" rel="noopener"';
+  const icono = h.logo_src ? `<div class="icono"><img src="${h.logo_src}" alt=""></div>` : `<div class="icono">${h.emoji || "🛡️"}</div>`;
+  const n = avisosDe(h);
+  const extra = (h.enlaces || []).map(x => `<a class="s" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join("");
+  return `<article class="card" style="--c:${h.color || "#1B4FD8"}">
+    ${n > 0 ? `<span class="globo" title="${n} esperan tu intervención">${n}</span>` : ""}
+    ${icono}
+    <div class="cuerpo"><h4>${esc(h.nombre)}</h4><p>${esc(h.descripcion)}</p>
+      <div class="acc"><a class="p" href="${esc(destino)}"${nueva}>${sinSesion ? "Entrar con tu cuenta" : "Abrir"}</a>${extra}</div></div>
+  </article>`;
+}
+function pintarHerramientas(){
+  const act = todas().filter(h => h.estado === "activo" && h.url && coincide(h));
+  const html = CAT.areas.map(a => {
+    const hs = act.filter(h => h.area === a.id);
+    if(!hs.length) return "";
+    return `<div class="area"><h3>${esc(a.nombre)}<small>${esc(a.descripcion)}</small></h3><div class="rejilla">${hs.map(tarjeta).join("")}</div></div>`;
+  }).join("");
+  $("#herramientas").innerHTML = html || `<div class="vacio">Ninguna herramienta activa coincide con «${esc(texto)}». Mira también en la Hoja de ruta.</div>`;
+}
+
+function pintarRuta(){
+  const ord = Object.entries(CAT.estados).sort((a,b) => a[1].orden - b[1].orden).map(x => x[0]).filter(k => k !== "activo" && k !== "archivado");
+  const hs = todas().filter(h => h.estado !== "activo" && h.estado !== "archivado" && coincide(h));
+  const html = ord.map(k => {
+    const g = hs.filter(h => h.estado === k); if(!g.length) return "";
+    return `<div class="ruta-grupo"><h3>${esc(CAT.estados[k].etiqueta)} · ${g.length}</h3><ul class="ruta">${g.map(h =>
+      `<li style="--c:${h.color || "#41527A"}"><span class="n">${esc(h.nombre)}</span><span class="d">${esc(h.descripcion)}</span>
+       <span class="pill">${esc(h.espacio)}</span>${h.url ? `<a href="${esc(h.url)}" target="_blank" rel="noopener">Ver →</a>` : ""}</li>`).join("")}</ul></div>`;
+  }).join("");
+  $("#ruta").innerHTML = html || `<div class="vacio">Nada en la hoja de ruta coincide con la búsqueda.</div>`;
+}
+
+function pintarCoherencia(){
+  const av = [];
+  todas().forEach(h => {
+    if(h.estado === "activo" && !h.url) av.push(`<b>${esc(h.nombre)}</b> está activa pero no tiene enlace.`);
+    if(h.estado === "activo" && !CAT.areas.some(a => a.id === h.area)) av.push(`<b>${esc(h.nombre)}</b> no tiene área de trabajo.`);
+  });
+  $("#coherencia").innerHTML = av.length ? `<div class="coherencia"><b>Catálogo: ${av.length} punto(s) a revisar</b><ul>${av.map(x => `<li>${x}</li>`).join("")}</ul></div>` : "";
+}
+
+function pintarTodo(){
+  if(!CAT) return;
+  pintarNecesita(); pintarCifras(); pintarHerramientas(); pintarRuta(); pintarCoherencia();
+  $("#pie-izq").textContent = `© ${new Date().getFullYear()} ${CAT.meta.organizacion} — Uso interno`;
+  $("#pie-der").textContent = `Hub v${CAT.meta.version} · catálogo ${CAT.meta.generado}`;
+}
+
+/* ---------- vistas y búsqueda ---------- */
+document.querySelectorAll(".pest").forEach(b => b.onclick = () => {
+  vista = b.dataset.v;
+  document.querySelectorAll(".pest").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#vInicio").hidden = vista !== "inicio"; $("#vRuta").hidden = vista !== "ruta";
+});
+$("#q").oninput = e => { texto = e.target.value.trim().toLowerCase(); pintarTodo(); };
+$("#cuenta").onclick = () => {
+  if(!conSesion){ location.href = "entrar.html?volver=hub.html"; return; }
+  if(confirm("¿Cerrar la sesión en este dispositivo?")) HubSesion.salir();
+};
+
+/* ---------- datos ---------- */
+function fusionar(cat, logos){
+  if(!logos) return cat;
+  cat.espacios.forEach(e => { if(logos.espacios && logos.espacios[e.id]) e.logo_src = logos.espacios[e.id];
+    e.herramientas.forEach(h => { if(logos.herramientas && logos.herramientas[h.id]) h.logo_src = logos.herramientas[h.id]; }); });
+  return cat;
+}
+async function cargarCatalogo(){
+  try{
+    const [rc, rl] = await Promise.all([fetch("catalogo.json?t=" + Date.now(), {cache:"no-store"}), fetch("logos.json")]);
+    if(!rc.ok) throw 0;
+    const cat = await rc.json(), logos = rl.ok ? await rl.json() : null;
+    try{ localStorage.setItem("hub_catalogo", JSON.stringify(cat)); if(logos) localStorage.setItem("hub_logos", JSON.stringify(logos)); }catch(e){}
+    CAT = fusionar(cat, logos);
+  }catch(e){
+    try{ CAT = fusionar(JSON.parse(localStorage.getItem("hub_catalogo")), JSON.parse(localStorage.getItem("hub_logos") || "null")); }catch(e2){}
+    if(!CAT){ $("#herramientas").innerHTML = `<div class="vacio">No se ha podido cargar el catálogo. Comprueba la conexión.</div>`; return; }
+  }
+  if(!Array.isArray(CAT.areas)) CAT.areas = [{id:"dirigir", nombre:"Herramientas", descripcion:""}];
+  pintarTodo();
+}
+async function cargarPaneles(){
+  try{
+    if(!window.HubSesion || !HubSesion.quizaConSesion()){ conSesion = false; pintarTodo(); return; }
+    const s = await HubSesion.sesion();
+    conSesion = !!s;
+    $("#cuenta").title = conSesion ? "Cerrar sesión" : "Entrar";
+    if(!conSesion){ pintarTodo(); return; }
+    const nuevo = {};
+    await Promise.all(Object.keys(PANELES).map(async k => { try{ const p = await HubSesion.leerPanel(k); if(p) nuevo[k] = p; }catch(e){} }));
+    P = nuevo; pintarTodo();
+  }catch(e){ pintarTodo(); }
+}
+cargarCatalogo().then(cargarPaneles);
+setInterval(cargarPaneles, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ cargarPaneles(); comprobar(); } });
+
+/* ---------- aviso de versión nueva (igual que la v4) ---------- */
+const btn = $("#btnAct"), txt = $("#actTxt");
+function estado(e, t, titulo){ btn.dataset.estado = e; txt.textContent = t; btn.title = titulo; btn.disabled = (e !== "actualizar"); }
+async function comprobar(){
+  if(location.protocol === "file:"){ estado("local","Sin publicar","Copia local."); return; }
+  try{
+    const r = await fetch("version.json?t=" + Date.now(), {cache:"no-store"}); if(!r.ok) throw 0;
+    const v = await r.json();
+    v.huella && v.huella !== HUELLA ? estado("actualizar","Actualizar","Hay una versión más reciente del Hub.") : estado("al-dia","Al día","Estás viendo la última versión publicada.");
+  }catch(e){ estado("local","Sin conexión","No se ha podido comprobar si hay versiones nuevas."); }
+}
+btn.onclick = async () => {
+  txt.textContent = "Cargando"; btn.disabled = true;
+  try{ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }catch(e){}
+  try{ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }catch(e){}
+  location.reload();
+};
+comprobar(); setInterval(comprobar, 5 * 60 * 1000);
+if("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>

@@ -2,8 +2,8 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "4.8",
-    "actualizado": "2026-11-25",
+    "version": "5.0",
+    "actualizado": "2026-12-01",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
       "gestor": "Equipo interno de Arestora",
@@ -13,8 +13,8 @@
       "candidato": "Persona candidata (AresJobs)",
       "empresa": "Empresa que publica ofertas (AresJobs)"
     },
-    "nota_permisos": "El campo 'acceso' es informativo en el Hub. La autorización real la valida cada herramienta en su propio backend: el Hub es escaparate, no puerta.",
-    "generado": "2026-11-21"
+    "nota_permisos": "El campo 'acceso' es informativo. La autorización real la valida cada herramienta en su propio backend.",
+    "generado": "2026-12-01"
   },
   "estados": {
     "activo": {
@@ -25,36 +25,126 @@
       "etiqueta": "EN PROCESO",
       "orden": 2
     },
+    "prototipo": {
+      "etiqueta": "PROTOTIPO",
+      "orden": 3
+    },
     "proximamente": {
       "etiqueta": "PRÓXIMAMENTE",
-      "orden": 3
+      "orden": 4
     },
     "idea": {
       "etiqueta": "IDEA",
-      "orden": 4
+      "orden": 5
     },
     "archivado": {
       "etiqueta": "ARCHIVADO",
-      "orden": 5
+      "orden": 6
     }
   },
   "espacios": [
     {
+      "id": "grupo-arestora",
+      "nombre": "Grupo Arestora",
+      "descripcion": "Operación diaria de la empresa",
+      "color": "#0B2A5B",
+      "logo": "",
+      "herramientas": [
+        {
+          "id": "odoo",
+          "nombre": "Odoo",
+          "descripcion": "CRM, presupuestos, proyectos y facturación de Grupo Arestora. Aquí entran los leads de la web y de Meta.",
+          "sector": "ERP de la empresa",
+          "estado": "activo",
+          "color": "#714B67",
+          "emoji": "📒",
+          "url": "https://odoo.grupoarestora.com/",
+          "area": "dirigir"
+        },
+        {
+          "id": "correo",
+          "nombre": "Correo y agenda",
+          "descripcion": "Gmail y Google Calendar de la cuenta de la empresa.",
+          "sector": "Google Workspace",
+          "estado": "activo",
+          "color": "#1A73E8",
+          "emoji": "✉️",
+          "url": "https://mail.google.com/",
+          "area": "dirigir",
+          "enlaces": [
+            {
+              "t": "Agenda",
+              "url": "https://calendar.google.com/"
+            },
+            {
+              "t": "Drive · Arestora Seguro",
+              "url": "https://drive.google.com/drive/folders/1MGbHURnnovEzbEd5MrX0aBjixaKggtPn"
+            }
+          ]
+        },
+        {
+          "id": "web-grupoarestora",
+          "nombre": "Web Grupo Arestora",
+          "descripcion": "grupoarestora.com: web corporativa. Los formularios mandan los leads a Odoo.",
+          "sector": "WordPress",
+          "estado": "activo",
+          "color": "#1B4FD8",
+          "emoji": "🌐",
+          "url": "https://grupoarestora.com",
+          "area": "marca",
+          "enlaces": [
+            {
+              "t": "Administrar",
+              "url": "https://grupoarestora.com/wp-admin/"
+            }
+          ]
+        },
+        {
+          "id": "web-formacion",
+          "nombre": "Escuela Arestora",
+          "descripcion": "grupoarestoraformacion.com: web de formación y cursos.",
+          "sector": "WordPress",
+          "estado": "activo",
+          "color": "#0E7C86",
+          "emoji": "🎓",
+          "url": "https://grupoarestoraformacion.com",
+          "area": "marca",
+          "enlaces": [
+            {
+              "t": "Administrar",
+              "url": "https://grupoarestoraformacion.com/wp-admin/"
+            }
+          ]
+        },
+        {
+          "id": "control-proyectos",
+          "nombre": "Control de proyectos",
+          "descripcion": "Seguimiento de proyectos aceptados (PAMEE y formación): fases, sesiones, freelance, FUNDAE y facturación, en un solo sitio.",
+          "sector": "Interno · operaciones",
+          "estado": "idea",
+          "color": "#254D9D",
+          "emoji": "📋",
+          "url": "",
+          "area": "clientes"
+        }
+      ]
+    },
+    {
       "id": "arestora-segura",
-      "nombre": "Arestora Seguro®",
-      "descripcion": "Bienestar y protección de menores — verticales sectoriales LOPIVI",
+      "nombre": "Arestora Seguro",
+      "descripcion": "Protección de menores · cinco sellos LOPIVI sobre una sola plataforma",
       "color": "#1B4FD8",
       "logo": "arestora-segura",
       "herramientas": [
         {
           "id": "portal-arestora-segura",
-          "nombre": "Portal Arestora Seguro®",
-          "descripcion": "Puerta pública del ecosistema y acceso único: las mismas credenciales sirven en todos los verticales. El vertical es una propiedad de la entidad, así que el núcleo LOPIVI es el mismo para los ocho.",
+          "nombre": "Portal Arestora Seguro",
+          "descripcion": "Puerta pública de los cinco sellos: pregunta qué tipo de entidad eres y te lleva a tu sello o a la lista de espera. Hoy existe solo como prototipo dentro de Educa.",
           "sector": "Todos los verticales",
-          "estado": "activo",
+          "estado": "prototipo",
           "color": "#1B4FD8",
           "logo": "arestora-segura",
-          "url": "https://educaseguro-app.vercel.app/portal",
+          "url": "",
           "stack": "Next.js + Vercel + Supabase",
           "acceso": [
             "admin",
@@ -62,31 +152,33 @@
             "cliente",
             "rb",
             "cbp"
-          ]
+          ],
+          "area": "clientes"
         },
         {
           "id": "deporteseguro",
-          "nombre": "DeporteSeguro®",
-          "descripcion": "Protección de menores en entidades deportivas. Cumplimiento LOPIVI.",
+          "nombre": "DeporteSeguro",
+          "descripcion": "Protección de menores en clubes y entidades deportivas. El sello que ya está en clientes.",
           "sector": "Clubes y entidades deportivas",
           "estado": "activo",
           "color": "#C4520A",
           "logo": "deporteseguro",
-          "url": "https://backtowin-chatbot.vercel.app",
+          "url": "https://deporteseguro.grupoarestora.com",
           "stack": "Next.js + Vercel + Supabase",
           "acceso": [
             "admin",
             "gestor",
             "cliente",
             "rb"
-          ]
+          ],
+          "area": "clientes"
         },
         {
           "id": "educaseguro",
-          "nombre": "EducaSeguro®",
-          "descripcion": "Protección de menores en centros educativos y colegios.",
+          "nombre": "EducaSeguro",
+          "descripcion": "Prototipo de demostración para centros educativos. Se usa como referencia de contenido, no tiene clientes.",
           "sector": "Colegios y centros educativos",
-          "estado": "activo",
+          "estado": "prototipo",
           "color": "#5DBE2E",
           "logo": "educaseguro",
           "url": "https://educaseguro-app.vercel.app",
@@ -96,12 +188,13 @@
             "gestor",
             "cliente",
             "cbp"
-          ]
+          ],
+          "area": "clientes"
         },
         {
           "id": "concelloseguro",
-          "nombre": "ConcelloSeguro®",
-          "descripcion": "El sistema LOPIVI adaptado a concellos y ayuntamientos: escuelas deportivas, ludotecas, campamentos municipales y servicios sociales bajo un mismo plan.",
+          "nombre": "ConcelloSeguro",
+          "descripcion": "Actividades propias del concello con menores: monitores, instalaciones municipales y personal de adjudicatarias.",
           "sector": "Administración local",
           "estado": "proximamente",
           "color": "#0F7B4F",
@@ -110,12 +203,13 @@
           "stack": "",
           "acceso": [
             "admin"
-          ]
+          ],
+          "area": "clientes"
         },
         {
           "id": "fitnessseguro",
-          "nombre": "FitnessSeguro®",
-          "descripcion": "El sistema LOPIVI adaptado a gimnasios y centros deportivos privados: acceso libre, vestuarios y entrenadores por cuenta propia.",
+          "nombre": "FitnessSeguro",
+          "descripcion": "Gimnasios y centros fitness con menores: clases, sala y entrenamiento personal. Primer sello que se activa después de Deporte Seguro.",
           "sector": "Gimnasios y centros fitness",
           "estado": "proximamente",
           "color": "#F0B400",
@@ -128,7 +222,23 @@
             "cliente",
             "rb"
           ],
-          "notas": "Vertical nueva, alta el 2 de septiembre de 2026. Sin repositorio todavía."
+          "area": "clientes"
+        },
+        {
+          "id": "menoresseguros",
+          "nombre": "Menores Seguros",
+          "descripcion": "Sello agrupador: tercer sector, asociaciones, ocio, campamentos privados y academias.",
+          "sector": "Tercer sector, ocio y academias",
+          "estado": "proximamente",
+          "color": "#6B3FA0",
+          "emoji": "🛡️",
+          "url": "",
+          "stack": "",
+          "acceso": [
+            "admin"
+          ],
+          "area": "clientes",
+          "notas": "Color provisional, pendiente de la identidad definitiva."
         }
       ]
     },
@@ -154,20 +264,21 @@
             "admin"
           ],
           "avisos": "red",
-          "notas": "Entra directo con tu cuenta del Hub, sin correo ni código. El globo cuenta lo que espera tu intervención; se actualiza cada 15 min."
+          "notas": "Entra directo con tu cuenta del Hub, sin correo ni código. El globo cuenta lo que espera tu intervención; se actualiza cada 15 min.",
+          "area": "clientes"
         }
       ]
     },
     {
       "id": "igualdad-segura",
-      "nombre": "IgualdadSegura®",
+      "nombre": "IgualdadSegura",
       "descripcion": "Planes de Igualdad automatizados para empresas",
       "color": "#7B3FBF",
       "logo": "",
       "herramientas": [
         {
           "id": "igualdadsegura",
-          "nombre": "IgualdadSegura®",
+          "nombre": "IgualdadSegura",
           "descripcion": "Elaboración automatizada de Planes de Igualdad con asistencia técnica de Grupo Arestora.",
           "sector": "Empresas obligadas a Plan de Igualdad",
           "estado": "en_proceso",
@@ -181,21 +292,22 @@
             "gestor",
             "cliente"
           ],
-          "logo_src": ""
+          "logo_src": "",
+          "area": "clientes"
         }
       ],
       "logo_src": ""
     },
     {
       "id": "empleo",
-      "nombre": "EmpleoSeguro®",
+      "nombre": "EmpleoSeguro",
       "descripcion": "Sello de calidad en empleo responsable",
       "color": "#1F7A3D",
       "logo": "empleoseguro",
       "herramientas": [
         {
           "id": "empleoseguro",
-          "nombre": "EmpleoSeguro®",
+          "nombre": "EmpleoSeguro",
           "descripcion": "Sello de calidad en empleo derivado de la implantación del PAMEE.",
           "sector": "Empresas empleadoras",
           "estado": "en_proceso",
@@ -207,7 +319,8 @@
             "admin",
             "gestor",
             "cliente"
-          ]
+          ],
+          "area": "clientes"
         }
       ]
     },
@@ -234,7 +347,7 @@
             "candidato",
             "empresa"
           ],
-          "notas": "Sin código todavía: solo especificación funcional. Fase 0 a la espera de acceso a la API de Odoo CRM y al TMS."
+          "area": "vender"
         }
       ]
     },
@@ -259,7 +372,8 @@
             "admin",
             "gestor"
           ],
-          "notas": "Acceso con cuenta: la aplicación pide identificarse antes de entrar."
+          "notas": "Acceso con cuenta: la aplicación pide identificarse antes de entrar.",
+          "area": "vender"
         },
         {
           "id": "tareas-programadas",
@@ -276,12 +390,13 @@
           ],
           "privado": true,
           "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
-          "avisos": "tareas"
+          "avisos": "tareas",
+          "area": "marca"
         },
         {
           "id": "publicidad",
           "nombre": "Cuadro de mando de publicidad",
-          "descripcion": "Qué estamos haciendo en Meta Ads, qué se ha hecho, el plan y los resultados reales, comparados con la etapa del gestor externo. Se actualiza cada vez que corre una tarea de publicidad.",
+          "descripcion": "Meta Ads y leads de Meta: qué se está haciendo, el plan, los resultados y los leads que han entrado, comparados con el gestor externo.",
           "sector": "Interno · comercial y marketing",
           "estado": "activo",
           "color": "#A8175E",
@@ -293,7 +408,8 @@
           ],
           "privado": true,
           "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
-          "avisos": "publicidad"
+          "avisos": "publicidad",
+          "area": "vender"
         },
         {
           "id": "visibilidad-ia",
@@ -310,7 +426,8 @@
           ],
           "privado": true,
           "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
-          "avisos": "geo"
+          "avisos": "geo",
+          "area": "marca"
         }
       ]
     },
@@ -334,7 +451,7 @@
           "acceso": [
             "admin"
           ],
-          "notas": "En construcción. Identidad propia: fondo blanco, negros y azul Arestora."
+          "area": "dirigir"
         }
       ]
     },
@@ -360,7 +477,8 @@
           ],
           "privado": true,
           "avisos": "lab",
-          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración). El globo cuenta lo que espera tu intervención y las novedades desde tu última visita."
+          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración). El globo cuenta lo que espera tu intervención y las novedades desde tu última visita.",
+          "area": "lab"
         },
         {
           "id": "innovationlab",
@@ -376,7 +494,7 @@
             "admin",
             "gestor"
           ],
-          "notas": "Planteado, sin construir. Vive como proyecto aparte en Claude."
+          "area": "lab"
         },
         {
           "id": "arestoradatacore",
@@ -392,7 +510,8 @@
             "admin",
             "gestor"
           ],
-          "logo_src": ""
+          "logo_src": "",
+          "area": "lab"
         },
         {
           "id": "herramientapuestos",
@@ -409,7 +528,8 @@
             "gestor",
             "cliente"
           ],
-          "logo_src": ""
+          "logo_src": "",
+          "area": "clientes"
         },
         {
           "id": "miprot",
@@ -425,9 +545,37 @@
             "admin",
             "gestor"
           ],
-          "logo_src": ""
+          "logo_src": "",
+          "area": "dirigir"
         }
       ]
+    }
+  ],
+  "areas": [
+    {
+      "id": "vender",
+      "nombre": "Vender y captar",
+      "descripcion": "Clientes potenciales, publicidad y CRM"
+    },
+    {
+      "id": "clientes",
+      "nombre": "Entregar a clientes",
+      "descripcion": "Las plataformas que usan los clientes y la Red"
+    },
+    {
+      "id": "marca",
+      "nombre": "Marca y web",
+      "descripcion": "Webs, automatizaciones de marketing y visibilidad"
+    },
+    {
+      "id": "dirigir",
+      "nombre": "Dirigir y administrar",
+      "descripcion": "ERP, correo, agenda y documentos"
+    },
+    {
+      "id": "lab",
+      "nombre": "Laboratorio",
+      "descripcion": "Investigación y mejora de los productos"
     }
   ]
 }
