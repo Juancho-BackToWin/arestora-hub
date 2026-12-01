@@ -2,7 +2,7 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "5.0",
+    "version": "5.1",
     "actualizado": "2026-12-01",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
@@ -59,7 +59,8 @@
           "color": "#714B67",
           "emoji": "📒",
           "url": "https://odoo.grupoarestora.com/",
-          "area": "dirigir"
+          "area": "dirigir",
+          "avisos": "odoo"
         },
         {
           "id": "correo",

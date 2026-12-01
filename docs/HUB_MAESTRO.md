@@ -87,8 +87,8 @@ en `pintarCifras()`.
 | F5 | Hoja de ruta en pestaña aparte | Hecha (v5) |
 | F6 | Odoo, correo y agenda, Drive, web corporativa y Escuela Arestora en el Hub | Hecha (v5) |
 | F7 | Número en el icono de la app del móvil con lo pendiente | Hecha (heredada de v4) |
-| F8 | Cifras de Odoo: facturación del mes frente a objetivo, propuestas abiertas, leads sin atender (web + Meta) | Fase 3 · necesita clave de API de Odoo |
-| F9 | Panel `odoo` en `hub_paneles` que publica una tarea programada diaria (recuentos e importes agregados, sin datos de personas) | Fase 3 |
+| F8 | Cifras de Odoo: facturación del mes frente al objetivo, presupuestos abiertos, oportunidades por origen, vencido por cobrar | Montada (v5.1) · falta la clave de API |
+| F9 | Panel `odoo` en `hub_paneles`, publicado por la función `hub-odoo` con `pg_cron` a las 7:15 y 14:15 (agregados, sin datos de personas) | Montada (v5.1) |
 | F10 | Avisos de Deporte Seguro: altas pendientes, incidencias abiertas sin atender (solo recuentos) | Fase 4 · lo decide el plan de Arestora Seguro |
 | F11 | Estado de las webs: caídas, copias de seguridad y formularios que dejan de llegar a Odoo | Fase 4 |
 | F12 | Control de proyectos (PAMEE y formación) como herramienta propia, enlazada desde el Hub | Fase 5 · proyecto aparte |
