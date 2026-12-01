@@ -163,7 +163,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v5-20261201";
+const HUELLA = "hub-v51-20261201";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -180,7 +180,8 @@ const PANELES = {
   publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
   red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
-  geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2}
+  geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
+  odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26}
 };
 
 /* ---------- Te necesita: todo lo que espera a Juancho, de todos los paneles, en una lista ---------- */
@@ -251,9 +252,27 @@ function pintarCifras(){
   const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
   const rojas = sal.filter(s => s && s.estado === "rojo").length, verdes = sal.filter(s => s && s.estado === "verde").length;
   T.push({b: sal.length ? `${verdes}/${sal.length}` : "—", et:"Automatizaciones en verde", sub: rojas ? `${rojas} en rojo: mira «Te necesita»` : "Ninguna en rojo", href:"innovation.html"});
-  c.innerHTML = T.map(t => `<a class="cifra" href="${t.href}"><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`).join("")
-    + `<div class="cifra pend"><b>Facturación del mes</b><span class="et">Pendiente de conectar Odoo</span><span class="sub">Fase 3 del plan del Hub</span></div>`
-    + `<div class="cifra pend"><b>Propuestas abiertas</b><span class="et">Pendiente de conectar Odoo</span><span class="sub">Fase 3 del plan del Hub</span></div>`;
+  /* Odoo (panel «odoo», lo publica la función hub-odoo a las 7:15 y 14:15). Va primero: es lo que más pesa. */
+  const o = P.odoo && P.odoo.datos, ODOO = "https://odoo.grupoarestora.com/";
+  const O = [];
+  if(o && o.estado === "ok"){
+    const fac = num(o.facturado_mes), obj = num(o.objetivo_mes), ant = num(o.facturado_mes_anterior);
+    const pctObj = obj ? Math.round(fac / obj * 100) : null;
+    const ritmo = obj && o.dia && o.dias_mes ? Math.round(obj * o.dia / o.dias_mes) : null;
+    O.push({b: eur0(fac), et: obj ? `Facturado en ${o.mes} · ${pctObj} % de ${eur0(obj)}` : `Facturado en ${o.mes}`,
+      sub: (ritmo !== null ? (fac >= ritmo ? "Por delante del ritmo del objetivo" : `Por detrás del ritmo: a día ${o.dia} tocaría ${eur0(ritmo)}`) + " · " : "") + `${o.mes_anterior}: ${eur0(ant)}`, href:ODOO});
+    const pr = o.propuestas_abiertas || {};
+    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · creados en los últimos ${pr.ventana_dias || 90} días`, href:ODOO});
+    const op = o.oportunidades_mes || {};
+    O.push({b: op.total ?? "—", et:"Oportunidades nuevas este mes", sub:`Web ${op.web ?? 0} · Meta ${op.meta ?? 0} · otras ${op.otros ?? 0}`, href:ODOO});
+    const v = o.vencido_por_cobrar || {};
+    O.push({b: eur0(num(v.importe)) ?? "—", et:"Vencido por cobrar", sub:`${v.n ?? 0} ${v.n === 1 ? "factura" : "facturas"} pasadas de su vencimiento`, href:ODOO});
+  }
+  const pendOdoo = o && o.estado === "ok" ? "" :
+    `<div class="cifra pend"><b>Facturación del mes</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Objetivo: ${eur0(num(o && o.objetivo_mes)) ?? "—"} al mes</span></div>`
+    + `<div class="cifra pend"><b>Presupuestos abiertos</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Se rellena solo en cuanto Odoo responda</span></div>`;
+  const tile = t => `<a class="cifra" href="${t.href}"${/^https?:/.test(t.href) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`;
+  c.innerHTML = O.map(tile).join("") + pendOdoo + T.map(tile).join("");
 }
 
 /* ---------- Herramientas: solo lo que funciona, agrupado por lo que vas a hacer ---------- */

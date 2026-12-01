@@ -2,30 +2,49 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 01/12/2026
+## Última actualización: 01/12/2026, 17:45
 
 ### Hecho
 
 - **v5.0 publicada** (fases 1 y 2): portada con «Te necesita», «Cómo va», herramientas por área y
-  pestaña «Hoja de ruta». Catálogo 5.0 sin ®, con los cinco sellos (Menores Seguros incluido),
+  pestaña «Hoja de ruta». Catálogo sin ®, con los cinco sellos (Menores Seguros incluido),
   Deporte Seguro en `deporteseguro.grupoarestora.com`, Educa y Portal como prototipo, y Odoo,
   correo y agenda, Drive, grupoarestora.com y grupoarestoraformacion.com añadidos.
-- Probado en móvil (390 px) y escritorio, con y sin sesión: sin errores ni scroll horizontal.
+- **v5.1 (fase 3, montada):**
+  - Función `hub-odoo` en Supabase `captacion-arestora`. Lee Odoo 15 (base `prod`) en solo lectura
+    con el usuario «App Control Dirección» (rol de solo lectura, ya existente: no consume licencia
+    nueva).
+  - Solo cuenta Arestora Consultores (1) y Arestora Formación (2). Seller (4) y Gestión e
+    Inversiones (6) quedan fuera.
+  - Publica el panel `odoo`: facturado del mes frente al objetivo y su ritmo, mes anterior,
+    presupuestos abiertos (90 días), oportunidades del mes por origen, vencido por cobrar y aviso
+    de oportunidades sin comercial.
+  - El objetivo mensual se guarda en `hub_interno.objetivo_facturacion_mes` (Supabase), nunca en este repositorio.
+  - `pg_cron` `hub-odoo-lectura`: 06:15 y 13:15 UTC (7:15 y 14:15 en Madrid en invierno).
+  - La portada pinta esas cifras primero en «Cómo va» y avisa si Odoo deja de actualizarse más de 26 h.
+- Probado en móvil y escritorio, con y sin sesión, y con Odoo conectado y sin conectar.
+
+### Bloqueado
+
+- **Clave de API de Odoo.** Hasta que Juancho genere la clave de «App Control Dirección» y la guarde
+  como secreto `ODOO_KEY` en Supabase, «Te necesita» muestra el aviso «Conectar Odoo con el Hub» y
+  las tarjetas dicen «Esperando la clave de Odoo». En cuanto la clave esté, se rellena sola en la
+  siguiente lectura (o al lanzar `select public.hub_llamar_odoo();`).
+- **Repositorio privado.** Iniciado en GitHub; falta el código de verificación en dos pasos de Juancho.
 
 ### Siguiente (por orden)
 
-1. **Fase 3 · panel `odoo`.** Bloqueado: hace falta un usuario de Odoo de solo lectura con clave de
-   API (lo crea Juancho). Mientras tanto se puede preparar la tarea programada y la tarjeta.
+1. Comprobar las cifras de Odoo con la primera lectura real (cuadrarlas con la vista de facturación de Odoo).
 2. **Fase 4 · avisos de Deporte Seguro** (recuentos de altas pendientes e incidencias sin atender),
    coordinado con el plan de Arestora Seguro.
 3. **Fase 4 · estado de las webs** (disponibilidad, copias, formularios hacia Odoo).
 4. **Fase 4 · notificación al móvil** cuando entre algo nuevo en «Te necesita».
 
-### Decisiones pendientes de Juancho
+### Decisiones
 
-| Id | Pregunta | Bloquea |
+| Id | Pregunta | Estado |
 |---|---|---|
-| H-1 | ¿Se pasa el repositorio `arestora-hub` a privado? Hoy es público y el catálogo lleva notas internas | Seguridad |
-| H-2 | ¿Qué objetivo mensual de facturación se compara en «Cómo va»? | Fase 3 |
-| H-3 | ¿Creas el usuario de Odoo de solo lectura con clave de API para el Hub? | Fase 3 |
-| H-4 | ¿Color definitivo de Menores Seguros? Hoy lleva uno violeta provisional | Catálogo |
+| H-1 | ¿Repositorio privado? | Sí (01/12). Pendiente del código de verificación |
+| H-2 | Objetivo mensual de facturación | Fijado el 01/12 (guardado en Supabase) |
+| H-3 | ¿Usuario de Odoo de solo lectura para el Hub? | Sí (01/12): se reutiliza «App Control Dirección». Falta su clave de API |
+| H-4 | Color definitivo de Menores Seguros | Aplazado; sigue el violeta provisional |
