@@ -1,0 +1,158 @@
+# ARESTORA HUB · Prompt maestro
+
+> Versión 1.0 · 01/12/2026 · Propietario: Juancho (Grupo Arestora)
+> Fuente única del plan del Hub. Cualquier sesión (chat, Cowork o Code) lo lee entero antes de
+> tocar nada, y después `docs/ESTADO.md` para saber por dónde va.
+> Este repositorio es **público**: aquí no se escriben datos de clientes, importes de facturación,
+> contraseñas ni claves privadas.
+
+---
+
+## 0. Resumen
+
+**Qué es el Hub.** El sitio único donde Juancho se entera de todo lo que pasa en Grupo Arestora y
+desde el que salta a cada herramienta. No es un escaparate de productos: es el **cuadro de mando
+de dirección**. Dirección: https://arestora-hub.vercel.app
+
+**Qué responde la portada, en este orden:**
+
+1. **Te necesita.** Todo lo que espera una decisión o un OK de Juancho, de todas las herramientas,
+   en una sola lista, más los avisos de salud (un panel que deja de actualizarse, una automatización
+   en rojo).
+2. **Cómo va.** Pocas cifras del negocio, con su fuente. Si una cifra aún no está conectada, se dice
+   «pendiente de conectar»; nunca se inventa.
+3. **Herramientas.** Solo las que funcionan, agrupadas por lo que vas a hacer: Vender y captar,
+   Entregar a clientes, Marca y web, Dirigir y administrar, Laboratorio.
+4. **Hoja de ruta** (pestaña aparte). Lo que está en proceso, en prototipo, próximamente o en idea.
+
+**Fuera del Hub.** Seller (Amazon) es otro negocio con su propio panel. El Hub solo lo menciona en
+el pie. No se mezclan datos, cuentas ni tareas.
+
+---
+
+## 1. Cómo está montado (no cambiar sin motivo)
+
+| Pieza | Qué es |
+|---|---|
+| Repositorio | `Juancho-BackToWin/arestora-hub`, rama `main`. Vercel publica solo al fusionar en `main` |
+| Páginas | HTML estático en `public/`. `hub.html` es la portada; `src/app/page.tsx` solo redirige a ella |
+| Catálogo | `public/catalogo.json`: herramientas, estado, área, color, enlaces. Lo leen la portada y el Lab (`lab.html`, que usa `espacios`) |
+| Logotipos | `public/logos.json` (base64), aparte porque pesa y casi no cambia |
+| Cuentas | Supabase `captacion-arestora` (las mismas cuentas que Radar). `public/sesion.js` |
+| Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. RLS: solo administradores activos (`es_admin()`) |
+| Cómo se escriben | Las tareas programadas llaman a `hub_publicar(clave, datos, origen)`; Red BTW y el Lab llaman a `hub_recibir(panel, ficha, datos)` con su ficha |
+| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo` |
+| Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita» |
+| Salud | La portada avisa si un panel lleva más horas sin actualizar que su límite (tareas 14 h, publicidad 26 h, red y lab 1 h, geo 8 días) y lista las automatizaciones en rojo de `lab.datos.salud` |
+| Versión | `public/version.json` lleva una huella; si no coincide con la de `hub.html`, el botón «Actualizar» se enciende |
+
+**Para añadir una fuente nueva a «Te necesita» o a «Cómo va»** no se toca la lógica de cada
+herramienta: la herramienta (o una tarea programada) publica su panel en `hub_paneles` con el
+contrato de arriba, y en `hub.html` se añade una línea a `PANELES` y, si aporta cifra, una tarjeta
+en `pintarCifras()`.
+
+---
+
+## 2. Reglas inviolables
+
+1. **No pisar nada.** No se borra ni se rompe ninguna página, panel, enlace ni URL pública. Lo que
+   se retira se pasa a `estado: "archivado"` en el catálogo.
+2. **El catálogo mantiene `espacios`** (lo lee el Lab). Las áreas son un campo más (`area`).
+3. **Datos privados, solo en Supabase y solo con sesión.** Nunca en `catalogo.json`, en el HTML ni
+   en este repositorio, que es público. Nunca en `localStorage` ni en la caché del service worker.
+4. **Ningún dato de menores** de Deporte Seguro ni de ningún sello sale de su aplicación. El Hub,
+   como mucho, muestra recuentos.
+5. **Cifras con fuente o no hay cifra.** Cada número de «Cómo va» dice de dónde sale; si falta, se
+   muestra «pendiente de conectar».
+6. **Seller (Amazon) no entra** en el Hub más allá del pie.
+7. **Marca:** sin ®. Los cinco sellos de Arestora Seguro: Deporte Seguro, Fitness Seguro, Educa
+   Seguro, Concello Seguro y Menores Seguros. El plan de esos sellos lo manda su propio maestro
+   (`backtowin-chatbot/docs/arestora-seguro/`), no este.
+8. **Probar antes de publicar:** la portada se abre en móvil (390 px) y escritorio sin errores de
+   consola ni scroll horizontal, con sesión y sin ella.
+9. **Preguntas siempre con «¿…?».** Textos en castellano claro, sin jerga técnica.
+10. **Cuando algo exige a Juancho** (contraseña, clave de API, OK de una decisión): parar ese frente,
+    avisarle con notificación y seguir con otro.
+
+---
+
+## 3. Funcionalidades
+
+| Id | Función | Estado |
+|---|---|---|
+| F1 | Bandeja «Te necesita» con todo lo pendiente de todos los paneles, con enlace a cada cosa | Hecha (v5) |
+| F2 | Vigilancia de paneles parados y automatizaciones en rojo dentro de «Te necesita» | Hecha (v5) |
+| F3 | «Cómo va» con cifras reales: leads de Meta del mes, inversión en Meta, presencia en IA, automatizaciones en verde | Hecha (v5) |
+| F4 | Herramientas activas por área de trabajo; buscador que filtra bandeja, herramientas y hoja de ruta | Hecha (v5) |
+| F5 | Hoja de ruta en pestaña aparte | Hecha (v5) |
+| F6 | Odoo, correo y agenda, Drive, web corporativa y Escuela Arestora en el Hub | Hecha (v5) |
+| F7 | Número en el icono de la app del móvil con lo pendiente | Hecha (heredada de v4) |
+| F8 | Cifras de Odoo: facturación del mes frente a objetivo, propuestas abiertas, leads sin atender (web + Meta) | Fase 3 · necesita clave de API de Odoo |
+| F9 | Panel `odoo` en `hub_paneles` que publica una tarea programada diaria (recuentos e importes agregados, sin datos de personas) | Fase 3 |
+| F10 | Avisos de Deporte Seguro: altas pendientes, incidencias abiertas sin atender (solo recuentos) | Fase 4 · lo decide el plan de Arestora Seguro |
+| F11 | Estado de las webs: caídas, copias de seguridad y formularios que dejan de llegar a Odoo | Fase 4 |
+| F12 | Control de proyectos (PAMEE y formación) como herramienta propia, enlazada desde el Hub | Fase 5 · proyecto aparte |
+| F13 | Notificación al móvil cuando entra algo nuevo en «Te necesita» | Fase 4 |
+
+---
+
+## 4. Fases
+
+**Fase 1 · Limpieza del catálogo.** Hecha el 01/12/2026: sin ®, cinco sellos con Menores Seguros,
+Deporte Seguro con su dominio propio, Educa y el Portal como prototipo, herramientas que faltaban.
+
+**Fase 2 · Portada por tareas.** Hecha el 01/12/2026: F1 a F7.
+
+**Fase 3 · Cifras de Odoo.** Una tarea programada diaria lee Odoo por su API (solo lectura) y
+publica el panel `odoo` con: facturación del mes y del mes anterior, propuestas abiertas y su
+importe, leads nuevos sin asignar o sin primer contacto. La portada sustituye las dos tarjetas
+«pendiente de conectar». **Bloqueo:** Juancho crea en Odoo un usuario de solo lectura y su clave de
+API, y la guarda él mismo como secreto (nunca por el chat).
+
+**Fase 4 · Más fuentes.** Deporte Seguro (recuentos), webs (disponibilidad, copias, formularios) y
+notificación al móvil. Cada fuente es un panel nuevo con el contrato del apartado 1.
+
+**Fase 5 · Control de proyectos.** Proyecto aparte con su propio plan; el Hub solo lo enlaza y recoge
+sus avisos.
+
+**Puntuación de referencia** (rúbrica del 01/12/2026, 100 puntos): v4 = 39; objetivo tras la
+fase 3 ≈ 82-85.
+
+---
+
+## 5. Protocolo de cada sesión
+
+1. Leer este documento y `docs/ESTADO.md`.
+2. Coger la siguiente tarea pendiente que no esté bloqueada. Una sola tarea de código abierta a la vez.
+3. Trabajar en una rama, probar según la regla 8, abrir PR, fusionar en `main` (Juancho lo autorizó
+   el 01/12/2026 para este repositorio) y comprobar la web publicada.
+4. Subir la huella de `version.json` y de `hub.html`, y el nombre de caché de `sw.js`, cuando cambie
+   la portada.
+5. Anotar en `docs/ESTADO.md` qué se hizo, dónde se ve y qué queda.
+
+---
+
+## 6. Prompt para pegar en Cowork o en Claude Code
+
+```
+Actúa como responsable técnico del Arestora Hub de Grupo Arestora.
+
+Lee entero docs/HUB_MAESTRO.md y docs/ESTADO.md del repositorio
+Juancho-BackToWin/arestora-hub. Son la fuente única: no propongas nada que los contradiga; si
+ves una discrepancia, dila en una frase y adapta la propuesta.
+
+Objetivo: que el Hub sea el sitio donde Juancho se entera de todo lo de Grupo Arestora (salvo
+Seller, que va aparte) y desde el que salta a cada herramienta, sin pisar nada de lo que existe.
+
+Trabaja tú de principio a fin: elige el orden, ejecuta, prueba en móvil y escritorio, fusiona en
+main y comprueba la web publicada en https://arestora-hub.vercel.app. Solo te paras ante lo que
+exige a Juancho (contraseñas, claves de API, decisiones); entonces le avisas con notificación y
+sigues con otra tarea.
+
+Respeta las reglas del apartado 2 del maestro, sobre todo: el repositorio es público, los datos
+privados solo en Supabase con sesión, ninguna cifra sin fuente, y nunca datos de menores.
+
+Empieza por la siguiente tarea pendiente de docs/ESTADO.md. Al acabar, actualiza ESTADO.md y
+dime en pocas líneas qué ha cambiado, dónde se ve y qué necesitas de mí.
+Preguntas siempre con signo de apertura y cierre: «¿…?».
+```
