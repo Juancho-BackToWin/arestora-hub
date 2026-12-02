@@ -163,7 +163,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v51-20261201";
+const HUELLA = "hub-v52-20261202";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -181,6 +181,7 @@ const PANELES = {
   red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
   geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
+  ranking:    {nombre:"Ranking RRHH",        url:"ranking-rrhh.html",  limite_h:26},
   odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26}
 };
 
@@ -249,6 +250,9 @@ function pintarCifras(){
   const pr = P.geo && P.geo.datos && P.geo.datos.presencia;
   const pct = pr ? num(pr.pct) : null;
   T.push({b: pct === null ? "—" : `${Math.round(pct)} %`, et:"Presencia en respuestas de IA", sub: pr ? `${pr.aparece ?? 0} de ${pr.medidas ?? 0} respuestas medidas` : "Sin medición", href:"visibilidad-ia.html"});
+  const rk = P.ranking && P.ranking.datos;
+  if(rk){ const d = num(rk.dias_para_publicar), r = rk.resumen || {};
+    T.push({b: d === null ? "—" : d > 0 ? `${d} días` : "Publicado", et:"Ranking de Direcciones de RRHH", sub:`${r.hechos ?? 0}/${r.total ?? 0} pasos hechos${r.retrasados ? ` · ${r.retrasados} retrasados` : ""}`, href:"ranking-rrhh.html"}); }
   const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
   const rojas = sal.filter(s => s && s.estado === "rojo").length, verdes = sal.filter(s => s && s.estado === "verde").length;
   T.push({b: sal.length ? `${verdes}/${sal.length}` : "—", et:"Automatizaciones en verde", sub: rojas ? `${rojas} en rojo: mira «Te necesita»` : "Ninguna en rojo", href:"innovation.html"});

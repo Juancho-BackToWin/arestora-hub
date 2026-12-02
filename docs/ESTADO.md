@@ -2,7 +2,13 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 01/12/2026, 17:45
+## Última actualización: 02/12/2026, 17:00
+
+### Hecho el 02/12/2026 · v5.2
+- **Panel «Ranking de Direcciones de RRHH»** (`ranking-rrhh.html`, panel `ranking` en `hub_paneles`) en Comercial y Marketing, con el logo del ranking. Cuenta atrás hasta la publicación (mié 17/03/2027), fase actual, pasos hechos / en curso / retrasados, próximos 14 días, indicadores frente a su meta y lo que espera el OK de Juancho (entra en «Te necesita» por `esperan_ok`). Tarjeta en «Cómo va». Límite de frescura: 26 h.
+- Lo alimenta la tarea diaria «Ranking RRHH · control y panel» con `ranking/panel.py` y `ranking/plan-2027.json` del repositorio `arestora-marketing` (plan maestro: `ranking/PLAN-RANKING.md`).
+- Probado en 390 px y 1280 px sin errores de consola propios ni scroll horizontal.
+
 
 ### Hecho
 
