@@ -103,8 +103,11 @@ function paso(p){
   return `<div class="paso"><span class="q">${esc(p.que)}</span>${pill(p.estado)}
     <span class="m">${rango(p.inicio, p.fin)} · ${esc(p.quien)}${p.ok === "B" ? " · necesita tu OK" : ""}${p.evidencia ? ` · ${/^https?:/.test(p.evidencia) ? `<a href="${esc(p.evidencia)}" target="_blank" rel="noopener">evidencia</a>` : esc(p.evidencia)}` : ""}</span></div>`;
 }
-function pintar(p){
+function pintar(p, cif){
   const D = p.datos || {};
+  // Cifras reales que envía participa cada 15 min (panel «ranking_cifras», sin nombres): sustituyen al valor del plan.
+  const CK = (cif && cif.datos && cif.datos.kpis) || {}, CD = (cif && cif.datos && cif.datos.detalle) || null;
+  if (Array.isArray(D.kpis)) D.kpis = D.kpis.map(k => (k.id in CK ? {...k, valor: CK[k.id]} : k));
   banda.fijar(p.actualizado, p.origen || D.por);
   const r = D.resumen || {}, n = D.dias_para_publicar;
   $("#act").textContent = `Publicación: ${larga(D.publicacion)}` + (D.fase_actual ? ` · fase actual: ${D.fase_actual}` : "");
@@ -132,6 +135,15 @@ function pintar(p){
     <section><h2>Próximos 14 días</h2><div class="tarjeta">${prox.length ? prox.map(paso).join("") : `<p class="nota" style="padding:10px 0">Nada programado en los próximos 14 días.</p>`}</div></section>
     <section><h2>Indicadores</h2><div class="tarjeta"><table><thead><tr><th>Qué medimos</th><th class="n">Ahora</th><th class="n">Meta</th></tr></thead><tbody>${kpis}</tbody></table></div>
       <p class="nota">Las metas son la propuesta inicial; se ajustan en el plan.</p></section>
+    ${CD ? `<section><h2>Embudo en participa</h2><div class="tarjeta"><table><tbody>
+      <tr><td>Invitaciones abiertas</td><td class="n">${esc(CD.invitaciones_abiertas)}</td></tr>
+      <tr><td>Candidaturas con archivos subidos</td><td class="n">${esc(CD.con_archivos)}</td></tr>
+      <tr><td>Inscritas en los últimos 7 días</td><td class="n">${esc(CD.inscritas_7d)}</td></tr>
+      <tr><td>Aceptan novedades</td><td class="n">${esc(CD.aceptan_novedades)}</td></tr>
+      <tr><td>Autochequeos de requisitos</td><td class="n">${esc(CD.autochequeos)}</td></tr>
+      <tr><td>… que no cumplen algún requisito</td><td class="n">${esc(CD.autochequeos_no_cumplen)}</td></tr>
+      <tr><td>Leads de requisitos (igualdad, acoso, registro retributivo)</td><td class="n">${esc(CD.leads_requisitos)}</td></tr>
+      </tbody></table></div><p class="nota">Actualizado ${esc(new Date(cif.actualizado || cif.datos.generado).toLocaleString("es-ES"))}. Gestión de candidaturas: <a href="https://participa.grupoarestora.com/ranking/gestion" target="_blank" rel="noopener">participa.grupoarestora.com/ranking/gestion</a></p></section>` : ""}
     <section><h2>Fases</h2><div class="tarjeta">${fases}</div></section>
     <section><h2>Todos los pasos</h2>${todas}</section>
     <section><h2>Documentos</h2><div class="tarjeta" style="padding:12px 16px">
@@ -151,7 +163,8 @@ async function cargar(){
       $("#main").innerHTML = `<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel: solo lo ven las cuentas de administración.</div>`;
       return;
     }
-    pintar(p);
+    const cif = await HubSesion.leerPanel("ranking_cifras").catch(() => null);
+    pintar(p, cif);
   }catch(e){
     banda.fallo(); $("#act").textContent = "No se han podido cargar los datos.";
     $("#main").innerHTML = `<div class="vacio">No se han podido cargar los datos. Comprueba la conexión y vuelve a intentarlo.</div>`;
