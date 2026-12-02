@@ -149,6 +149,10 @@ function pintar(p, rc){
     <section><h2>Documentos</h2><div class="tarjeta" style="padding:12px 16px">
       ${E.bases ? `<p style="margin:4px 0"><a href="${esc(E.bases)}" target="_blank" rel="noopener">Bases de participación</a></p>` : ""}
       ${E.preseleccion ? `<p style="margin:4px 0"><a href="${esc(E.preseleccion)}" target="_blank" rel="noopener">Preselección con datos públicos</a></p>` : ""}
+      ${E.acuerdo ? `<p style="margin:4px 0"><a href="${esc(E.acuerdo)}" target="_blank" rel="noopener">Acuerdo de confidencialidad</a></p>` : ""}
+      ${E.textos ? `<p style="margin:4px 0"><a href="${esc(E.textos)}" target="_blank" rel="noopener">Textos de convocatoria e invitación</a></p>` : ""}
+      ${E.participa ? `<p style="margin:4px 0"><a href="${esc(E.participa)}" target="_blank" rel="noopener">Inscripción y autochequeo (participa)</a></p>` : ""}
+      ${E.gestion ? `<p style="margin:4px 0"><a href="${esc(E.gestion)}" target="_blank" rel="noopener">Gestión de candidaturas</a></p>` : ""}
       ${E.web ? `<p style="margin:4px 0"><a href="${esc(E.web)}" target="_blank" rel="noopener">Página en la web</a> <span class="nota">(desde el 14/12/2026)</span></p>` : ""}</div></section>`;
 }
 
