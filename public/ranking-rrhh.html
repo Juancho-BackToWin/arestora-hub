@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranking de Direcciones de RRHH · Arestora Hub</title>
+<meta name="theme-color" content="#0A2620">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mismo sistema que el resto del Hub, con la paleta del Ranking (verde noche, esmeralda, oro champán). */
+:root{color-scheme:light;
+--bg:#EAEEF5;--card:#FFFFFF;--ink:#0E192F;--mute:#5B6478;--line:#DCE2EF;--acc:#0E4A3F;
+--night:#0A2620;--night2:#0E4A3F;--nline:#2A5A4E;--nacc:#C9A45C;--nmute:#CFE0D8;
+--rojo:#D23B3B;--ambar:#E0A21B;--verde:#2E9E6A;--gris:#9AA3B5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto}
+header{background:var(--night);color:#fff;padding:24px max(5vw,16px) 26px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.volver,.salir{color:var(--nacc);font-size:14px;font-weight:500;text-decoration:none;background:none;border:0;font-family:inherit;cursor:pointer;padding:6px 0;min-height:32px}
+.volver:hover,.salir:hover{text-decoration:underline}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--nacc);margin:0 0 6px}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:700}
+.act{color:var(--nacc);font-size:14px;margin:0}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.cifra{background:var(--night2);border-radius:14px;padding:12px 12px 12px 14px}
+.cifra b{display:block;font-size:clamp(26px,8vw,46px);line-height:1.05;font-weight:700}
+.cifra span{display:block;font-size:12.5px;color:var(--nmute);margin-top:4px;line-height:1.3}
+.ok{margin-top:20px;background:var(--night2);border-radius:14px;padding:16px 16px 6px}
+.ok h2{margin:0;color:#fff;font-size:16px;display:flex;align-items:baseline;gap:10px}
+.ok h2 b{font-size:clamp(30px,9vw,44px);color:var(--nacc);line-height:1}
+.ok ul{list-style:none;margin:10px 0 0;padding:0}
+.ok li{border-top:1px solid var(--nline);padding:11px 0 12px;font-size:15px}
+main{padding:4px max(5vw,16px) 30px}
+section{margin-top:26px}
+section>h2{font-size:19px;margin:0 0 10px;font-weight:700}
+.tarjeta{background:var(--card);border-radius:14px;padding:6px 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;color:var(--mute);font-weight:500}
+td.n{text-align:right;font-weight:600;white-space:nowrap}
+.barra-p{height:8px;border-radius:99px;background:#EEF0F4;margin-top:6px;overflow:hidden}
+.barra-p i{display:block;height:100%;background:var(--acc)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 11px;background:#EEF0F4;color:var(--mute)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gris)}
+.pill.verde{background:#DFF3E9;color:#1D6B47}.pill.verde::before{background:var(--verde)}
+.pill.ambar{background:#FCEFD6;color:#8A5A00}.pill.ambar::before{background:var(--ambar)}
+.nota{font-size:13px;color:var(--mute);margin:6px 0 0}
+.web{padding:12px 0;border-bottom:1px solid var(--line)}.web:last-child{border-bottom:0}
+.web h3{margin:0 0 4px;font-size:15px}
+.web ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--mute)}
+.vacio{background:var(--card);border-radius:14px;padding:22px;margin-top:20px;color:var(--mute)}
+footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
+@media (max-width:420px){.cifras{gap:7px}.cifra{padding:10px 9px}}
+
+.pill.rojo{background:#FBE3E3;color:#9B2323}.pill.rojo::before{background:var(--rojo)}
+.pill.azul{background:#E3ECF8;color:#254D9D}.pill.azul::before{background:#3969C6}
+.fase{padding:12px 0;border-bottom:1px solid var(--line)}.fase:last-child{border-bottom:0}
+.fase h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fase .f{font-size:13px;color:var(--mute);font-weight:400}
+.paso{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.paso:last-child{border-bottom:0}
+.paso .q{font-size:14.5px}.paso .m{font-size:12.5px;color:var(--mute);grid-column:1/-1}
+details{background:var(--card);border-radius:14px;padding:4px 16px;margin-top:10px}
+summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:6px}.marca img{width:44px;height:44px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="barra"><a class="volver" href="hub.html">← Volver al Hub</a><button class="salir" id="salir" type="button">Cerrar sesión</button></div>
+  <p class="kicker">Innovation Lab · Comercial y Marketing</p>
+  <h1>Ranking de Direcciones de RRHH</h1>
+  <p class="act" id="act">Comprobando tu sesión…</p>
+  <div class="cifras" id="cifras" hidden></div>
+  <div id="ok"></div>
+</header>
+<main id="main"><div class="vacio">Cargando…</div></main>
+<footer id="pie">Plan maestro en el repositorio arestora-marketing (carpeta ranking). Lo recalcula cada mañana la tarea «Ranking RRHH · control y panel». Un paso solo se da por hecho con su evidencia.</footer>
+</div>
+<script src="sesion.js"></script>
+<script src="banda.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"], MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const larga = s => { const d = new Date(s + "T12:00:00"); return isNaN(d) ? esc(s) : `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+const corta = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : esc(s || ""); };
+const rango = (a, b) => a === b ? corta(a) : `${corta(a)} – ${corta(b)}`;
+const ESTADO = {hecho:["verde","Hecho"], hecha:["verde","Hecha"], en_curso:["azul","En curso"], retrasado:["rojo","Retrasado"], pendiente:["","Pendiente"]};
+const pill = e => { const [c, t] = ESTADO[e] || ["", e]; return `<span class="pill ${c}">${t}</span>`; };
+$("#salir").onclick = () => HubSesion.salir();
+
+function paso(p){
+  return `<div class="paso"><span class="q">${esc(p.que)}</span>${pill(p.estado)}
+    <span class="m">${rango(p.inicio, p.fin)} · ${esc(p.quien)}${p.ok === "B" ? " · necesita tu OK" : ""}${p.evidencia ? ` · ${/^https?:/.test(p.evidencia) ? `<a href="${esc(p.evidencia)}" target="_blank" rel="noopener">evidencia</a>` : esc(p.evidencia)}` : ""}</span></div>`;
+}
+function pintar(p){
+  const D = p.datos || {};
+  banda.fijar(p.actualizado, p.origen || D.por);
+  const r = D.resumen || {}, n = D.dias_para_publicar;
+  $("#act").textContent = `Publicación: ${larga(D.publicacion)}` + (D.fase_actual ? ` · fase actual: ${D.fase_actual}` : "");
+  const cif = $("#cifras"); cif.hidden = false;
+  cif.innerHTML = `
+    <div class="cifra"><b>${n > 0 ? n : n === 0 ? "Hoy" : "—"}</b><span>${n > 0 ? "días para publicar" : "publicación"}</span></div>
+    <div class="cifra"><b>${r.hechos ?? 0}/${r.total ?? 0}</b><span>pasos hechos · ${r.en_curso ?? 0} en curso</span></div>
+    <div class="cifra"><b>${r.retrasados ?? 0}</b><span>${r.retrasados === 1 ? "paso retrasado" : "pasos retrasados"}</span></div>`;
+  const ok = Array.isArray(D.esperan_ok) ? D.esperan_ok.filter(x => x && x.que) : [];
+  $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "te necesita" : "te necesitan"}</h2>
+    <ul>${ok.map(x => `<li>${esc(String(x.que).replace(/^Ranking RRHH · /, ""))}</li>`).join("")}</ul></div>` : "";
+  const pasos = Array.isArray(D.pasos) ? D.pasos : [], porId = Object.fromEntries(pasos.map(x => [x.id, x]));
+  const prox = (D.proximos || []).map(id => porId[id]).filter(Boolean);
+  const fases = (D.fases || []).map(f => `<div class="fase"><h3>${esc(f.nombre)} ${pill(f.estado)}</h3>
+    <span class="f">${rango(f.inicio, f.fin)} · ${f.hechos}/${f.total} pasos hechos</span>
+    <div class="barra-p"><i style="width:${f.total ? Math.round(f.hechos / f.total * 100) : 0}%"></i></div></div>`).join("");
+  const kpis = (D.kpis || []).map(k => { const pc = k.meta ? Math.min(100, Math.round(k.valor / k.meta * 100)) : 0;
+    return `<tr><td>${esc(k.nombre)}<div class="barra-p"><i style="width:${pc}%"></i></div></td><td class="n">${esc(k.valor)}</td><td class="n">${esc(k.meta)}</td></tr>`; }).join("");
+  const todas = (D.fases || []).map(f => `<details${f.estado === "en_curso" ? " open" : ""}><summary>${esc(f.nombre)} · ${f.hechos}/${f.total}</summary>
+    ${pasos.filter(x => x.fase === f.id).map(paso).join("")}</details>`).join("");
+  const E = D.enlaces || {};
+  $("#main").innerHTML = `
+    <section><h2>Para qué</h2><div class="tarjeta" style="padding:14px 16px">${esc(D.objetivo)}
+      ${D.plan_b ? `<p class="nota">Plan B: si hay ${esc(D.plan_b.si)}, se publica el ${larga(D.plan_b.fecha)}.</p>` : ""}</div></section>
+    <section><h2>Próximos 14 días</h2><div class="tarjeta">${prox.length ? prox.map(paso).join("") : `<p class="nota" style="padding:10px 0">Nada programado en los próximos 14 días.</p>`}</div></section>
+    <section><h2>Indicadores</h2><div class="tarjeta"><table><thead><tr><th>Qué medimos</th><th class="n">Ahora</th><th class="n">Meta</th></tr></thead><tbody>${kpis}</tbody></table></div>
+      <p class="nota">Las metas son la propuesta inicial; se ajustan en el plan.</p></section>
+    <section><h2>Fases</h2><div class="tarjeta">${fases}</div></section>
+    <section><h2>Todos los pasos</h2>${todas}</section>
+    <section><h2>Documentos</h2><div class="tarjeta" style="padding:12px 16px">
+      ${E.bases ? `<p style="margin:4px 0"><a href="${esc(E.bases)}" target="_blank" rel="noopener">Bases de participación</a></p>` : ""}
+      ${E.preseleccion ? `<p style="margin:4px 0"><a href="${esc(E.preseleccion)}" target="_blank" rel="noopener">Preselección con datos públicos</a></p>` : ""}
+      ${E.web ? `<p style="margin:4px 0"><a href="${esc(E.web)}" target="_blank" rel="noopener">Página en la web</a> <span class="nota">(desde el 14/12/2026)</span></p>` : ""}</div></section>`;
+}
+
+const banda = HubBanda.montar({limite: 26, quien: "La tarea diaria «Ranking RRHH · control y panel»"}), freno = {};
+async function cargar(){
+  if(!HubBanda.puedeConsultar(freno)) return;
+  try{
+    const c = await HubSesion.exigir(); if(!c) return;
+    const p = await HubSesion.leerPanel("ranking");
+    if(!p){
+      banda.fallo(); $("#act").textContent = "Aún no hay datos.";
+      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel: solo lo ven las cuentas de administración.</div>`;
+      return;
+    }
+    pintar(p);
+  }catch(e){
+    banda.fallo(); $("#act").textContent = "No se han podido cargar los datos.";
+    $("#main").innerHTML = `<div class="vacio">No se han podido cargar los datos. Comprueba la conexión y vuelve a intentarlo.</div>`;
+  }
+}
+cargar();
+document.addEventListener("visibilitychange", () => { if(!document.hidden) cargar(); });
+})();
+</script>
+</body>
+</html>

@@ -2,8 +2,8 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "5.1",
-    "actualizado": "2026-12-01",
+    "version": "5.2",
+    "actualizado": "2026-12-02",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
       "gestor": "Equipo interno de Arestora",
@@ -14,7 +14,7 @@
       "empresa": "Empresa que publica ofertas (AresJobs)"
     },
     "nota_permisos": "El campo 'acceso' es informativo. La autorización real la valida cada herramienta en su propio backend.",
-    "generado": "2026-12-01"
+    "generado": "2026-12-02"
   },
   "estados": {
     "activo": {
@@ -374,6 +374,23 @@
             "gestor"
           ],
           "notas": "Acceso con cuenta: la aplicación pide identificarse antes de entrar.",
+          "area": "vender"
+        },
+        {
+          "id": "ranking-rrhh",
+          "nombre": "Ranking de Direcciones de RRHH",
+          "descripcion": "El ranking anual de Arestora Innovation Lab: cuenta atrás hasta la publicación del 17/03/2027, qué está hecho, qué falta, indicadores frente a su meta y lo que espera tu OK.",
+          "sector": "Interno · comercial y marketing",
+          "estado": "activo",
+          "color": "#0A2620",
+          "url": "ranking-rrhh.html",
+          "stack": "Página del Hub + Supabase + tarea diaria de control",
+          "acceso": [
+            "admin"
+          ],
+          "privado": true,
+          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
+          "avisos": "ranking",
           "area": "vender"
         },
         {
