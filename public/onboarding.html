@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding · Grupo Arestora</title>
+<meta name="theme-color" content="#0B2A5B">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mismo sistema que el resto del Hub, con la paleta corporativa de Arestora (azul). */
+:root{color-scheme:light;
+--bg:#EEF2F8;--card:#FFFFFF;--ink:#152238;--mute:#5B6B85;--line:#DDE4EF;
+--tinta:#0B2A5B;--tinta2:#12336B;--azul:#1B4FD8;--azul-f:#E8EEFC;--claro:#9DB7F5;
+--rojo:#C4321F;--rojo-f:#FDEDEB;--ambar:#8A6100;--ambar-f:#FFF6DF;--verde:#1F7A3D;--verde-f:#E6F4EA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+a{color:var(--azul)}
+.wrap{max-width:900px;margin:0 auto}
+header{background:var(--tinta);color:#fff;padding:20px max(5vw,16px) 24px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.marca{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--claro);margin:0}
+.salir{color:var(--claro);background:none;border:0;padding:6px 0;font-size:14px;min-height:32px}
+.salir:hover{text-decoration:underline}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
+.sub{margin:0;color:#D5E0FA;font-size:14.5px}
+.prog{margin-top:16px}
+.prog .txt{display:flex;justify-content:space-between;font-size:13px;color:#D5E0FA;margin-bottom:6px}
+.prog .b{height:10px;border-radius:99px;background:var(--tinta2);overflow:hidden}
+.prog .b i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s}
+.aviso{margin-top:16px;background:var(--tinta2);border-radius:14px;padding:14px 16px;font-size:15px}
+.aviso b{color:#fff}
+.aviso .acc{margin-top:10px}
+main{padding:0 max(5vw,16px) 36px}
+section{margin-top:22px}
+h2{font-size:19px;margin:0 0 10px;font-weight:700}
+.tarjeta{background:var(--card);border-radius:16px;padding:16px}
+.modos{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+.modos button{border:0;background:none;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;color:var(--mute);min-height:40px}
+.modos button[aria-pressed="true"]{background:var(--tinta);color:#fff}
+.reproductor{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+.reproductor video{width:100%;height:100%;display:block;background:#000}
+.portada{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;background:linear-gradient(160deg,var(--tinta) 0%,var(--tinta2) 60%,var(--azul) 140%);color:#fff;border:0;text-align:left;width:100%}
+.portada .k{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--claro)}
+.portada .t{font-size:clamp(20px,4.6vw,30px);font-weight:700;line-height:1.15;margin:4px 0 12px}
+.portada .play{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--tinta);border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;align-self:flex-start}
+.portada .play::before{content:"";border-left:12px solid var(--tinta);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.cuenta{position:absolute;inset:auto 12px 60px auto;background:rgba(11,42,91,.94);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;max-width:min(320px,80%)}
+.cuenta .fila{display:flex;gap:8px;margin-top:8px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;font-size:15px;min-height:44px;background:var(--azul);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sec{background:var(--azul-f);color:var(--tinta)}
+.btn.blanco{background:#fff;color:var(--tinta)}
+.btn.peq{padding:6px 12px;min-height:34px;font-size:13.5px}
+.info-rep{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--mute)}
+.vel{display:inline-flex;gap:4px;align-items:center}
+.vel button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;min-height:32px;color:var(--mute)}
+.vel button[aria-pressed="true"]{border-color:var(--tinta);color:var(--tinta);font-weight:600}
+.bloque{margin-top:14px}
+.bloque h3{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 6px;font-weight:600}
+.caps{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden}
+.caps li+li{border-top:1px solid var(--line)}
+.caps button{display:flex;width:100%;gap:12px;align-items:flex-start;text-align:left;border:0;background:none;padding:12px 14px;color:inherit;min-height:56px}
+.caps button:hover{background:#F6F8FC}
+.caps li.actual button{background:var(--azul-f)}
+.caps .n{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--bg);color:var(--tinta)}
+.caps .vista .n{background:var(--verde-f);color:var(--verde)}
+.caps .repasar .n{background:var(--ambar-f);color:var(--ambar)}
+.caps .cuerpo{flex:1}
+.caps .tt{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.caps .rs{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.chip{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--bg);color:var(--mute);align-self:center;white-space:nowrap}
+.chip.verde{background:var(--verde-f);color:var(--verde)}
+.chip.ambar{background:var(--ambar-f);color:var(--ambar)}
+.chip.azul{background:var(--azul-f);color:var(--azul)}
+.pregunta{border:0;margin:0;padding:16px 0;border-top:1px solid var(--line)}
+.pregunta:first-of-type{border-top:0}
+.pregunta legend{font-weight:600;font-size:15.5px;padding:0;margin-bottom:10px}
+.pregunta legend span{color:var(--mute);font-weight:500;margin-right:6px}
+.opcion{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;font-size:15px}
+.opcion:has(input:checked){border-color:var(--azul);background:var(--azul-f)}
+.opcion input{margin-top:4px;accent-color:var(--azul);flex:none}
+.pie-test{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:8px -16px -16px;padding:12px 16px;border-radius:0 0 16px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.nota{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.resultado{text-align:center;padding:10px 0 4px}
+.resultado .cifra{font-size:clamp(44px,12vw,64px);font-weight:700;line-height:1}
+.resultado.ok .cifra{color:var(--verde)}
+.resultado.ko .cifra{color:var(--rojo)}
+.expl{list-style:none;padding:0;margin:14px 0 0}
+.expl li{border-top:1px solid var(--line);padding:10px 0;font-size:14.5px}
+.expl b{display:block}
+.escala{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.escala label{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600}
+.escala label:has(input:checked){background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.escala input{position:absolute;opacity:0;pointer-events:none}
+.ext{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);max-width:270px;margin-top:4px}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;margin-top:6px}
+.campo{margin-top:16px}
+.campo>span{font-weight:600;font-size:15px}
+.error{background:var(--rojo-f);color:var(--rojo);border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:12px}
+.cargando{color:var(--mute);padding:40px 0;text-align:center}
+.demo{background:var(--ambar-f);color:var(--ambar);font-size:13px;text-align:center;padding:6px 12px}
+footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
+[hidden]{display:none!important}
+@media (max-width:520px){.portada{padding:16px}.caps button{padding:11px 12px}.pie-test .btn{width:100%}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demostración con datos de ejemplo: nada se guarda.</div>
+<header><div class="wrap">
+  <div class="barra"><p class="marca">Onboarding · Grupo Arestora</p><button class="salir" id="salir" type="button">Salir</button></div>
+  <h1 id="hola">Bienvenida a Grupo Arestora</h1>
+  <p class="sub" id="sub">Tu curso de incorporación, en cápsulas cortas.</p>
+  <div class="prog" id="prog" hidden><div class="txt"><span id="prog-t"></span><span id="prog-p"></span></div><div class="b"><i id="prog-b" style="width:0"></i></div></div>
+  <div class="aviso" id="aviso" hidden></div>
+</div></header>
+
+<main class="wrap" id="main">
+  <p class="cargando" id="cargando">Cargando tu curso…</p>
+  <div class="error" id="err" role="alert" hidden></div>
+
+  <section id="sec-video" hidden>
+    <div class="modos" role="group" aria-label="Cómo quieres verlo">
+      <button type="button" id="m-capsula" aria-pressed="true">Por cápsulas</button>
+      <button type="button" id="m-seguido" aria-pressed="false">Todo seguido</button>
+    </div>
+    <div class="reproductor">
+      <video id="v" playsinline controls preload="none" crossorigin="anonymous"></video>
+      <button class="portada" id="portada" type="button"><span class="k" id="p-k"></span><span class="t" id="p-t"></span><span class="play" id="p-play">Reproducir</span></button>
+      <div class="cuenta" id="cuenta" hidden role="status"><span id="cuenta-t"></span>
+        <div class="fila"><button class="btn blanco peq" id="cuenta-ya" type="button">Ver ahora</button><button class="btn sec peq" id="cuenta-no" type="button">Quedarme aquí</button></div></div>
+    </div>
+    <div class="info-rep">
+      <span id="rep-info"></span>
+      <span class="vel" role="group" aria-label="Velocidad"><span>Velocidad</span>
+        <button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="1.25" aria-pressed="false">1,25×</button><button type="button" data-v="1.5" aria-pressed="false">1,5×</button></span>
+    </div>
+    <p class="nota" id="nota-salto">La primera vez que ves una cápsula no se puede adelantar; después, sí.</p>
+  </section>
+
+  <section id="sec-lista" hidden>
+    <h2>Cápsulas</h2>
+    <div id="lista"></div>
+  </section>
+
+  <section id="sec-test" hidden>
+    <h2 id="test-h">Test final</h2>
+    <div class="tarjeta" id="test"></div>
+  </section>
+
+  <section id="sec-autov" hidden>
+    <h2>Tu autovaloración</h2>
+    <form class="tarjeta" id="autov">
+      <p class="nota" style="margin-top:0">No puntúa. Sirve para que tu responsable sepa en qué acompañarte las primeras semanas. Sé sincero.</p>
+      <div id="autov-bloques"></div>
+      <label class="campo" style="display:block"><span>¿Qué es lo que te ha quedado menos claro?</span><textarea name="menos_claro" maxlength="1500"></textarea></label>
+      <label class="campo" style="display:block"><span>¿Qué necesitas de tu responsable en tus primeras semanas?</span><textarea name="necesito" maxlength="1500"></textarea></label>
+      <div class="error" id="autov-err" hidden></div>
+      <p style="margin:16px 0 0"><button class="btn" type="submit" id="autov-b">Enviar y ver mi certificado</button></p>
+    </form>
+  </section>
+
+  <section id="sec-cert" hidden>
+    <h2>Certificado</h2>
+    <div class="tarjeta" id="cert"></div>
+  </section>
+</main>
+<footer class="wrap">Grupo Arestora · Si algo no funciona, díselo a tu responsable.</footer>
+
+<script src="sesion.js"></script>
+<script src="onboarding-api.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtNota = n => (Math.round(Number(n) * 10) / 10).toLocaleString("es-ES");
+const fmtFecha = iso => new Date(iso).toLocaleDateString("es-ES", {day:"numeric", month:"long", year:"numeric"});
+const PERFIL = {oficina:"Oficina", consultor:"Consultor homologado", delegado:"Delegado"};
+const SEG_CUENTA = 5, REPORTE_MS = 15000;
+
+let est = null;                 // estado que devuelve el servidor
+let modo = "capsula";           // "capsula" | "seguido"
+let actual = -1;                // índice de la cápsula cargada
+let maxVisto = 0;               // segundo más lejano visto sin saltar
+let ultimoT = 0, ultimoReporte = 0, enviandoFin = false, tramoHasta = null, reintentos = 0;
+let cuentaTimer = null;
+let test = null, respuestas = {}, confirmar = false;
+const v = $("v");
+if(Onb.demo) window.__onbDbg = () => ({maxVisto, ultimoT, actual});
+
+if(Onb.demo) $("demo").hidden = false;
+$("salir").onclick = () => Onb.salir();
+
+function error(t){ const e = $("err"); e.textContent = t; e.hidden = !t; }
+function caps(){ return est ? est.capsulas : []; }
+
+/* ---------- Tramo en «todo seguido» (mismo criterio que Deporte Seguro) ----------
+   La primera cápsula conserva su portada y la última su cierre; las intermedias
+   saltan portada y cierre si tienen contenido_desde_s / contenido_hasta_s. */
+function tramo(c, pos, total){
+  const d = typeof c.contenido_desde_s === "number" && c.contenido_desde_s > 0 ? Number(c.contenido_desde_s) : null;
+  const h = typeof c.contenido_hasta_s === "number" && c.contenido_hasta_s > 0 ? Number(c.contenido_hasta_s) : null;
+  const ok = d === null || h === null || h > d;
+  return { desde: ok && pos > 0 ? d : null, hasta: ok && pos < total - 1 ? h : null };
+}
+
+/* ---------- Cabecera y avisos ---------- */
+function pintarCabecera(){
+  const p = est.participante, cs = caps(), vistas = cs.filter(c => c.completada).length;
+  const nombre = String(p.nombre || "").split(" ")[0];
+  $("hola").textContent = nombre ? `Hola, ${nombre}` : "Bienvenida a Grupo Arestora";
+  $("sub").textContent = `Tu curso de incorporación · ${PERFIL[p.perfil] || p.perfil}`;
+  $("prog").hidden = !cs.length;
+  $("prog-t").textContent = `${vistas} de ${cs.length} cápsulas vistas`;
+  $("prog-p").textContent = cs.length ? Math.round(100 * vistas / cs.length) + " %" : "";
+  $("prog-b").style.width = (cs.length ? 100 * vistas / cs.length : 0) + "%";
+
+  const resp = p.responsable_nombre ? esc(p.responsable_nombre) : "Tu responsable";
+  const nombreCap = k => { const c = cs.find(x => x.clave === k); return c ? `«${esc(c.titulo)}»` : esc(k); };
+  const A = {
+    sin_capsulas: "Todavía no hay cápsulas publicadas. En cuanto estén, las verás aquí.",
+    viendo: `Te ${est.pendientes === 1 ? "queda <b>1 cápsula</b>" : `quedan <b>${est.pendientes} cápsulas</b>`}. Cuando las veas todas se abre el test final (aprobado con el 80 %).`,
+    repaso: `En el test fallaste preguntas de ${(est.repaso_pendiente || []).map(nombreCap).join(", ")}. Vuelve a verlas y se abre un nuevo intento con otras preguntas.`,
+    sin_preguntas: "Has visto todas las cápsulas. El test se abre en cuanto esté preparado.",
+    test_disponible: "Ya puedes hacer el test final. Aprobado con el 80 %.",
+    test_en_curso: "Tienes un test empezado. Termínalo cuando quieras: las preguntas no cambian.",
+    bloqueado: `Has suspendido el test dos veces. ${resp} hablará contigo y, después, se abre un nuevo intento.`,
+    autovaloracion: `¡Aprobado con un ${est.certificado ? fmtNota(est.certificado.nota) : ""}! Te queda un paso: tu autovaloración.`,
+    certificado: "Has terminado el onboarding. Tu certificado está abajo."
+  };
+  const t = A[est.fase] || "";
+  const accion = (est.fase === "test_disponible" || est.fase === "test_en_curso")
+    ? `<div class="acc"><button class="btn blanco" type="button" id="ir-test">${est.fase === "test_en_curso" ? "Seguir con el test" : "Empezar el test"}</button></div>` : "";
+  $("aviso").innerHTML = t + accion; $("aviso").hidden = !t;
+  const b = $("ir-test"); if(b) b.onclick = () => abrirTest();
+}
+
+/* ---------- Lista de cápsulas ---------- */
+function pintarLista(){
+  const cs = caps(), repaso = new Set(est.repaso_pendiente || []);
+  $("sec-lista").hidden = !cs.length;
+  const grupos = [];
+  cs.forEach((c, i) => {
+    let g = grupos.find(x => x.b === c.bloque);
+    if(!g){ g = {b:c.bloque, t:c.bloque_titulo, l:[]}; grupos.push(g); }
+    g.l.push({c, i});
+  });
+  $("lista").innerHTML = grupos.map(g => `<div class="bloque"><h3>Bloque ${g.b} · ${esc(g.t)}</h3><ul class="caps">${
+    g.l.map(({c, i}) => {
+      const cls = [repaso.has(c.clave) ? "repasar" : c.completada ? "vista" : "", i === actual ? "actual" : ""].join(" ");
+      const chip = repaso.has(c.clave) ? '<span class="chip ambar">Repasar</span>'
+        : c.completada ? '<span class="chip verde">Vista</span>'
+        : c.max_s > 0 ? '<span class="chip azul">A medias</span>' : '<span class="chip">Pendiente</span>';
+      const dur = c.duracion_s ? ` · ${Math.max(1, Math.round(c.duracion_s / 60))} min` : "";
+      return `<li class="${cls}"><button type="button" data-i="${i}"><span class="n">${esc(c.clave.replace(/^C0?/, ""))}</span><span class="cuerpo"><span class="tt">${esc(c.titulo)}</span><span class="rs">${esc(c.resumen || "")}${dur}</span></span>${chip}</button></li>`;
+    }).join("")}</ul></div>`).join("");
+  $("lista").querySelectorAll("button[data-i]").forEach(b => b.onclick = () => {
+    cargar(Number(b.dataset.i), true);
+    $("sec-video").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+}
+
+/* ---------- Reproductor ---------- */
+function portada(c, mostrar){
+  $("p-k").textContent = modo === "seguido" ? `Todo seguido · cápsula ${actual + 1} de ${caps().length}` : `Bloque ${c.bloque} · ${c.bloque_titulo}`;
+  $("p-t").textContent = c.titulo;
+  $("portada").hidden = !mostrar;
+}
+function infoRep(){
+  const c = caps()[actual]; if(!c) return;
+  $("rep-info").textContent = modo === "seguido" ? `Cápsula ${actual + 1} de ${caps().length} · ${c.titulo}` : c.titulo;
+  $("nota-salto").hidden = !!c.completada;
+}
+function cancelarCuenta(){ clearInterval(cuentaTimer); cuentaTimer = null; $("cuenta").hidden = true; }
+
+// Prepara la cápsula i. No pide nada al servidor hasta pulsar Reproducir.
+function cargar(i, reproducir){
+  cancelarCuenta();
+  const c = caps()[i]; if(!c) return;
+  if(actual >= 0 && actual !== i) reportar(false);
+  actual = i; maxVisto = Number(c.max_s) || 0; ultimoT = 0; enviandoFin = false; reintentos = 0;
+  const tr = modo === "seguido" ? tramo(c, i, caps().length) : {desde:null, hasta:null};
+  tramoHasta = tr.hasta;
+  v.pause(); v.removeAttribute("src"); v.querySelectorAll("track").forEach(t => t.remove()); v.load();
+  v.dataset.listo = ""; v.dataset.desde = tr.desde == null ? "" : tr.desde;
+  portada(c, !reproducir); infoRep(); pintarLista();
+  if(reproducir) arrancar();
+}
+async function fuentes(c){
+  const [src, vtt, poster] = await Promise.all([Onb.url(c.video_path), Onb.url(c.vtt_path), Onb.url(c.poster_path)]);
+  return {src, vtt, poster};
+}
+async function arrancar(posicion){
+  const c = caps()[actual]; if(!c) return;
+  $("portada").hidden = true; error("");
+  try{
+    if(!v.dataset.listo){
+      const f = await fuentes(c);
+      if(f.poster) v.poster = f.poster;
+      v.src = f.src;
+      if(f.vtt){ const t = document.createElement("track"); t.kind = "subtitles"; t.srclang = "es"; t.label = "Español"; t.src = f.vtt; t.default = true; v.appendChild(t); }
+      v.dataset.listo = "1";
+      await new Promise((ok, mal) => { v.addEventListener("loadedmetadata", ok, {once:true}); v.addEventListener("error", mal, {once:true}); v.load(); });
+      const desde = v.dataset.desde === "" ? null : Number(v.dataset.desde);
+      // Dónde empezar: retomar lo visto si no la terminó; en «todo seguido», saltar la portada.
+      let ini = posicion != null ? posicion : (!c.completada && maxVisto > 3 && maxVisto < v.duration - 3 ? maxVisto : 0);
+      if(desde != null && ini < desde){ ini = desde; maxVisto = Math.max(maxVisto, desde); }
+      if(ini > 0) v.currentTime = ini;
+      ultimoT = ini;
+    }
+    v.playbackRate = Number(document.querySelector(".vel button[aria-pressed=true]").dataset.v) || 1;
+    await v.play();
+  }catch(x){
+    v.dataset.listo = "";
+    error("No se ha podido cargar el vídeo. Comprueba la conexión y vuelve a intentarlo.");
+    portada(c, true);
+  }
+}
+$("portada").onclick = () => arrancar();
+
+// No se puede adelantar en la primera vista (sí retroceder).
+v.addEventListener("timeupdate", () => {
+  const c = caps()[actual]; if(!c) return;
+  const t = v.currentTime;
+  if(!v.seeking && t >= ultimoT && t - ultimoT < 2.5 * (v.playbackRate || 1)) maxVisto = Math.max(maxVisto, t);
+  ultimoT = t;
+  if(Date.now() - ultimoReporte > REPORTE_MS) reportar(false);
+  if(tramoHasta != null && t >= tramoHasta && !enviandoFin) terminar();
+});
+v.addEventListener("seeking", () => {
+  const c = caps()[actual]; if(!c || c.completada) return;
+  if(v.currentTime > maxVisto + 1.5){ v.currentTime = maxVisto; }
+});
+v.addEventListener("ended", () => { if(!enviandoFin) terminar(); });
+v.addEventListener("pause", () => reportar(false));
+v.addEventListener("error", async () => {
+  // URL firmada caducada (3 h) u otro fallo de red: se firma de nuevo y se sigue en el mismo segundo.
+  if(!v.dataset.listo || reintentos >= 2) return;
+  reintentos++; const pos = v.currentTime || maxVisto; v.dataset.listo = ""; arrancar(pos);
+});
+window.addEventListener("pagehide", () => reportar(false));
+
+async function reportar(terminada){
+  const c = caps()[actual]; if(!c || !v.duration || isNaN(v.duration)) return;
+  ultimoReporte = Date.now();
+  const seg = terminada ? v.duration : maxVisto;
+  try{
+    const r = await Onb.avance(c.clave, Math.round(seg * 100) / 100, Math.round(v.duration * 100) / 100, terminada);
+    c.max_s = r.max_s; if(r.completada && !c.completada){ c.completada = true; }
+  }catch(x){ /* se reintenta en el siguiente aviso */ }
+}
+
+async function terminar(){
+  enviandoFin = true;
+  const fin = tramoHasta != null;
+  if(fin) v.pause();
+  if(!fin && maxVisto < 0.9 * v.duration){ enviandoFin = false; return; } // llegó al final saltando: no cuenta
+  maxVisto = v.duration;
+  await reportar(true);
+  await refrescar();
+  const sig = actual + 1;
+  if(sig >= caps().length){ portada(caps()[actual], false); return; }
+  if(modo === "seguido"){ cargar(sig, true); return; }
+  // Por cápsulas: la siguiente empieza sola tras una cuenta atrás que se puede cancelar.
+  let n = SEG_CUENTA;
+  const pinta = () => $("cuenta-t").textContent = `Siguiente: «${caps()[sig].titulo}» en ${n} s`;
+  pinta(); $("cuenta").hidden = false;
+  cuentaTimer = setInterval(() => { n--; if(n <= 0){ cancelarCuenta(); cargar(sig, true); } else pinta(); }, 1000);
+  $("cuenta-ya").onclick = () => { cancelarCuenta(); cargar(sig, true); };
+  $("cuenta-no").onclick = () => cancelarCuenta();
+}
+
+function cambiarModo(m){
+  modo = m;
+  $("m-capsula").setAttribute("aria-pressed", m === "capsula");
+  $("m-seguido").setAttribute("aria-pressed", m === "seguido");
+  // «Todo seguido» empieza en la primera cápsula sin ver (o en la primera si ya están todas).
+  const cs = caps(), i = m === "seguido" ? Math.max(0, cs.findIndex(c => !c.completada)) : Math.max(0, actual);
+  cargar(i, false);
+}
+$("m-capsula").onclick = () => cambiarModo("capsula");
+$("m-seguido").onclick = () => cambiarModo("seguido");
+document.querySelectorAll(".vel button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".vel button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  v.playbackRate = Number(b.dataset.v);
+});
+
+/* ---------- Test ---------- */
+async function abrirTest(){
+  error("");
+  $("sec-test").hidden = false; $("test").innerHTML = '<p class="cargando">Preparando tu test…</p>';
+  $("sec-test").scrollIntoView({behavior:"smooth", block:"start"});
+  try{
+    const nuevo = await Onb.empezarTest();
+    if(!test || test.intento !== nuevo.intento) respuestas = {};
+    test = nuevo; confirmar = false; pintarTest();
+  }catch(x){ $("test").innerHTML = `<div class="error">${esc(x.message || "No se ha podido abrir el test.")}</div>`; }
+}
+function pintarTest(){
+  const P = test.preguntas, hechas = P.filter(p => respuestas[p.id] != null).length;
+  $("test-h").textContent = `Test final · intento ${test.numero}`;
+  $("test").innerHTML = `<p class="nota" style="margin-top:0">${P.length} preguntas, una respuesta correcta en cada una. Aprobado con el 80 %. Las preguntas salen al azar de un banco: si repites, te tocarán otras.</p>` +
+    P.map((p, n) => `<fieldset class="pregunta"><legend><span>${n + 1}.</span>${esc(p.enunciado)}</legend>${
+      p.opciones.map(o => `<label class="opcion"><input type="radio" name="q${n}" data-q="${esc(p.id)}" value="${o.i}" ${respuestas[p.id] === o.i ? "checked" : ""}><span>${esc(o.texto)}</span></label>`).join("")
+    }</fieldset>`).join("") +
+    `<div class="pie-test"><span id="cont">${hechas} de ${P.length} contestadas</span><button class="btn" id="entregar" type="button" ${hechas < P.length ? "disabled" : ""}>${confirmar ? "Confirmar: entregar ya" : "Entregar el test"}</button></div>` +
+    (confirmar ? '<p class="nota">Una vez entregado no se pueden cambiar las respuestas. Pulsa otra vez para confirmar.</p>' : "");
+  $("test").querySelectorAll("input[type=radio]").forEach(r => r.onchange = () => {
+    respuestas[r.dataset.q] = Number(r.value); confirmar = false;
+    const h = P.filter(p => respuestas[p.id] != null).length;
+    $("cont").textContent = `${h} de ${P.length} contestadas`;
+    const b = $("entregar"); b.disabled = h < P.length; b.textContent = "Entregar el test";
+  });
+  $("entregar").onclick = entregar;
+}
+async function entregar(){
+  if(!confirmar){ confirmar = true; pintarTest(); return; }
+  const b = $("entregar"); b.disabled = true; b.textContent = "Corrigiendo…";
+  try{
+    const r = await Onb.entregarTest(test.intento, respuestas);
+    test = null; respuestas = {}; est = r.estado;
+    pintarResultado(r); pintarTodo(false);
+  }catch(x){ b.disabled = false; b.textContent = "Entregar el test"; error(x.message || "No se ha podido entregar el test."); }
+}
+function pintarResultado(r){
+  const cs = caps(), nombreCap = k => { const c = cs.find(x => x.clave === k); return c ? esc(c.titulo) : esc(k); };
+  $("sec-test").hidden = false;
+  $("test-h").textContent = "Resultado del test";
+  let h = `<div class="resultado ${r.aprobado ? "ok" : "ko"}"><div class="cifra">${fmtNota(r.nota)}</div><p>${r.aciertos} de ${r.total} correctas · ${r.aprobado ? "<b>Aprobado</b>" : "<b>No aprobado</b> (hace falta un 80)"}</p></div>`;
+  if(r.aprobado){
+    h += `<ul class="expl">${(r.explicaciones || []).map(e => `<li><b>${e.acertada ? "✓" : "✗"} ${esc(e.enunciado)}</b>Respuesta correcta: ${esc(e.correcta)}${e.explicacion ? ". " + esc(e.explicacion) : ""}</li>`).join("")}</ul>`;
+  }else if(est.fase === "bloqueado"){
+    h += `<p>Es tu segundo suspenso. Antes de un nuevo intento, ${esc(est.participante.responsable_nombre || "tu responsable")} hablará contigo para ver qué te ha costado más. Ya le ha llegado el aviso.</p>`;
+    if(Onb.demo) h += '<p><button class="btn sec" type="button" id="demo-desb">Demo: simular la conversación y desbloquear</button></p>';
+  }else{
+    h += `<p>Repasa ${r.capsulas_falladas.length === 1 ? "esta cápsula" : "estas cápsulas"} y se abre un nuevo intento con otras preguntas:</p><ul class="expl">${r.capsulas_falladas.map(k => `<li><b>${nombreCap(k)}</b></li>`).join("")}</ul>`;
+  }
+  $("test").innerHTML = h;
+  const d = $("demo-desb"); if(d) d.onclick = async () => { Onb.desbloquearDemo(); await refrescar(); $("sec-test").hidden = true; };
+}
+
+/* ---------- Autovaloración y certificado ---------- */
+function pintarAutov(){
+  const bloques = [];
+  caps().forEach(c => { if(!bloques.some(b => b.b === c.bloque)) bloques.push({b:c.bloque, t:c.bloque_titulo}); });
+  $("autov-bloques").innerHTML = bloques.map(b => `<div class="campo"><span>${esc(b.t)}: ¿cómo de seguro te sientes explicándoselo a alguien?</span>
+    <div class="escala" role="radiogroup">${[1,2,3,4,5].map(n => `<label><input type="radio" name="b${b.b}" value="${n}" required>${n}</label>`).join("")}</div>
+    <div class="ext"><span>1 · Nada</span><span>5 · Totalmente</span></div></div>`).join("");
+}
+$("autov").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData($("autov")), r = {};
+  for(const [k, val] of f.entries()) r[k] = /^b\d+$/.test(k) ? Number(val) : String(val).trim();
+  const faltan = [...$("autov").querySelectorAll(".escala")].some(g => !g.querySelector("input:checked"));
+  if(faltan){ const x = $("autov-err"); x.textContent = "Marca un valor del 1 al 5 en cada bloque."; x.hidden = false; return; }
+  $("autov-err").hidden = true; $("autov-b").disabled = true;
+  try{ est = await Onb.guardarAutovaloracion(r); pintarTodo(false); $("sec-cert").scrollIntoView({behavior:"smooth"}); }
+  catch(x){ $("autov-b").disabled = false; const y = $("autov-err"); y.textContent = x.message || "No se ha podido guardar."; y.hidden = false; }
+});
+function pintarCert(){
+  const c = est.certificado;
+  const url = `onboarding-certificado.html?c=${encodeURIComponent(c.codigo)}${Onb.demo ? "&demo=1" : ""}`;
+  $("cert").innerHTML = `<p style="margin-top:0">Aprobado el ${fmtFecha(c.emitido)} con un <b>${fmtNota(c.nota)}</b>.</p>
+    <p>Código de verificación: <b>${esc(c.codigo)}</b></p>
+    <p style="margin-bottom:0"><a class="btn" style="display:inline-block;text-decoration:none" href="${url}" target="_blank" rel="noopener">Ver e imprimir el certificado</a></p>`;
+}
+
+/* ---------- Pintar según la fase ---------- */
+function pintarTodo(cargarPrimera){
+  pintarCabecera();
+  const f = est.fase, cs = caps();
+  $("cargando").hidden = true;
+  $("sec-video").hidden = !cs.length;
+  pintarLista();
+  if(cargarPrimera && cs.length){
+    const rep = (est.repaso_pendiente || [])[0];
+    const i = rep ? cs.findIndex(c => c.clave === rep) : cs.findIndex(c => !c.completada);
+    cargar(i >= 0 ? i : 0, false);
+  }else if(actual >= 0) infoRep();
+  if(f !== "test_en_curso" && f !== "test_disponible" && !$("test").querySelector(".resultado")) $("sec-test").hidden = true;
+  $("sec-autov").hidden = f !== "autovaloracion";
+  if(f === "autovaloracion" && !$("autov-bloques").children.length) pintarAutov();
+  $("sec-cert").hidden = f !== "certificado";
+  if(f === "certificado") pintarCert();
+}
+async function refrescar(){
+  try{ est = await Onb.estado(); pintarTodo(false); }catch(x){}
+}
+
+(async function inicio(){
+  try{
+    if(!(await Onb.exigirSesion())) return;
+    est = await Onb.estado();
+    pintarTodo(true);
+    if(est.fase === "test_en_curso") abrirTest();
+  }catch(x){
+    console.error(x);
+    $("cargando").hidden = true;
+    error(x.code === "42501" || /alta/i.test(x.message || "")
+      ? "Tu cuenta todavía no está dada de alta en el onboarding. Pídeselo a tu responsable."
+      : "No se ha podido cargar el curso. Comprueba la conexión y recarga la página.");
+  }
+})();
+})();
+</script>
+</body>
+</html>

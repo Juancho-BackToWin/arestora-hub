@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding · seguimiento · Arestora Hub</title>
+<meta name="theme-color" content="#0B2A5B">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#EEF2F8;--card:#FFFFFF;--ink:#152238;--mute:#5B6B85;--line:#DDE4EF;
+--tinta:#0B2A5B;--tinta2:#12336B;--azul:#1B4FD8;--azul-f:#E8EEFC;--claro:#9DB7F5;
+--rojo:#C4321F;--rojo-f:#FDEDEB;--ambar:#8A6100;--ambar-f:#FFF6DF;--verde:#1F7A3D;--verde-f:#E6F4EA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--tinta);color:#fff;padding:20px max(5vw,16px) 24px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.volver,.salir{color:var(--claro);font-size:14px;text-decoration:none;background:none;border:0;padding:6px 0;cursor:pointer;min-height:32px}
+.volver:hover,.salir:hover{text-decoration:underline}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.15;margin:0 0 4px}
+.sub{margin:0;color:#D5E0FA;font-size:14.5px}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.cifra{background:var(--tinta2);border-radius:14px;padding:12px}
+.cifra b{display:block;font-size:clamp(24px,7vw,40px);line-height:1.05}
+.cifra span{display:block;font-size:12.5px;color:#D5E0FA;margin-top:4px;line-height:1.3}
+main{padding:0 max(5vw,16px) 36px}
+section{margin-top:22px}
+h2{font-size:19px;margin:0 0 10px}
+.tarjeta{background:var(--card);border-radius:16px;padding:6px 16px}
+.persona{border-bottom:1px solid var(--line);padding:14px 0}
+.persona:last-child{border-bottom:0}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
+.cab h3{margin:0;font-size:16px}
+.cab .d{font-size:13px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 11px;background:#EEF0F4;color:var(--mute);white-space:nowrap}
+.pill.verde{background:var(--verde-f);color:var(--verde)}.pill.ambar{background:var(--ambar-f);color:var(--ambar)}.pill.rojo{background:var(--rojo-f);color:var(--rojo)}.pill.azul{background:var(--azul-f);color:var(--azul)}
+.datos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;margin-top:10px;font-size:14px}
+.datos small{display:block;color:var(--mute);font-size:12px}
+.barra-p{height:8px;border-radius:99px;background:#EEF0F4;margin-top:4px;overflow:hidden}
+.barra-p i{display:block;height:100%;background:var(--azul)}
+details{margin-top:10px;font-size:14px}
+summary{cursor:pointer;color:var(--azul);font-weight:500}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14.5px;min-height:42px;background:var(--azul);color:#fff;cursor:pointer}
+.btn.sec{background:var(--azul-f);color:var(--tinta)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.desb{margin-top:10px;background:var(--ambar-f);border-radius:12px;padding:12px}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15px;background:#fff}
+textarea{min-height:70px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px 0}
+.form label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.form .todo{grid-column:1/-1}
+.nota{font-size:13px;color:var(--mute);margin:6px 0 0}
+.error{background:var(--rojo-f);color:var(--rojo);border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:12px}
+.okmsg{background:var(--verde-f);color:var(--verde);border-radius:12px;padding:10px 14px;font-size:14.5px;margin-top:10px}
+.vacio{color:var(--mute);padding:18px 0}
+.demo{background:var(--ambar-f);color:var(--ambar);font-size:13px;text-align:center;padding:6px 12px}
+footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
+[hidden]{display:none!important}
+@media (max-width:640px){.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}.datos{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demostración con datos de ejemplo: nada se guarda.</div>
+<header><div class="wrap">
+  <div class="barra"><a class="volver" href="hub.html">← Hub</a><button class="salir" id="salir" type="button">Salir</button></div>
+  <h1>Onboarding · seguimiento</h1>
+  <p class="sub">Quién lo está haciendo, quién lo ha terminado, cuándo y con qué nota.</p>
+  <div class="cifras" id="cifras"></div>
+</div></header>
+<main class="wrap">
+  <div class="error" id="err" role="alert" hidden></div>
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Personas</h2>
+      <span><button class="btn sec" type="button" id="csv">Descargar CSV</button> <a class="btn sec" style="text-decoration:none;display:inline-block" href="onboarding.html?demo=1" target="_blank" rel="noopener">Ver el curso (demo)</a></span></div>
+    <div class="tarjeta" style="margin-top:10px" id="lista"><p class="vacio">Cargando…</p></div>
+  </section>
+  <section>
+    <h2>Dar de alta a una persona</h2>
+    <form class="tarjeta" id="alta">
+      <p class="nota" style="margin-top:12px">Primero crea su cuenta en Supabase (Authentication → Add user, con correo y contraseña). Después, dala de alta aquí. Entrará en <b>arestora-hub.vercel.app/onboarding.html</b> con ese usuario y no verá nada más del Hub.</p>
+      <div class="form">
+        <label><span>Correo de la cuenta</span><input name="email" type="email" required autocomplete="off"></label>
+        <label><span>Nombre y apellidos</span><input name="nombre" required autocomplete="off"></label>
+        <label><span>Perfil</span><select name="perfil"><option value="oficina">Oficina</option><option value="consultor">Consultor homologado</option><option value="delegado">Delegado</option></select></label>
+        <label><span>Responsable (nombre)</span><input name="rn" autocomplete="off"></label>
+        <label class="todo"><span>Correo del responsable</span><input name="re" type="email" autocomplete="off"></label>
+      </div>
+      <p style="margin:0 0 14px"><button class="btn" type="submit">Dar de alta</button></p>
+      <div id="alta-msg"></div>
+    </form>
+  </section>
+</main>
+<footer class="wrap">Los datos viven en Supabase (proyecto captacion-arestora) y solo los ve administración. Plan y reglas: docs/ONBOARDING.md.</footer>
+<script src="sesion.js"></script>
+<script src="onboarding-api.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fecha = iso => iso ? new Date(iso).toLocaleDateString("es-ES", {day:"numeric", month:"short", year:"numeric"}) : "—";
+const nota = n => n == null ? "—" : (Math.round(Number(n) * 10) / 10).toLocaleString("es-ES");
+const PERFIL = {oficina:"Oficina", consultor:"Consultor homologado", delegado:"Delegado"};
+const FASE = {
+  sin_capsulas:["Sin cápsulas",""], viendo:["Viendo cápsulas","azul"], repaso:["Repasando","ambar"], sin_preguntas:["Esperando el test",""],
+  test_disponible:["Puede hacer el test","azul"], test_en_curso:["Test empezado","azul"], bloqueado:["Bloqueado: hablar con la persona","rojo"],
+  autovaloracion:["Aprobado · falta autovaloración","verde"], certificado:["Terminado","verde"]
+};
+let L = [];
+if(Onb.demo) $("demo").hidden = false;
+$("salir").onclick = () => Onb.salir();
+
+function cifras(){
+  const a = L.filter(p => p.activo);
+  const c = [
+    [a.length, "personas en el onboarding"],
+    [a.filter(p => p.certificado).length, "con certificado"],
+    [a.filter(p => p.bloqueado).length, "bloqueadas (segundo suspenso)"],
+    [(() => { const n = a.filter(p => p.certificado).map(p => Number(p.certificado.nota)); return n.length ? nota(n.reduce((x, y) => x + y, 0) / n.length) : "—"; })(), "nota media de aprobado"]
+  ];
+  $("cifras").innerHTML = c.map(([b, s]) => `<div class="cifra"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+function persona(p){
+  const [ft, fc] = FASE[p.fase] || [p.fase, ""];
+  const pct = p.capsulas_total ? Math.round(100 * p.capsulas_vistas / p.capsulas_total) : 0;
+  const intentos = p.intentos || [];
+  const av = p.autovaloracion;
+  return `<div class="persona" data-u="${esc(p.user_id)}">
+    <div class="cab"><div><h3>${esc(p.nombre)}${p.activo ? "" : " · de baja"}</h3><div class="d">${esc(PERFIL[p.perfil] || p.perfil)} · ${esc(p.email || "")} · responsable: ${esc(p.responsable_nombre || "sin asignar")}</div></div>
+      <span class="pill ${fc}">${esc(ft)}</span></div>
+    <div class="datos">
+      <div><small>Cápsulas</small>${p.capsulas_vistas} de ${p.capsulas_total}<div class="barra-p"><i style="width:${pct}%"></i></div></div>
+      <div><small>Intentos del test</small>${intentos.length ? intentos.map(i => `${nota(i.nota)}${i.aprobado ? " ✓" : ""}`).join(" · ") : "—"}</div>
+      <div><small>Terminó</small>${p.certificado ? `${fecha(p.certificado.emitido)} · ${nota(p.certificado.nota)}` : "—"}</div>
+      <div><small>Alta</small>${fecha(p.alta)}</div>
+      <div><small>Última actividad</small>${fecha(p.ultima_actividad)}</div>
+      <div><small>Certificado</small>${p.certificado ? `<a href="onboarding-certificado.html?c=${encodeURIComponent(p.certificado.codigo)}${Onb.demo ? "&demo=1" : ""}" target="_blank" rel="noopener">${esc(p.certificado.codigo)}</a>` : "—"}</div>
+    </div>
+    ${p.bloqueado ? `<div class="desb"><b>Ha suspendido dos veces${p.bloqueado_desde ? " (" + fecha(p.bloqueado_desde) + ")" : ""}.</b> Cuando ${esc(p.responsable_nombre || "su responsable")} haya hablado con la persona, anota qué se habló y desbloquea un nuevo intento.
+      <textarea data-nota placeholder="Qué se habló y qué se acordó"></textarea><p style="margin:8px 0 0"><button class="btn" type="button" data-desb>Desbloquear</button></p></div>` : ""}
+    ${intentos.some(i => !i.aprobado) ? `<details><summary>Cápsulas falladas en cada intento</summary><ul>${intentos.filter(i => !i.aprobado).map(i => `<li>Intento ${i.numero} (${fecha(i.entregado)}): ${esc((i.capsulas_falladas || []).join(", "))}</li>`).join("")}</ul></details>` : ""}
+    ${av ? `<details><summary>Autovaloración</summary><ul>${Object.entries(av).filter(([k]) => /^b\d+$/.test(k)).map(([k, n]) => `<li>Bloque ${esc(k.slice(1))}: ${esc(n)} de 5</li>`).join("")}</ul>
+      ${av.menos_claro ? `<p><b>Menos claro:</b> ${esc(av.menos_claro)}</p>` : ""}${av.necesito ? `<p><b>Necesita de su responsable:</b> ${esc(av.necesito)}</p>` : ""}</details>` : ""}
+    ${(p.desbloqueos || []).length ? `<details><summary>Conversaciones tras suspenso</summary><ul>${p.desbloqueos.map(d => `<li>${fecha(d.fecha)} · ${esc(d.por || "")}: ${esc(d.nota)}</li>`).join("")}</ul></details>` : ""}
+    ${p.activo ? `<p style="margin:10px 0 0"><button class="btn sec" type="button" data-baja style="font-size:13px;min-height:34px;padding:5px 12px">Dar de baja</button></p>` : ""}
+  </div>`;
+}
+function pintar(){
+  cifras();
+  $("lista").innerHTML = L.length ? L.map(persona).join("") : '<p class="vacio">Todavía no hay nadie dado de alta.</p>';
+  $("lista").querySelectorAll("[data-desb]").forEach(b => b.onclick = async () => {
+    const caja = b.closest(".persona"), t = caja.querySelector("[data-nota]").value.trim();
+    if(!t){ caja.querySelector("[data-nota]").focus(); return; }
+    b.disabled = true;
+    try{ await Onb.desbloquear(caja.dataset.u, t); await cargar(); }catch(x){ b.disabled = false; error(x.message); }
+  });
+  $("lista").querySelectorAll("[data-baja]").forEach(b => {
+    let armado = false;
+    b.onclick = async () => {
+      if(!armado){ armado = true; b.textContent = "Pulsa otra vez para confirmar la baja"; return; }
+      b.disabled = true;
+      try{ await Onb.baja(b.closest(".persona").dataset.u); await cargar(); }catch(x){ b.disabled = false; error(x.message); }
+    };
+  });
+}
+function error(t){ $("err").textContent = t || ""; $("err").hidden = !t; }
+async function cargar(){
+  try{ L = await Onb.seguimiento() || []; error(""); pintar(); }
+  catch(x){ $("lista").innerHTML = ""; error(/administraci/i.test(x.message || "") ? "Esta página es solo para administración." : "No se ha podido cargar el seguimiento."); }
+}
+$("alta").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target), m = $("alta-msg");
+  try{
+    await Onb.alta(String(f.get("email")).trim(), String(f.get("nombre")).trim(), f.get("perfil"), String(f.get("rn") || "").trim(), String(f.get("re") || "").trim());
+    m.innerHTML = '<div class="okmsg">Dada de alta. Ya puede entrar en el curso.</div>'; e.target.reset(); cargar();
+  }catch(x){ m.innerHTML = `<div class="error">${esc(x.message)}</div>`; }
+});
+$("csv").onclick = () => {
+  const cab = ["Nombre","Correo","Perfil","Responsable","Alta","Estado","Cápsulas vistas","Cápsulas total","Intentos","Notas","Fecha de aprobado","Nota de aprobado","Código"];
+  const filas = L.map(p => [p.nombre, p.email, PERFIL[p.perfil] || p.perfil, p.responsable_nombre || "", fecha(p.alta), (FASE[p.fase] || [p.fase])[0],
+    p.capsulas_vistas, p.capsulas_total, (p.intentos || []).length, (p.intentos || []).map(i => nota(i.nota)).join(" | "),
+    p.certificado ? fecha(p.certificado.emitido) : "", p.certificado ? nota(p.certificado.nota) : "", p.certificado ? p.certificado.codigo : ""]);
+  const csv = [cab, ...filas].map(r => r.map(x => `"${String(x == null ? "" : x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], {type:"text/csv;charset=utf-8"}));
+  a.download = `onboarding-seguimiento-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+(async () => { if(await Onb.exigirSesion()) cargar(); })();
+})();
+</script>
+</body>
+</html>

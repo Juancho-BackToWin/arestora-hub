@@ -163,7 +163,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v52-20261202";
+const HUELLA = "hub-v53-20261210";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -182,7 +182,9 @@ const PANELES = {
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
   geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
   ranking:    {nombre:"Ranking RRHH",        url:"ranking-rrhh.html",  limite_h:26},
-  odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26}
+  odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26},
+  // Se publica solo cuando pasa algo (alta, test entregado, desbloqueo): sin límite de frescura útil.
+  onboarding: {nombre:"Onboarding",          url:"onboarding-seguimiento.html", limite_h:24*3650}
 };
 
 /* ---------- Te necesita: todo lo que espera a Juancho, de todos los paneles, en una lista ---------- */

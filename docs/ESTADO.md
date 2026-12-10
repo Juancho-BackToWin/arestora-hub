@@ -2,7 +2,13 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 02/12/2026, 17:00
+## Última actualización: 10/12/2026
+
+### En curso el 10/12/2026 · v5.3 (rama `onboarding-curso`, sin fusionar)
+- **Onboarding Arestora**: curso por cápsulas (`onboarding.html`), seguimiento (`onboarding-seguimiento.html`), certificado verificable y panel `onboarding` en «Te necesita». Detalle en `docs/ONBOARDING.md`.
+- Migración `supabase/onboarding/20261210_onboarding_curso.sql` **sin ejecutar**: espera el OK de Juancho. Probada en un Postgres local con el flujo completo (ver, suspender, repasar, bloqueo, desbloqueo, aprobar, certificado).
+- Probado en 390 px y 1280 px en modo demo, sin errores de consola ni scroll horizontal.
+
 
 ### Hecho el 02/12/2026 · v5.2
 - **Panel «Ranking de Direcciones de RRHH»** (`ranking-rrhh.html`, panel `ranking` en `hub_paneles`) en Comercial y Marketing, con el logo del ranking. Cuenta atrás hasta la publicación (mié 17/03/2027), fase actual, pasos hechos / en curso / retrasados, próximos 14 días, indicadores frente a su meta y lo que espera el OK de Juancho (entra en «Te necesita» por `esperan_ok`). Tarjeta en «Cómo va». Límite de frescura: 26 h.

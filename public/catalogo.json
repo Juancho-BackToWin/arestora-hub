@@ -2,8 +2,8 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "5.2",
-    "actualizado": "2026-12-02",
+    "version": "5.3",
+    "actualizado": "2026-12-10",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
       "gestor": "Equipo interno de Arestora",
@@ -127,6 +127,20 @@
           "emoji": "📋",
           "url": "",
           "area": "clientes"
+        },
+        {
+          "id": "onboarding",
+          "nombre": "Onboarding",
+          "descripcion": "Curso de incorporación en cápsulas de vídeo con test final, repaso, autovaloración y certificado. Seguimiento de quién lo termina, cuándo y con qué nota.",
+          "sector": "Interno · personas",
+          "estado": "en_proceso",
+          "color": "#1B4FD8",
+          "emoji": "🎬",
+          "url": "onboarding-seguimiento.html",
+          "privado": true,
+          "avisos": "onboarding",
+          "area": "dirigir",
+          "notas": "La persona en formación entra en onboarding.html con su propia cuenta y no ve nada más del Hub."
         }
       ]
     },
