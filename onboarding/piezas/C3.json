@@ -1,0 +1,241 @@
+{
+ "id": "onb-c3b",
+ "nombre": "Onboarding-Arestora-C3",
+ "formato": "16:9",
+ "tema": "arestora",
+ "fonetica": {
+  "Odoo": "Odú",
+  "PAMEE": "Pamée",
+  "FUNDAE": "Fundáe",
+  "LOPIVI": "Lopivi",
+  "Davila": "Dávila"
+ },
+ "marca": {
+  "kicker": "Onboarding · Cápsula 3",
+  "titulo": "Quiénes somos"
+ },
+ "escenas": [
+  {
+   "id": "s01",
+   "modo": "D",
+   "kicker": "Bloque 2 · Mentalidad",
+   "texto": "Antes de hablar de servicios, hablemos de cómo pensamos. Porque en Arestora, el cómo es tan importante como el qué.",
+   "claves": {
+    "cómo": "a",
+    "qué": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "El cómo = el qué",
+     "en": "el cómo es",
+     "estilo": "solid"
+    }
+   ],
+   "fondo": "fotos/ARE-03.webp"
+  },
+  {
+   "id": "s02",
+   "modo": "L",
+   "kicker": "Soluciones",
+   "texto": "Aquí buscamos soluciones, no justificar problemas. Si algo falla, la pregunta no es de quién es la culpa, sino qué hacemos para arreglarlo.",
+   "claves": {
+    "soluciones": "a",
+    "arreglarlo": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Justificar problemas",
+     "en": "no justificar",
+     "estilo": "mute",
+     "tachar": "no justificar"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Buscar soluciones",
+     "en": "buscamos soluciones",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "modo": "D",
+   "kicker": "Alto rendimiento",
+   "texto": "Venimos del alto rendimiento, y se nota en tres cosas: objetivos claros, confianza en el equipo y saber gestionar la presión.",
+   "claves": {
+    "rendimiento": "a",
+    "objetivos": "a",
+    "confianza": "a",
+    "presión": "a"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "compacta": true,
+     "items": [
+      {
+       "kicker": "01",
+       "titulo": "Objetivos claros",
+       "sub": "",
+       "en": "objetivos claros"
+      },
+      {
+       "kicker": "02",
+       "titulo": "Confianza en el equipo",
+       "sub": "",
+       "en": "confianza en"
+      },
+      {
+       "kicker": "03",
+       "titulo": "Gestionar la presión",
+       "sub": "",
+       "en": "gestionar la presión"
+      }
+     ],
+     "resalta": 2
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "modo": "L",
+   "kicker": "Nuestros lemas",
+   "texto": "Tenemos tres lemas. Si no mejoras, empeoras. Primero lo hacemos bien; después, ya lo mejoraremos. Y uno con humor: ¿Arestoras? Luego existes.",
+   "claves": {
+    "lemas": "a",
+    "mejoras": "a",
+    "bien": "a",
+    "existes": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Si no mejoras, empeoras.",
+       "en": "Si no mejoras"
+      },
+      {
+       "texto": "Primero lo hacemos bien…",
+       "en": "Primero lo hacemos"
+      },
+      {
+       "texto": "¿Arestoras? Luego existes.",
+       "en": "Luego existes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "modo": "D",
+   "kicker": "Los valores",
+   "texto": "Y hay catorce valores que definen a un Arestor. Rapidez, cuidar los detalles, accesibilidad, ser agradecido, cercanía, cumplimiento y honestidad.",
+   "claves": {
+    "catorce": "a",
+    "valores": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "14 valores de un/a Arestor",
+     "en": "catorce valores",
+     "estilo": "solid"
+    },
+    {
+     "tipo": "chips",
+     "estilo": "mute",
+     "items": [
+      {
+       "texto": "Rapidez",
+       "en": "Rapidez,"
+      },
+      {
+       "texto": "Cuidar los detalles",
+       "en": "cuidar los"
+      },
+      {
+       "texto": "Accesibilidad",
+       "en": "accesibilidad,"
+      },
+      {
+       "texto": "Ser agradecido",
+       "en": "ser agradecido,"
+      },
+      {
+       "texto": "Cercanía",
+       "en": "cercanía,"
+      },
+      {
+       "texto": "Cumplimiento",
+       "en": "cumplimiento"
+      },
+      {
+       "texto": "Honestidad",
+       "en": "honestidad."
+      }
+     ]
+    }
+   ],
+   "mostrar": {
+    "catorce": "14"
+   }
+  },
+  {
+   "id": "s06",
+   "modo": "L",
+   "kicker": "Los valores",
+   "texto": "También pasión, resolución, preocupación, valentía, humildad, reconocerse ignorantes y adaptabilidad. Los tienes en Documentos: léelos con calma, describen cómo trabajamos cada día.",
+   "claves": {
+    "Documentos": "a",
+    "calma": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "estilo": "mute",
+     "items": [
+      {
+       "texto": "Pasión",
+       "en": "pasión,"
+      },
+      {
+       "texto": "Resolución",
+       "en": "resolución,"
+      },
+      {
+       "texto": "Preocupación",
+       "en": "preocupación,"
+      },
+      {
+       "texto": "Valentía",
+       "en": "valentía,"
+      },
+      {
+       "texto": "Humildad",
+       "en": "humildad,"
+      },
+      {
+       "texto": "Reconocerse ignorantes",
+       "en": "reconocerse ignorantes"
+      },
+      {
+       "texto": "Adaptabilidad",
+       "en": "adaptabilidad."
+      }
+     ]
+    }
+   ],
+   "cierre": {
+    "en": "describen cómo",
+    "titulo_en": "describen cómo",
+    "titulo": "El cómo",
+    "acento": "también cuenta.",
+    "boton": "Siguiente cápsula: Organización"
+   }
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+{
+ "id": "onb-c16",
+ "nombre": "Onboarding-Arestora-C16",
+ "formato": "16:9",
+ "tema": "arestora",
+ "fonetica": {
+  "Odoo": "Odú",
+  "PAMEE": "Pamée",
+  "FUNDAE": "Fundáe",
+  "LOPIVI": "Lopivi",
+  "Davila": "Dávila"
+ },
+ "marca": {
+  "kicker": "Onboarding · Cápsula 16",
+  "titulo": "Respeto y prevención del acoso"
+ },
+ "escenas": [
+  {
+   "id": "s01",
+   "modo": "D",
+   "kicker": "Bloque 5 · Respeto",
+   "texto": "Trabajamos con personas, y eso empieza por cómo nos tratamos entre nosotros. Por eso tenemos un protocolo de prevención del acoso.",
+   "claves": {
+    "personas": "a",
+    "tratamos": "a",
+    "protocolo": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Protocolo de prevención del acoso",
+     "en": "un protocolo",
+     "estilo": "solid"
+    }
+   ],
+   "fondo": "fotos/ARW-14.webp"
+  },
+  {
+   "id": "s02",
+   "modo": "L",
+   "kicker": "Qué cubre",
+   "texto": "Cubre cuatro formas de acoso: el sexual, el acoso por razón de sexo, el discriminatorio y el acoso moral, o mobbing.",
+   "claves": {
+    "sexual": "a",
+    "sexo": "a",
+    "discriminatorio": "a",
+    "moral": "a"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "compacta": true,
+     "items": [
+      {
+       "kicker": "01",
+       "titulo": "Sexual",
+       "sub": "Insinuaciones, presión, mensajes ofensivos",
+       "en": "el sexual"
+      },
+      {
+       "kicker": "02",
+       "titulo": "Por razón de sexo",
+       "sub": "Burlas, insultos, motes",
+       "en": "por razón"
+      },
+      {
+       "kicker": "03",
+       "titulo": "Discriminatorio",
+       "sub": "Por edad, origen, creencias…",
+       "en": "el discriminatorio"
+      },
+      {
+       "kicker": "04",
+       "titulo": "Moral o mobbing",
+       "sub": "Reprender en público, difundir rumores",
+       "en": "el acoso moral"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "modo": "D",
+   "kicker": "Dos vías",
+   "texto": "Si lo sufres o lo ves, tienes dos vías. La interna, dentro de la empresa. Y la externa: la Inspección de Trabajo o los juzgados.",
+   "claves": {
+    "dos": "a",
+    "interna": "a",
+    "externa": "a"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "compacta": true,
+     "items": [
+      {
+       "kicker": "A",
+       "titulo": "Vía interna",
+       "sub": "Dentro de la empresa",
+       "en": "La interna"
+      },
+      {
+       "kicker": "B",
+       "titulo": "Vía externa",
+       "sub": "Inspección de Trabajo o juzgados",
+       "en": "la externa"
+      }
+     ],
+     "resalta": 0
+    }
+   ],
+   "mostrar": {
+    "dos": "dos"
+   }
+  },
+  {
+   "id": "s04",
+   "modo": "L",
+   "kicker": "Cómo se inicia",
+   "texto": "La vía interna empieza con una queja por escrito: al correo intervencion arroba grupoarestora punto com, o ante la comisión instructora, que forman Ángela Davila y, como suplente, María José Chouza.",
+   "claves": {
+    "escrito": "a",
+    "comisión": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "intervencion@grupoarestora.com",
+     "en": "al correo",
+     "estilo": "solid"
+    },
+    {
+     "tipo": "tarjetas",
+     "compacta": true,
+     "items": [
+      {
+       "kicker": "Comisión",
+       "titulo": "Ángela Davila",
+       "sub": "Titular",
+       "en": "Ángela Davila"
+      },
+      {
+       "kicker": "Suplente",
+       "titulo": "María José Chouza",
+       "sub": "",
+       "en": "María José"
+      }
+     ]
+    }
+   ],
+   "mostrar": {
+    "intervencion arroba grupoarestora punto com": "intervencion@grupoarestora.com"
+   }
+  },
+  {
+   "id": "s05",
+   "modo": "D",
+   "kicker": "El procedimiento",
+   "texto": "Primero, si la víctima quiere, una fase informal. Después, la formal: investigación, informe de la comisión y resolución de la dirección.",
+   "claves": {
+    "informal": "a",
+    "formal": "a",
+    "investigación": "a",
+    "resolución": "a"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Fase informal",
+       "sub": "Si la víctima lo quiere",
+       "en": "fase informal"
+      },
+      {
+       "texto": "Investigación",
+       "sub": "Máximo 15 días naturales",
+       "en": "investigación,"
+      },
+      {
+       "texto": "Informe de la comisión",
+       "sub": "",
+       "en": "informe de"
+      },
+      {
+       "texto": "Resolución de la dirección",
+       "sub": "",
+       "en": "resolución de"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "modo": "L",
+   "kicker": "Tus garantías",
+   "texto": "Y tres garantías. La denuncia es confidencial, no puede ser anónima y nunca puede generar represalias. Tienes el protocolo completo en Documentos.",
+   "claves": {
+    "confidencial": "a",
+    "anónima": "a",
+    "represalias": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "estilo": "",
+     "items": [
+      {
+       "texto": "Confidencial",
+       "en": "es confidencial,"
+      },
+      {
+       "texto": "No anónima",
+       "en": "no puede ser"
+      },
+      {
+       "texto": "Sin represalias",
+       "en": "nunca puede"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Protocolo en Documentos",
+     "en": "el protocolo completo",
+     "estilo": "solid"
+    }
+   ],
+   "cierre": {
+    "en": "Tienes el",
+    "titulo_en": "Tienes el",
+    "titulo": "El respeto",
+    "acento": "no se negocia.",
+    "boton": "Ir a la evaluación"
+   }
+  }
+ ]
+}
