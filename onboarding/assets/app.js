@@ -53,7 +53,7 @@
         <button class="menu-movil" id="menu" aria-label="Menú">≡</button>
       </div></header>
       <main>${html}</main>
-      ${D.modo === "prueba" ? `<div class="envoltura"><p class="aviso-int">Modo prueba: los datos se guardan solo en este navegador. Usuarios de ejemplo: «nuevo» y «juancho», contraseña «prueba».</p></div>` : ""}
+      ${D.modo === "prueba" ? `<div class="envoltura"><p class="aviso-int">Modo prueba: los datos se guardan solo en este navegador. Usuarios de ejemplo: «nuevo» y «responsable», contraseña «prueba».</p></div>` : ""}
       <footer class="pie-web"><div class="envoltura">Grupo Arestora · Onboarding · Uso interno</div></footer>`;
     $("#salir").onclick = async () => { await D.salir(); perfil = null; location.hash = "#/"; arrancar(); };
     $("#menu").onclick = () => $("#nav").classList.toggle("abierto");
@@ -308,7 +308,7 @@
   function organigramaHTML() {
     const o = K.organigrama;
     return `<div class="org" data-anim="org">
-      <div class="nodo top"><b>${esc(o.direccion.nombre)}</b><div class="cargo">${esc(o.direccion.cargo)}</div></div>
+      <div class="nodo top"><b>${esc(o.direccion.titulo)}</b><div class="cargo">${esc(o.direccion.nombre)}</div></div>
       <div class="vline"></div>
       <div class="fila">${o.responsables.map(r => `<div class="col"><div class="nodo"><b>${esc(r.nombre)}</b><div class="cargo">${esc(r.cargo)}</div><a href="mailto:${esc(r.correo)}">${esc(r.correo)}</a></div>
         ${o.equipo.filter(e => e.depende === r.area).map(e => `<div class="sub"><div class="nodo"><b>${esc(e.nombre)}</b><div class="cargo">${esc(e.cargo)}</div><a href="mailto:${esc(e.correo)}">${esc(e.correo)}</a></div></div>`).join("")}</div>`).join("")}</div>
@@ -426,7 +426,7 @@
         <p style="margin:26px 0 0;color:var(--gris)">Grupo Arestora certifica que</p>
         <div class="nombre">${esc(perfil.nombre)}</div>
         <p style="max-width:560px">ha completado el onboarding de Grupo Arestora (${esc((perfil.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" e "))}) y ha superado su evaluación.</p>
-        <div class="firma"><div><b>Juancho Armental</b>Director General y Técnico · Psicólogo colegiado nº G-3246</div><div style="text-align:right"><b>${fecha(ult.fecha)}</b>Boiro</div></div>
+        <div class="firma"><div><b>Grupo Arestora</b>Dirección General</div><div style="text-align:right"><b>${fecha(ult.fecha)}</b>Boiro</div></div>
       </div>
       <div class="no-imprimir" style="text-align:center;margin-bottom:40px"><button class="btn btn-pri" onclick="window.print()">Descargar en PDF</button></div></div>`, "evaluacion");
   }

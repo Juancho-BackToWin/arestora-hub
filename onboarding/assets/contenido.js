@@ -37,15 +37,14 @@ window.CONTENIDO = {
           id: "C2", titulo: "De dónde venimos", duracion: "2:16",
           estado: "publicada", video: "videos/C2.mp4", subtitulos: "videos/C2.vtt",
           resumen: [
-            "Antes de Arestora hubo un futbolista y un psicólogo deportivo. Juancho Armental jugó en el Compostela, el Pontevedra, el Bragança y el Arosa, y después fundó el departamento de psicología del Real Club Celta de Vigo.",
-            "Allí comprobó algo que hoy nos define: lo que hace rendir a un equipo de élite (objetivos claros, confianza y saber gestionar la presión) funciona igual en una oficina, en una fábrica o en un equipo comercial.",
+            "Grupo Arestora nace del alto rendimiento deportivo. De ahí viene la idea que hoy nos define: lo que hace rendir a un equipo de élite (objetivos claros, confianza y saber gestionar la presión) funciona igual en una oficina, en una fábrica o en un equipo comercial.",
             "En 2009 nace Grupo Arestora, en Boiro, con una idea sencilla: llevar la psicología del alto rendimiento a las personas y a las organizaciones. Primero llegó la selección de personal, con un método propio, el TMS. Después vinieron la formación y la consultoría, el PAMEE contra el absentismo y Arestora Seguro® con sus sellos para proteger a los menores."
           ],
           claves: ["Origen: el alto rendimiento deportivo", "2009: nace Grupo Arestora en Boiro", "Selección con método propio: el TMS", "Formación, consultoría y PAMEE", "Arestora Seguro® y sus sellos"],
           infografia: {
             tipo: "linea",
             hitos: [
-              { anio: "Antes", titulo: "El vestuario", texto: "Futbolista profesional y psicólogo deportivo; departamento de psicología del RC Celta." },
+              { anio: "Antes", titulo: "El origen", texto: "La psicología del alto rendimiento en el deporte profesional." },
               { anio: "2009", titulo: "Nace Grupo Arestora", texto: "En Boiro. Llevar el alto rendimiento a las personas y a las organizaciones." },
               { anio: "", titulo: "Selección de personal", texto: "Con un método propio: el TMS." },
               { anio: "", titulo: "Formación y consultoría", texto: "Desarrollo de equipos y organización." },
@@ -117,7 +116,7 @@ window.CONTENIDO = {
   // Organigrama con los cargos vigentes. Las dependencias están pendientes de validar por Juancho.
   organigrama: {
     validado: false,
-    direccion: { nombre: "Juancho Armental", cargo: "Director General y Técnico" },
+    direccion: { titulo: "Dirección General y Técnica", nombre: "Juancho Armental" },
     responsables: [
       { nombre: "Cristina Ces", cargo: "Responsable Técnica", correo: "cristina@grupoarestora.com", area: "Área Técnica" },
       { nombre: "Ángela Davila", cargo: "Responsable de Selección y Head Hunting", correo: "angela@grupoarestora.com", area: "Selección" },

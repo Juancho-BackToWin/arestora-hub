@@ -14,7 +14,7 @@
     const d = {
       usuarios: {
         "nuevo": { id: "u1", clave: "prueba", nombre: "Persona Nueva", usuario: "nuevo", rol: "persona", itinerarios: ["comun", "seleccion"], alta: new Date().toISOString(), activo: true },
-        "juancho": { id: "u0", clave: "prueba", nombre: "Juancho Armental", usuario: "juancho", rol: "admin", itinerarios: ["comun"], alta: new Date().toISOString(), activo: true }
+        "responsable": { id: "u0", clave: "prueba", nombre: "Responsable de Prueba", usuario: "responsable", rol: "admin", itinerarios: ["comun"], alta: new Date().toISOString(), activo: true }
       },
       sesion: null, progreso: {}
     };
