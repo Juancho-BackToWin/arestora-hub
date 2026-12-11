@@ -1,0 +1,539 @@
+/* Onboarding Arestora · aplicación de una sola página (rutas con #). */
+(function () {
+  const K = window.CONTENIDO, D = window.Datos;
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const FLOR = (cls = "", estilo = "") => `<div class="flor ${cls}" style="${estilo}"><svg viewBox="0 0 1488 1280"><path fill-rule="evenodd" fill="currentColor" d="${window.FLOR_PATH}"/></svg></div>`;
+  const APROBADO = 0.8, COMPLETA = 0.9;
+  const DOCS_PREVISTOS = ["Manual de Acogida", "Tipos de procesos de selección", "Herramientas del equipo de selección", "Mapa de las 10 fases", "Expediente de cada proceso", "Profesiograma (plantilla anonimizada)", "Prospección en LinkedIn", "Check-list de cribas", "Guion de preguntas filtro", "Plantilla de informe de valoración"];
+
+  let perfil = null, prog = null;
+  const app = $("#app");
+
+  /* ---------- Utilidades de contenido ---------- */
+  const bloquesDe = p => K.bloques.filter(b => (p.itinerarios || ["comun"]).includes(b.itinerario));
+  const capsDe = p => bloquesDe(p).flatMap(b => b.capsulas.map(c => ({ ...c, bloque: b })));
+  const publicadas = caps => caps.filter(c => c.estado === "publicada");
+  const buscarCap = id => { for (const b of K.bloques) for (const c of b.capsulas) if (c.id === id) return { ...c, bloque: b }; return null; };
+  const vista = id => (prog.vistas[id] || {});
+  const hecha = id => !!vista(id).completada;
+  const esGestor = () => perfil && (perfil.rol === "admin" || perfil.rol === "responsable");
+  function avance(p = perfil, pr = prog) {
+    const pubs = publicadas(capsDe(p)); const h = pubs.filter(c => (pr.vistas[c.id] || {}).completada).length;
+    return { hechas: h, total: pubs.length, previstas: capsDe(p).length, pct: pubs.length ? h / pubs.length : 0 };
+  }
+  function siguiente() {
+    const pubs = publicadas(capsDe(perfil));
+    return pubs.find(c => vista(c.id).repetir) || pubs.find(c => !hecha(c.id)) || null;
+  }
+  function estadoTest(it, pr = prog) {
+    const caps = publicadas(K.bloques.filter(b => b.itinerario === it).flatMap(b => b.capsulas));
+    const intentos = pr.intentos.filter(i => i.itinerario === it);
+    const aprobado = intentos.some(i => i.aprobado);
+    const conv = (pr.conversaciones || []).filter(c => c.itinerario === it);
+    const desde = conv.length ? conv[conv.length - 1].fecha : "";
+    const fallosDesde = intentos.filter(i => !i.aprobado && i.fecha > desde).length;
+    const bloqueado = !aprobado && fallosDesde >= 2;
+    const pendientes = caps.filter(c => !(pr.vistas[c.id] || {}).completada);
+    return { caps, intentos, aprobado, bloqueado, pendientes, disponible: caps.length > 0 && !pendientes.length && !aprobado && !bloqueado, sinContenido: !caps.length };
+  }
+  const certificadoListo = () => (perfil.itinerarios || ["comun"]).every(it => estadoTest(it).aprobado);
+  const fecha = f => f ? new Date(f).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const mezclar = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+
+  /* ---------- Marco ---------- */
+  function marco(html, ruta) {
+    const items = [["inicio", "Inicio"], ["recorrido", "Recorrido"], ["organigrama", "Organigrama"], ["documentos", "Documentos"], ["evaluacion", "Evaluación"]];
+    if (esGestor()) items.push(["panel", "Panel"]);
+    app.innerHTML = `
+      <header class="cabecera"><div class="envoltura">
+        <a class="logo" href="#/inicio"><img src="assets/img/logo-blanco.png" alt="Grupo Arestora"></a>
+        <nav class="nav" id="nav">${items.map(([r, t]) => `<a href="#/${r}" class="${ruta === r ? "activo" : ""}">${t}</a>`).join("")}</nav>
+        <div class="usuario"><a href="#/cuenta" style="color:#C9D3E6;text-decoration:none"><span>${esc(perfil.nombre)}</span></a><button id="salir">Salir</button></div>
+        <button class="menu-movil" id="menu" aria-label="Menú">≡</button>
+      </div></header>
+      <main>${html}</main>
+      ${D.modo === "prueba" ? `<div class="envoltura"><p class="aviso-int">Modo prueba: los datos se guardan solo en este navegador. Usuarios de ejemplo: «nuevo» y «juancho», contraseña «prueba».</p></div>` : ""}
+      <footer class="pie-web"><div class="envoltura">Grupo Arestora · Onboarding · Uso interno</div></footer>`;
+    $("#salir").onclick = async () => { await D.salir(); perfil = null; location.hash = "#/"; arrancar(); };
+    $("#menu").onclick = () => $("#nav").classList.toggle("abierto");
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Entrar ---------- */
+  function vistaEntrar() {
+    app.innerHTML = `
+      <div class="login">
+        <div class="izq"><img src="assets/img/ARE-01.webp" alt=""><div class="frase"><p class="kicker" style="color:var(--acento)">Onboarding</p><h2>Bienvenido/a a <span style="color:var(--acento)">Grupo Arestora.</span></h2></div></div>
+        <div class="der">${FLOR("claro-flor", "width:620px;right:-220px;bottom:-160px")}
+          <form id="f" autocomplete="on">
+            <img class="logo" src="assets/img/logo-color.png" alt="Grupo Arestora">
+            <div><p class="kicker">Acceso privado</p><h2 style="margin:0">Entra en tu <span class="acento">onboarding.</span></h2></div>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--gris)">Usuario o correo<input type="text" id="u" autocomplete="username" required></label>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--gris)">Contraseña<input type="password" id="c" autocomplete="current-password" required></label>
+            <div class="error" id="e"></div>
+            <button class="btn btn-pri" type="submit">Entrar</button>
+            <p style="font-size:13px;color:var(--gris);margin:0">¿No tienes acceso? Pídeselo a tu responsable.</p>
+          </form>
+        </div>
+      </div>`;
+    $("#f").onsubmit = async ev => {
+      ev.preventDefault(); $("#e").textContent = "";
+      const b = ev.target.querySelector("button"); b.disabled = true;
+      try { await D.entrar($("#u").value, $("#c").value); await arrancar(); }
+      catch (er) { $("#e").textContent = er.message || "No se ha podido entrar"; b.disabled = false; }
+    };
+  }
+
+  /* ---------- Inicio ---------- */
+  function vistaInicio() {
+    const a = avance(), sig = siguiente(), nombre = (perfil.nombre || "").split(" ")[0];
+    const its = (perfil.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" + ");
+    marco(`
+      <section class="hero oscuro">${FLOR("", "width:900px;right:-280px;top:-200px")}
+        <div class="envoltura">
+          <div class="aparece">
+            <p class="kicker">Onboarding · ${esc(its)}</p>
+            <h1>Hola, ${esc(nombre)}. Esto es <span class="acento">Arestora.</span></h1>
+            <p class="lead">Aquí tienes, en orden, todo lo que necesitas para empezar: quiénes somos, cómo nos organizamos, qué hacemos y cómo trabajamos.</p>
+            <div class="progreso"><div class="progreso-barra"><i id="pb"></i></div>
+              <div class="progreso-datos"><span>${a.hechas} de ${a.total} cápsulas disponibles vistas</span><span>${a.previstas} en total</span></div></div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              ${sig ? `<a class="btn btn-pri" href="#/c/${sig.id}">${vista(sig.id).repetir ? "Repasar" : (vista(sig.id).porcentaje ? "Continuar" : "Empezar")}: ${esc(sig.titulo)} →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Ir a la evaluación →</a>`}
+              <a class="btn btn-sec" href="#/seguido/todo">Ver todo seguido</a>
+            </div>
+          </div>
+          <div class="hero-foto aparece" style="animation-delay:.15s"><img src="assets/img/ARW-12.webp" alt=""></div>
+        </div>
+      </section>
+      <section class="seccion"><div class="envoltura">
+        <p class="kicker">Tu recorrido</p><h2>De lo general a lo <span class="acento">concreto.</span></h2>
+        <div class="rejilla" style="margin-top:26px">
+          ${bloquesDe(perfil).map((b, i) => {
+            const pubs = publicadas(b.capsulas), h = pubs.filter(c => hecha(c.id)).length;
+            return `<a class="tarjeta ${i === 0 ? "destacada" : ""}" href="#/recorrido#${b.id}"><span class="num">${esc(b.kicker.toUpperCase())}</span><h3>${esc(b.titulo)}</h3>
+              <div class="pie"><span>${b.capsulas.length} cápsula${b.capsulas.length > 1 ? "s" : ""}</span><span class="estado ${pubs.length && h === pubs.length ? "hecha" : ""}">${pubs.length ? `${h}/${pubs.length} vistas` : "En preparación"}</span></div></a>`;
+          }).join("")}
+        </div>
+      </div></section>`, "inicio");
+    requestAnimationFrame(() => setTimeout(() => { const pb = $("#pb"); if (pb) pb.style.width = Math.round(a.pct * 100) + "%"; }, 120));
+  }
+
+  /* ---------- Recorrido ---------- */
+  function tarjetaCap(c, n) {
+    const v = vista(c.id), pub = c.estado === "publicada";
+    const est = !pub ? `<span class="estado">${c.estado === "produccion" ? "En producción" : "Próximamente"}</span>`
+      : v.repetir ? `<span class="estado repetir">Repasar</span>`
+      : v.completada ? `<span class="estado hecha">Vista ✓</span>`
+      : v.porcentaje ? `<span class="estado nueva">${v.porcentaje} %</span>` : `<span class="estado nueva">Nueva</span>`;
+    const inner = `<span class="num">${esc(c.id)}</span><h3>${esc(c.titulo)}</h3><div class="pie"><span>${esc(c.duracion || "")}</span>${est}</div>`;
+    return pub ? `<a class="tarjeta" href="#/c/${c.id}">${inner}</a>` : `<div class="tarjeta bloqueada">${inner}</div>`;
+  }
+  function vistaRecorrido(ancla) {
+    marco(`
+      <section class="oscuro sec-compacta" style="position:relative;overflow:hidden">${FLOR("", "width:600px;right:-160px;top:-180px")}
+        <div class="envoltura" style="position:relative"><p class="kicker">Recorrido</p><h1 style="margin-bottom:12px">Bloque a bloque, <span class="acento">en orden.</span></h1>
+        <p style="max-width:620px">Cada cápsula dura entre 3 y 6 minutos. Puedes verlas una a una o seguidas: el progreso se guarda solo.</p></div>
+      </section>
+      <section class="seccion"><div class="envoltura">
+        ${bloquesDe(perfil).map(b => `
+          <div class="bloque" id="${b.id}">
+            <div class="bloque-cab"><div><p class="kicker">${esc(b.kicker)}</p><h2>${esc(b.titulo)}</h2></div>
+              ${publicadas(b.capsulas).length ? `<a class="btn btn-sec" href="#/seguido/${b.id}">Ver el bloque seguido</a>` : ""}</div>
+            <div class="rejilla">${b.capsulas.map((c, i) => tarjetaCap(c, i)).join("")}</div>
+          </div>`).join("")}
+      </div></section>`, "recorrido");
+    if (ancla) setTimeout(() => { const el = document.getElementById(ancla); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+  }
+
+  /* ---------- Reproductor con seguimiento ---------- */
+  async function montarVideo(cont, c, opciones = {}) {
+    if (c.estado !== "publicada") {
+      cont.innerHTML = `<div class="vacio"><strong>${c.estado === "produccion" ? "En producción" : "Próximamente"}</strong>Esta cápsula estará aquí en cuanto se termine.</div>`; return null;
+    }
+    let url;
+    try { url = await D.urlVideo(c.video); } catch (e) { url = null; }
+    cont.innerHTML = `<video controls playsinline preload="metadata" ${opciones.autoplay ? "autoplay" : ""}><source src="${esc(url || "")}" type="video/mp4">${c.subtitulos ? `<track kind="subtitles" srclang="es" label="Español" src="">` : ""}</video>
+      <div class="vacio oculto" id="sinvideo"><strong>Vídeo pendiente de subir</strong>La cápsula ya está creada; falta subir el archivo al almacenamiento privado.</div>`;
+    const v = $("video", cont);
+    if (c.subtitulos) { D.urlVideo(c.subtitulos).then(u => { const t = $("track", cont); if (t) t.src = u; }).catch(() => {}); }
+    v.addEventListener("error", () => { $("#sinvideo", cont).classList.remove("oculto"); }, true);
+    $("source", v).addEventListener("error", () => { $("#sinvideo", cont).classList.remove("oculto"); });
+    let maxVisto = 0, ultimo = 0, guardado = vista(c.id).porcentaje || 0, completada = !!vista(c.id).completada && !vista(c.id).repetir;
+    v.addEventListener("loadedmetadata", () => { if (opciones.saltarEntrada && v.duration > 20) v.currentTime = K.marca.entrada; });
+    v.addEventListener("timeupdate", () => {
+      const t = v.currentTime, d = v.duration || 0;
+      if (t - ultimo < 2.5 && t > maxVisto) maxVisto = t; ultimo = t;
+      if (!d) return;
+      if (opciones.saltarCierre && d > 20 && t >= d - K.marca.cierre) { maxVisto = d; v.pause(); v.dispatchEvent(new Event("ended")); return; }
+      const pct = Math.min(100, Math.round(maxVisto / d * 100));
+      if (pct >= guardado + 10 || (!completada && pct >= COMPLETA * 100)) {
+        guardado = pct; const fin = pct >= COMPLETA * 100;
+        if (fin) completada = true;
+        D.guardarVista(c.id, pct, fin).then(() => { const pv = prog.vistas[c.id] = prog.vistas[c.id] || {}; pv.porcentaje = Math.max(pv.porcentaje || 0, pct); if (fin) { pv.completada = true; pv.repetir = false; opciones.alCompletar && opciones.alCompletar(); } }).catch(() => {});
+      }
+    });
+    if (opciones.alTerminar) v.addEventListener("ended", opciones.alTerminar);
+    return v;
+  }
+
+  /* ---------- Infografías ---------- */
+  function infografia(c) {
+    const inf = c.infografia; if (!inf) return "";
+    if (inf.tipo === "linea") return `<div class="linea" data-anim="linea"><span class="trazo"></span>${inf.hitos.map(h => `<div class="hito">${h.anio ? `<span class="anio">${esc(h.anio)}</span>` : ""}<h4>${esc(h.titulo)}</h4><p>${esc(h.texto)}</p></div>`).join("")}</div>`;
+    if (inf.tipo === "flujo") return `<div data-anim="pasos"><div class="flujo">
+        <div class="paso"><b>1</b>Ves la cápsula</div><div class="paso"><b>2</b>Autoevaluación</div><div class="paso"><b>3</b>Test final</div><div class="paso oscura"><b>80 %</b>Aprobado y certificado</div></div>
+        <div class="ramal"><div class="paso"><b>×1</b>¿No llegas al 80 %? Repasas solo las cápsulas falladas y repites.</div><div class="paso"><b>×2</b>¿Segundo suspenso? Lo hablas con tu responsable.</div></div></div>`;
+    if (inf.tipo === "organigrama") return organigramaHTML();
+    return "";
+  }
+  function animarAlVer(raiz = document) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target); const t = e.target;
+      if (t.dataset.anim === "linea") { const hs = [...t.querySelectorAll(".hito")]; $(".trazo", t).style.height = "calc(100% - 12px)"; hs.forEach((h, i) => setTimeout(() => h.classList.add("visible"), 200 + i * 320)); }
+      if (t.dataset.anim === "pasos") [...t.querySelectorAll(".paso")].forEach((p, i) => setTimeout(() => p.classList.add("visible"), 150 + i * 260));
+      if (t.dataset.anim === "org") [...t.querySelectorAll(".nodo")].forEach((p, i) => setTimeout(() => p.classList.add("visible"), 100 + i * 140));
+    }), { threshold: .2 });
+    raiz.querySelectorAll("[data-anim]").forEach(el => io.observe(el));
+  }
+
+  /* ---------- Preguntas ---------- */
+  function preguntasHTML(lista, prefijo) {
+    return `<div class="preguntas">${lista.map((q, i) => `<div class="preg" data-i="${i}"><h4>${i + 1}. ${esc(q.p)}</h4>${q.orden.map(oi => `<label class="opcion"><input type="radio" name="${prefijo}${i}" value="${oi}"><span>${esc(q.o[oi])}</span></label>`).join("")}</div>`).join("")}</div>`;
+  }
+  function corregir(raiz, lista, prefijo) {
+    let aciertos = 0; const resp = [], fallos = [];
+    lista.forEach((q, i) => {
+      const sel = raiz.querySelector(`input[name="${prefijo}${i}"]:checked`); const v = sel ? Number(sel.value) : -1;
+      resp.push(v); if (v === q.c) aciertos++; else fallos.push(q);
+      raiz.querySelectorAll(`input[name="${prefijo}${i}"]`).forEach(inp => { inp.disabled = true; const l = inp.closest(".opcion"); if (Number(inp.value) === q.c) l.classList.add("bien"); else if (inp.checked) l.classList.add("mal"); });
+    });
+    return { aciertos, total: lista.length, resp, fallos };
+  }
+  const todasRespondidas = (raiz, n, prefijo) => [...Array(n).keys()].every(i => raiz.querySelector(`input[name="${prefijo}${i}"]:checked`));
+
+  /* ---------- Cápsula ---------- */
+  async function vistaCapsula(id) {
+    const c = buscarCap(id);
+    if (!c || !bloquesDe(perfil).some(b => b.id === c.bloque.id)) return vistaNoEncontrada();
+    const caps = capsDe(perfil), idx = caps.findIndex(x => x.id === id), ant = caps[idx - 1], sig = caps[idx + 1];
+    const qs = (c.preguntas || []).map(q => ({ ...q, orden: mezclar(q.o.map((_, i) => i)) }));
+    const ae = prog.autoeval[c.id];
+    marco(`
+      <section class="oscuro capsula-cab" style="position:relative;overflow:hidden">${FLOR("", "width:700px;right:-240px;top:-260px")}
+        <div class="envoltura" style="position:relative">
+          <div class="migas"><a href="#/recorrido">Recorrido</a> · <a href="#/recorrido#${c.bloque.id}">${esc(c.bloque.titulo)}</a></div>
+          <p class="kicker">${esc(c.bloque.kicker)} · Cápsula ${esc(c.id)} · ${esc(c.duracion || "")}</p>
+          <h1>${esc(c.titulo)}</h1>
+          <div class="reproductor" id="rep" style="margin-top:24px"></div>
+          <div class="nav-caps">
+            ${ant ? `<a class="btn btn-sec" href="#/c/${ant.id}">← ${esc(ant.titulo)}</a>` : "<span></span>"}
+            ${sig ? `<a class="btn btn-sec" href="#/c/${sig.id}">${esc(sig.titulo)} →</a>` : `<a class="btn btn-sec" href="#/evaluacion">Evaluación →</a>`}
+          </div>
+        </div>
+      </section>
+      <section class="seccion"><div class="envoltura cols">
+        <div class="texto"><p class="kicker">En resumen</p>${(c.resumen || ["Esta cápsula está en preparación."]).map(p => `<p>${esc(p)}</p>`).join("")}
+          ${c.infografia ? `<div style="margin-top:40px"><p class="kicker">Infografía</p>${infografia(c)}</div>` : ""}
+        </div>
+        <aside>
+          ${c.claves ? `<p class="kicker">Lo importante</p><ul class="claves">${c.claves.map(k => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}
+          <p class="kicker" style="margin-top:34px">Documentos</p>
+          ${(c.documentos || []).length ? `<div class="docs">${c.documentos.map(d => `<a class="doc" href="#" data-doc="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span>${esc(d.nombre)}</a>`).join("")}</div>` : `<div class="nada">Esta cápsula no tiene documentos para descargar.</div>`}
+        </aside>
+      </div></section>
+      ${qs.length && c.estado === "publicada" ? `
+      <section class="seccion" style="background:var(--claro2)"><div class="envoltura" style="max-width:820px">
+        <p class="kicker">Autoevaluación</p><h2>¿Te has quedado con <span class="acento">lo importante?</span></h2>
+        <p style="color:var(--gris)">${ae ? `Última vez: ${ae.aciertos} de ${ae.total} (${fecha(ae.fecha)}). Puedes repetirla cuando quieras.` : "Son unas pocas preguntas. No cuentan para la nota: sirven para que compruebes si lo has entendido."}</p>
+        <div id="ae">${preguntasHTML(qs, "ae")}</div>
+        <div style="margin-top:20px"><button class="btn btn-pri" id="corr">Comprobar</button></div>
+        <div id="aer"></div>
+      </div></section>` : ""}`, "recorrido");
+    const v = await montarVideo($("#rep"), c, { alCompletar: () => {} });
+    if (v && sig && sig.estado === "publicada") v.addEventListener("ended", () => {});
+    animarAlVer();
+    document.querySelectorAll("[data-doc]").forEach(a => a.onclick = async e => { e.preventDefault(); try { location.href = await D.urlDocumento(a.dataset.doc); } catch (er) { alert("No se pudo descargar"); } });
+    const b = $("#corr");
+    if (b) b.onclick = async () => {
+      const raiz = $("#ae");
+      if (!todasRespondidas(raiz, qs.length, "ae")) { $("#aer").innerHTML = `<p class="error" style="margin-top:14px">Responde todas las preguntas.</p>`; return; }
+      const r = corregir(raiz, qs, "ae"); b.disabled = true;
+      await D.guardarAutoeval(c.id, r.aciertos, r.total, r.resp).catch(() => {});
+      prog.autoeval[c.id] = { aciertos: r.aciertos, total: r.total, fecha: new Date().toISOString() };
+      const bien = r.aciertos / r.total >= APROBADO;
+      $("#aer").innerHTML = `<div class="resultado ${bien ? "ok" : "ko"} aparece"><div class="cifra">${r.aciertos}/${r.total}</div>
+        <p style="margin:.6em 0 1em">${bien ? "Bien. Puedes seguir con la siguiente cápsula." : "Repasa las respuestas marcadas: en el test final contarán."}</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">${sig ? `<a class="btn btn-pri" href="#/c/${sig.id}">Siguiente: ${esc(sig.titulo)} →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Ir a la evaluación →</a>`}<button class="btn btn-sec" onclick="location.reload()">Repetir</button></div></div>`;
+    };
+  }
+
+  /* ---------- Todo seguido ---------- */
+  async function vistaSeguido(que) {
+    const bloques = que === "todo" ? bloquesDe(perfil) : bloquesDe(perfil).filter(b => b.id === que);
+    if (!bloques.length) return vistaNoEncontrada();
+    const caps = bloques.flatMap(b => b.capsulas.map(c => ({ ...c, bloque: b })));
+    const pubs = publicadas(caps);
+    let actual = Math.max(0, pubs.findIndex(c => !hecha(c.id)));
+    const titulo = que === "todo" ? "Todo el onboarding" : bloques[0].titulo;
+    marco(`
+      <section class="oscuro"><div class="envoltura">
+        <div style="padding-top:34px"><div class="migas"><a href="#/recorrido">Recorrido</a></div><p class="kicker">Todo seguido</p><h1 style="margin-bottom:0">${esc(titulo)}</h1></div>
+        <div class="seguido">
+          <div><div class="reproductor" id="rep"></div><p id="info" style="margin-top:14px"></p></div>
+          <div class="lista" id="lista"></div>
+        </div>
+      </div></section>`, "recorrido");
+    function lista() {
+      $("#lista").innerHTML = caps.map(c => {
+        const i = pubs.indexOf(c), pub = i >= 0;
+        return `<button ${pub ? `data-i="${i}"` : "disabled"} class="${pub && i === actual ? "actual" : ""}"><span class="n">${esc(c.id)}</span><span style="flex:1">${esc(c.titulo)}</span><span>${!pub ? "·" : hecha(c.id) ? "✓" : ""}</span></button>`;
+      }).join("");
+      $("#lista").querySelectorAll("[data-i]").forEach(b => b.onclick = () => { actual = Number(b.dataset.i); poner(true); });
+    }
+    async function poner(auto) {
+      lista();
+      if (!pubs.length) { $("#rep").innerHTML = `<div class="vacio"><strong>Aún no hay cápsulas publicadas</strong>Este bloque está en preparación.</div>`; return; }
+      const c = pubs[actual], ultimo = actual === pubs.length - 1;
+      $("#info").innerHTML = `<b>${esc(c.id)} · ${esc(c.titulo)}</b> · <span style="color:#C9D3E6">${actual + 1} de ${pubs.length} disponibles</span>`;
+      await montarVideo($("#rep"), c, {
+        autoplay: auto, saltarEntrada: actual > 0, saltarCierre: !ultimo,
+        alTerminar: () => { if (!ultimo) { actual++; poner(true); } else { $("#info").innerHTML = `Has llegado al final. <a href="#/evaluacion" style="color:var(--acento)">Ir a la evaluación →</a>`; lista(); } }
+      });
+    }
+    poner(false);
+  }
+
+  /* ---------- Organigrama ---------- */
+  function organigramaHTML() {
+    const o = K.organigrama;
+    return `<div class="org" data-anim="org">
+      <div class="nodo top"><b>${esc(o.direccion.nombre)}</b><div class="cargo">${esc(o.direccion.cargo)}</div></div>
+      <div class="vline"></div>
+      <div class="fila">${o.responsables.map(r => `<div class="col"><div class="nodo"><b>${esc(r.nombre)}</b><div class="cargo">${esc(r.cargo)}</div><a href="mailto:${esc(r.correo)}">${esc(r.correo)}</a></div>
+        ${o.equipo.filter(e => e.depende === r.area).map(e => `<div class="sub"><div class="nodo"><b>${esc(e.nombre)}</b><div class="cargo">${esc(e.cargo)}</div><a href="mailto:${esc(e.correo)}">${esc(e.correo)}</a></div></div>`).join("")}</div>`).join("")}</div>
+    </div>`;
+  }
+  function vistaOrganigrama() {
+    const o = K.organigrama;
+    marco(`
+      <section class="oscuro sec-compacta" style="position:relative;overflow:hidden">${FLOR("", "width:600px;right:-160px;top:-180px")}
+        <div class="envoltura" style="position:relative"><p class="kicker">Organización</p><h1 style="margin-bottom:12px">Quién es <span class="acento">quién.</span></h1>
+        <p style="max-width:620px">Las personas a las que vas a acudir y cómo contactar con cada área.</p></div>
+      </section>
+      <section class="seccion"><div class="envoltura">
+        ${!o.validado && esGestor() ? `<p class="aviso-int">Solo lo ves tú: los cargos son los vigentes, pero las dependencias están pendientes de validar.</p>` : ""}
+        ${organigramaHTML()}
+        <p class="kicker" style="margin-top:56px">Fuera de la oficina</p><h2>Nuestra <span class="acento">red.</span></h2>
+        <div class="red">${o.red.map((r, i) => `<div class="tarjeta ${i ? "" : "destacada"}" style="min-height:0"><h3>${esc(r.titulo)}</h3><p style="margin:0">${esc(r.texto)}</p></div>`).join("")}</div>
+      </div></section>`, "organigrama");
+    animarAlVer();
+  }
+
+  /* ---------- Documentos ---------- */
+  function vistaDocumentos() {
+    const docs = capsDe(perfil).filter(c => c.estado === "publicada").flatMap(c => (c.documentos || []).map(d => ({ ...d, cap: c })));
+    marco(`
+      <section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Biblioteca</p><h1 style="margin-bottom:12px">Todo lo que vas a <span class="acento">usar.</span></h1>
+        <p style="max-width:620px">Manuales, plantillas y guías. Cada documento también aparece debajo de la cápsula que lo explica.</p></div></section>
+      <section class="seccion"><div class="envoltura cols">
+        <div>${docs.length ? `<div class="docs">${docs.map(d => `<a class="doc" href="#" data-doc="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span><span style="flex:1">${esc(d.nombre)}</span><span style="font-size:12px;color:var(--gris)">${esc(d.cap.id)}</span></a>`).join("")}</div>`
+          : `<div class="nada">Los documentos llegarán con sus cápsulas.</div>`}</div>
+        <aside><p class="kicker">Próximamente</p><ul class="claves">${DOCS_PREVISTOS.map(d => `<li>${esc(d)}</li>`).join("")}</ul></aside>
+      </div></section>`, "documentos");
+    document.querySelectorAll("[data-doc]").forEach(a => a.onclick = async e => { e.preventDefault(); try { location.href = await D.urlDocumento(a.dataset.doc); } catch (er) { alert("No se pudo descargar"); } });
+  }
+
+  /* ---------- Evaluación ---------- */
+  function vistaEvaluacion() {
+    const its = perfil.itinerarios || ["comun"];
+    const av = prog.autovaloracion;
+    marco(`
+      <section class="oscuro sec-compacta" style="position:relative;overflow:hidden">${FLOR("", "width:600px;right:-160px;top:-180px")}
+        <div class="envoltura" style="position:relative"><p class="kicker">Evaluación</p><h1 style="margin-bottom:12px">Comprueba lo que <span class="acento">has aprendido.</span></h1>
+        <p style="max-width:640px">Un test por itinerario, con preguntas al azar de cada cápsula. Se aprueba con un 80 %. Si fallas, repasas solo las cápsulas de las preguntas falladas.</p></div>
+      </section>
+      <section class="seccion"><div class="envoltura">
+        <div class="rejilla">
+          ${its.map(it => {
+            const e = estadoTest(it), ult = e.intentos[e.intentos.length - 1];
+            const txt = e.sinContenido ? "Este itinerario aún está en preparación."
+              : e.aprobado ? `Aprobado con un ${Math.round(e.intentos.find(i => i.aprobado).nota * 100)} %.`
+              : e.bloqueado ? "Has suspendido dos veces. Tu responsable ya lo sabe: hablad y te desbloqueará el test."
+              : e.pendientes.length ? `Te faltan por ver: ${e.pendientes.map(c => c.id).join(", ")}.`
+              : ult ? `Último intento: ${Math.round(ult.nota * 100)} %. Ya puedes repetirlo.` : "Ya puedes hacer el test.";
+            return `<div class="tarjeta ${e.disponible ? "destacada" : ""}"><span class="num">TEST</span><h3>${esc(K.itinerarios[it].nombre)}</h3><p style="margin:0;font-size:15px">${esc(txt)}</p>
+              <div class="pie">${e.disponible ? `<a class="btn btn-pri" href="#/test/${it}">Empezar el test</a>` : e.aprobado ? `<span class="estado hecha">Aprobado ✓</span>` : `<span class="estado ${e.bloqueado ? "repetir" : ""}">${e.bloqueado ? "Bloqueado" : "No disponible"}</span>`}</div></div>`;
+          }).join("")}
+          <div class="tarjeta"><span class="num">AUTOVALORACIÓN</span><h3>¿Cómo te ves?</h3><p style="margin:0;font-size:15px">${av ? `Enviada el ${fecha(av.fecha)}.` : "Aparte del test: cuéntanos qué tienes claro y qué no."}</p><div class="pie"><a class="btn btn-sec" href="#/autovaloracion">${av ? "Revisar" : "Hacerla"}</a></div></div>
+          <div class="tarjeta"><span class="num">CERTIFICADO</span><h3>Onboarding completado</h3><p style="margin:0;font-size:15px">${certificadoListo() ? "Ya lo tienes." : "Se desbloquea al aprobar todos tus tests."}</p><div class="pie">${certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver certificado</a>` : `<span class="estado">Pendiente</span>`}</div></div>
+        </div>
+      </div></section>`, "evaluacion");
+  }
+
+  async function vistaTest(it) {
+    const e = estadoTest(it);
+    if (!e.disponible) return vistaEvaluacion();
+    // Hasta 2 preguntas al azar por cápsula; orden y opciones al azar.
+    const qs = mezclar(e.caps.flatMap(c => mezclar((c.preguntas || []).map(q => ({ ...q, cap: c.id }))).slice(0, 2))).map(q => ({ ...q, orden: mezclar(q.o.map((_, i) => i)) }));
+    marco(`
+      <section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/evaluacion">Evaluación</a></div><p class="kicker">Test · ${esc(K.itinerarios[it].nombre)}</p>
+        <h1 style="margin-bottom:8px">${qs.length} preguntas. <span class="acento">80 % para aprobar.</span></h1><p>Intento nº ${e.intentos.length + 1}.</p></div></section>
+      <section class="seccion"><div class="envoltura" style="max-width:820px"><div id="t">${preguntasHTML(qs, "t")}</div>
+        <div style="margin-top:22px"><button class="btn btn-pri" id="env">Entregar el test</button></div><div id="tr"></div></div></section>`, "evaluacion");
+    $("#env").onclick = async () => {
+      const raiz = $("#t");
+      if (!todasRespondidas(raiz, qs.length, "t")) { $("#tr").innerHTML = `<p class="error" style="margin-top:14px">Responde todas las preguntas antes de entregar.</p>`; return; }
+      $("#env").disabled = true;
+      const r = corregir(raiz, qs, "t"), nota = r.aciertos / r.total, ok = nota >= APROBADO;
+      const falladas = [...new Set(r.fallos.map(q => q.cap))];
+      try { await D.guardarIntento(Number(nota.toFixed(4)), ok, ok ? [] : falladas, it); } catch (er) { $("#tr").innerHTML = `<p class="error">No se pudo guardar el resultado. Revisa la conexión y vuelve a intentarlo.</p>`; $("#env").disabled = false; return; }
+      prog = await D.progreso();
+      const e2 = estadoTest(it);
+      $("#tr").innerHTML = `<div class="resultado ${ok ? "ok" : "ko"} aparece"><div class="cifra">${Math.round(nota * 100)} %</div>
+        <p style="margin:.6em 0 1em">${ok ? "Aprobado. Enhorabuena." : e2.bloqueado ? "No has llegado al 80 % por segunda vez. Tu responsable lo verá en su panel: hablad y te desbloqueará el test." : `No has llegado al 80 %. Repasa estas cápsulas y vuelve a intentarlo: ${falladas.join(", ")}.`}</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">${ok ? (certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver mi certificado</a>` : `<a class="btn btn-pri" href="#/evaluacion">Volver a la evaluación</a>`) : falladas.length && !e2.bloqueado ? `<a class="btn btn-pri" href="#/c/${falladas[0]}">Repasar ${esc(falladas[0])} →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Volver</a>`}<a class="btn btn-sec" href="#/autovaloracion">Autovaloración</a></div></div>`;
+      window.scrollTo({ top: $("#tr").offsetTop - 90, behavior: "smooth" });
+    };
+  }
+
+  function vistaAutovaloracion() {
+    const bl = bloquesDe(perfil), prev = (prog.autovaloracion || {}).datos || {};
+    marco(`
+      <section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/evaluacion">Evaluación</a></div><p class="kicker">Autovaloración</p>
+        <h1 style="margin-bottom:8px">¿Cómo te <span class="acento">ves?</span></h1><p style="max-width:640px">No cuenta para la nota. Nos ayuda a saber qué reforzar contigo.</p></div></section>
+      <section class="seccion"><div class="envoltura" style="max-width:820px"><form id="f" class="preguntas">
+        ${bl.map(b => `<div class="preg"><h4>${esc(b.titulo)}: ¿lo tienes claro?</h4><div class="escala">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="${b.id}" value="${n}" ${prev[b.id] == n ? "checked" : ""}>${n}</label>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--gris);margin-top:6px"><span>Nada claro</span><span>Muy claro</span></div></div>`).join("")}
+        <div class="preg"><h4>¿Qué te gustaría que te explicaran mejor?</h4><textarea name="mejor" rows="3">${esc(prev.mejor || "")}</textarea></div>
+        <div class="preg"><h4>¿Qué te ha resultado más útil?</h4><textarea name="util" rows="3">${esc(prev.util || "")}</textarea></div>
+        <div><button class="btn btn-pri" type="submit">Enviar</button> <span id="ok" style="margin-left:12px;color:var(--ok);font-weight:600"></span></div>
+      </form></div></section>`, "evaluacion");
+    $("#f").onsubmit = async ev => {
+      ev.preventDefault(); const fd = new FormData(ev.target), d = {}; for (const [k, v] of fd.entries()) d[k] = v;
+      await D.guardarAutovaloracion(d); prog.autovaloracion = { datos: d, fecha: new Date().toISOString() };
+      $("#ok").textContent = "Gracias. Guardada.";
+    };
+  }
+
+  function vistaCertificado() {
+    if (!certificadoListo()) return vistaEvaluacion();
+    const ap = prog.intentos.filter(i => i.aprobado), ult = ap[ap.length - 1];
+    marco(`
+      <div class="envoltura"><div class="certificado">${FLOR("claro-flor", "width:560px;right:-180px;bottom:-140px;opacity:.07")}
+        <img src="assets/img/logo-color.png" alt="Grupo Arestora" style="height:40px;margin-bottom:56px">
+        <p class="kicker">Certificado</p><h1>Onboarding <span class="acento">completado.</span></h1>
+        <p style="margin:26px 0 0;color:var(--gris)">Grupo Arestora certifica que</p>
+        <div class="nombre">${esc(perfil.nombre)}</div>
+        <p style="max-width:560px">ha completado el onboarding de Grupo Arestora (${esc((perfil.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" e "))}) y ha superado su evaluación.</p>
+        <div class="firma"><div><b>Juancho Armental</b>Director General y Técnico · Psicólogo colegiado nº G-3246</div><div style="text-align:right"><b>${fecha(ult.fecha)}</b>Boiro</div></div>
+      </div>
+      <div class="no-imprimir" style="text-align:center;margin-bottom:40px"><button class="btn btn-pri" onclick="window.print()">Descargar en PDF</button></div></div>`, "evaluacion");
+  }
+
+  /* ---------- Panel de responsables ---------- */
+  async function vistaPanel() {
+    if (!esGestor()) return vistaNoEncontrada();
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Panel</p><h1 style="margin-bottom:0">Seguimiento del <span class="acento">equipo.</span></h1></div></section>
+      <section class="seccion"><div class="envoltura"><div id="pp"><p>Cargando…</p></div></div></section>`, "panel");
+    let ps;
+    try { ps = await D.personas(); } catch (e) { $("#pp").innerHTML = `<p class="error">No se pudo cargar el panel.</p>`; return; }
+    const filas = ps.filter(x => x.perfil.rol === "persona" || x.perfil.id !== perfil.id).map(({ perfil: p, progreso: pr }) => {
+      const a = avance(p, pr), its = p.itinerarios || ["comun"];
+      const ests = its.map(it => ({ it, e: estadoTest(it, pr) }));
+      const bloq = ests.filter(x => x.e.bloqueado);
+      const estado = !p.activo ? `<span class="estado">Desactivado</span>` : bloq.length ? `<span class="estado repetir">Conversación pendiente</span>` : ests.every(x => x.e.aprobado) ? `<span class="estado hecha">Completado</span>` : `<span class="estado">En curso</span>`;
+      const ultimo = pr.intentos.length ? pr.intentos[pr.intentos.length - 1] : null;
+      return `<tr><td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(p.rol)}</div></td>
+        <td>${its.map(i => esc(K.itinerarios[i].nombre)).join("<br>")}</td>
+        <td><div class="mini"><i style="width:${Math.round(a.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${a.hechas}/${a.total}</div></td>
+        <td>${pr.intentos.length} ${ultimo ? `<span style="color:var(--gris);font-size:12px">· último ${Math.round(ultimo.nota * 100)} %</span>` : ""}</td>
+        <td>${estado}</td>
+        <td style="white-space:nowrap">${bloq.map(x => `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-desb="${esc(p.id)}" data-it="${x.it}">Hablado · desbloquear</button>`).join(" ")}
+          <a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/panel/${esc(p.id)}">Ver</a></td></tr>`;
+    }).join("");
+    $("#pp").innerHTML = `
+      <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Itinerario</th><th>Avance</th><th>Intentos</th><th>Estado</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="6">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div>
+      ${perfil.rol === "admin" ? `<p class="kicker" style="margin-top:48px">Alta de una persona</p>
+      <form class="formu" id="alta">
+        <label>Nombre y apellidos<input type="text" name="nombre" required></label>
+        <label>Usuario (se entra con él o con el correo)<input type="text" name="usuario" placeholder="nombre o correo completo" required></label>
+        <label>Contraseña inicial<input type="text" name="clave" minlength="8" required></label>
+        <label>Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable</option><option value="admin">Administrador</option></select></label>
+        <label>Itinerarios<span class="checks"><label><input type="checkbox" name="it" value="comun" checked> Tronco común</label><label><input type="checkbox" name="it" value="seleccion"> Selección</label></span></label>
+        <div style="display:flex;align-items:end"><button class="btn btn-pri" type="submit">Dar de alta</button></div>
+        <div class="error" id="ae" style="grid-column:1/-1"></div>
+      </form>` : ""}`;
+    document.querySelectorAll("[data-desb]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await D.registrarConversacion(b.dataset.desb, b.dataset.it); vistaPanel(); } catch (e) { alert("No se pudo desbloquear"); b.disabled = false; }
+    });
+    const f = $("#alta");
+    if (f) f.onsubmit = async ev => {
+      ev.preventDefault(); const fd = new FormData(f);
+      const datos = { nombre: fd.get("nombre"), usuario: fd.get("usuario"), clave: fd.get("clave"), rol: fd.get("rol"), itinerarios: fd.getAll("it") };
+      if (!datos.itinerarios.length) { $("#ae").textContent = "Marca al menos un itinerario."; return; }
+      try { await D.alta(datos); vistaPanel(); } catch (e) { $("#ae").textContent = e.message; }
+    };
+  }
+
+  async function vistaPersona(id) {
+    if (!esGestor()) return vistaNoEncontrada();
+    const ps = await D.personas(); const x = ps.find(q => q.perfil.id === id); if (!x) return vistaNoEncontrada();
+    const p = x.perfil, pr = x.progreso, caps = capsDe(p);
+    const av = pr.autovaloracion;
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(p.rol)}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Alta: ${fecha(p.alta)}</p></div></section>
+      <section class="seccion"><div class="envoltura cols">
+        <div><p class="kicker">Cápsulas</p><table class="tabla"><tbody>${caps.map(c => { const v = pr.vistas[c.id] || {}, a = pr.autoeval[c.id];
+          return `<tr><td><b>${esc(c.id)}</b> ${esc(c.titulo)}</td><td>${c.estado !== "publicada" ? `<span class="estado">Sin publicar</span>` : v.repetir ? `<span class="estado repetir">Repasar</span>` : v.completada ? `<span class="estado hecha">Vista</span>` : `${v.porcentaje || 0} %`}</td><td>${a ? `Autoev. ${a.aciertos}/${a.total}` : ""}</td></tr>`; }).join("")}</tbody></table></div>
+        <aside><p class="kicker">Tests</p>${pr.intentos.length ? `<table class="tabla"><tbody>${pr.intentos.map(i => `<tr><td>${fecha(i.fecha)}</td><td>${esc(K.itinerarios[i.itinerario] ? K.itinerarios[i.itinerario].nombre : i.itinerario)}</td><td><b>${Math.round(i.nota * 100)} %</b></td><td>${i.aprobado ? "✓" : esc((i.falladas || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : `<div class="nada">Aún no ha hecho ningún test.</div>`}
+          <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
+          ${perfil.rol === "admin" && p.id !== perfil.id ? `<div style="margin-top:24px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
+        </aside></div></section>`, "panel");
+    const b = $("#act"); if (b) b.onclick = async () => { await D.activar(p.id, !p.activo); vistaPersona(id); };
+  }
+
+  function vistaCuenta() {
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Tu cuenta</p><h1 style="margin-bottom:0">${esc(perfil.nombre)}</h1></div></section>
+      <section class="seccion"><div class="envoltura" style="max-width:560px"><form class="formu" id="f" style="grid-template-columns:1fr">
+        <label>Nueva contraseña<input type="password" name="a" minlength="8" autocomplete="new-password" required></label>
+        <label>Repítela<input type="password" name="b" minlength="8" autocomplete="new-password" required></label>
+        <div><button class="btn btn-pri" type="submit">Cambiar contraseña</button></div><div class="error" id="e"></div></form></div></section>`, "");
+    $("#f").onsubmit = async ev => {
+      ev.preventDefault(); const f = ev.target;
+      if (f.a.value !== f.b.value) { $("#e").textContent = "No coinciden."; return; }
+      try { await D.cambiarClave(f.a.value); $("#e").style.color = "var(--ok)"; $("#e").textContent = "Contraseña cambiada."; f.reset(); } catch (er) { $("#e").style.color = ""; $("#e").textContent = er.message; }
+    };
+  }
+
+  function vistaNoEncontrada() { marco(`<section class="seccion"><div class="envoltura"><h2>No encontramos esta página.</h2><a class="btn btn-pri" href="#/inicio">Volver al inicio</a></div></section>`, ""); }
+
+  /* ---------- Rutas ---------- */
+  async function ruta() {
+    if (!perfil) return vistaEntrar();
+    const [_, r, a] = (location.hash.replace(/^#\/?/, "#/").split("#")[1] || "/inicio").split("/");
+    const ancla = (location.hash.split("#")[2] || "");
+    try { prog = await D.progreso(); } catch (e) { prog = prog || { vistas: {}, autoeval: {}, intentos: [] }; }
+    switch (r) {
+      case "": case "inicio": return vistaInicio();
+      case "recorrido": return vistaRecorrido(ancla);
+      case "c": return vistaCapsula(a);
+      case "seguido": return vistaSeguido(a || "todo");
+      case "organigrama": return vistaOrganigrama();
+      case "documentos": return vistaDocumentos();
+      case "evaluacion": return vistaEvaluacion();
+      case "test": return vistaTest(a);
+      case "autovaloracion": return vistaAutovaloracion();
+      case "certificado": return vistaCertificado();
+      case "cuenta": return vistaCuenta();
+      case "panel": return a ? vistaPersona(a) : vistaPanel();
+      default: return vistaNoEncontrada();
+    }
+  }
+  async function arrancar() {
+    try { await D.iniciar(); perfil = await D.perfil(); } catch (e) { perfil = null; }
+    ruta();
+  }
+  window.addEventListener("hashchange", ruta);
+  arrancar();
+})();

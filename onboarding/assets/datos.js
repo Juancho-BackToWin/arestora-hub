@@ -1,0 +1,184 @@
+/* Capa de datos del Onboarding Arestora.
+   Con Supabase configurado (config.js) usa la base de datos y el almacenamiento privado.
+   Sin configuración arranca en MODO PRUEBA: guarda todo en este navegador, con dos
+   usuarios de ejemplo. Solo sirve para revisar el diseño; no protege nada. */
+(function () {
+  const CFG = window.ONB_CONFIG || {};
+  const CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+  const PRUEBA = !CFG.supabaseUrl || !CFG.supabaseAnonKey;
+
+  /* ---------- MODO PRUEBA ---------- */
+  const LS = "onb_prueba_v1";
+  function leerLS() {
+    try { const d = JSON.parse(localStorage.getItem(LS)); if (d) return d; } catch (e) {}
+    const d = {
+      usuarios: {
+        "nuevo": { id: "u1", clave: "prueba", nombre: "Persona Nueva", usuario: "nuevo", rol: "persona", itinerarios: ["comun", "seleccion"], alta: new Date().toISOString(), activo: true },
+        "juancho": { id: "u0", clave: "prueba", nombre: "Juancho Armental", usuario: "juancho", rol: "admin", itinerarios: ["comun"], alta: new Date().toISOString(), activo: true }
+      },
+      sesion: null, progreso: {}
+    };
+    localStorage.setItem(LS, JSON.stringify(d)); return d;
+  }
+  function guardarLS(d) { localStorage.setItem(LS, JSON.stringify(d)); }
+  function progresoVacio() { return { vistas: {}, autoeval: {}, intentos: [], conversaciones: [], autovaloracion: null }; }
+
+  const prueba = {
+    modo: "prueba",
+    async iniciar() {},
+    async perfil() {
+      const d = leerLS(); if (!d.sesion) return null;
+      const u = Object.values(d.usuarios).find(x => x.id === d.sesion); if (!u) return null;
+      const { clave, ...p } = u; return p;
+    },
+    async entrar(usuario, clave) {
+      const d = leerLS(); const u = d.usuarios[String(usuario).trim().toLowerCase().split("@")[0]];
+      if (!u || u.clave !== clave) throw new Error("Usuario o contraseña incorrectos");
+      if (!u.activo) throw new Error("Este acceso está desactivado");
+      d.sesion = u.id; guardarLS(d);
+    },
+    async salir() { const d = leerLS(); d.sesion = null; guardarLS(d); },
+    async progreso(id) {
+      const d = leerLS(); const uid = id || d.sesion;
+      return d.progreso[uid] || progresoVacio();
+    },
+    async guardarVista(capsula, porcentaje, completada) {
+      const d = leerLS(); const p = d.progreso[d.sesion] = d.progreso[d.sesion] || progresoVacio();
+      const v = p.vistas[capsula] || { porcentaje: 0, completada: false, repetir: false };
+      v.porcentaje = Math.max(v.porcentaje, porcentaje);
+      if (completada) { v.completada = true; v.repetir = false; }
+      p.vistas[capsula] = v; guardarLS(d);
+    },
+    async guardarAutoeval(capsula, aciertos, total, respuestas) {
+      const d = leerLS(); const p = d.progreso[d.sesion] = d.progreso[d.sesion] || progresoVacio();
+      p.autoeval[capsula] = { aciertos, total, respuestas, fecha: new Date().toISOString() }; guardarLS(d);
+    },
+    async guardarIntento(nota, aprobado, falladas, itinerario) {
+      const d = leerLS(); const p = d.progreso[d.sesion] = d.progreso[d.sesion] || progresoVacio();
+      p.intentos.push({ nota, aprobado, falladas, itinerario, fecha: new Date().toISOString() });
+      if (!aprobado) falladas.forEach(c => { p.vistas[c] = { porcentaje: 0, completada: false, repetir: true }; });
+      guardarLS(d);
+    },
+    async guardarAutovaloracion(datos) {
+      const d = leerLS(); const p = d.progreso[d.sesion] = d.progreso[d.sesion] || progresoVacio();
+      p.autovaloracion = { datos, fecha: new Date().toISOString() }; guardarLS(d);
+    },
+    async registrarConversacion(userId, itinerario) {
+      const d = leerLS(); const p = d.progreso[userId] = d.progreso[userId] || progresoVacio();
+      (p.conversaciones = p.conversaciones || []).push({ itinerario, fecha: new Date().toISOString() }); guardarLS(d);
+    },
+    async urlVideo(ruta) { return "assets/prueba/" + ruta.split("/").pop(); },
+    async urlDocumento(ruta) { return "#"; },
+    async personas() {
+      const d = leerLS();
+      return Object.values(d.usuarios).map(({ clave, ...u }) => ({ perfil: u, progreso: d.progreso[u.id] || progresoVacio() }));
+    },
+    async alta(datos) {
+      const d = leerLS(); const usuario = datos.usuario.trim().toLowerCase();
+      if (d.usuarios[usuario]) throw new Error("Ese usuario ya existe");
+      d.usuarios[usuario] = { id: "u" + Date.now(), clave: datos.clave, nombre: datos.nombre, usuario, rol: datos.rol, itinerarios: datos.itinerarios, alta: new Date().toISOString(), activo: true };
+      guardarLS(d);
+    },
+    async cambiarClave(nueva) {
+      const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === d.sesion); if (u) { u.clave = nueva; guardarLS(d); }
+    },
+    async activar(id, activo) {
+      const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === id); if (u) { u.activo = activo; guardarLS(d); }
+    }
+  };
+
+  /* ---------- SUPABASE ---------- */
+  let cli = null, cargando = null;
+  function cargarLib() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    if (cargando) return cargando;
+    cargando = new Promise((ok, mal) => {
+      const s = document.createElement("script"); s.src = CDN; s.async = true; s.crossOrigin = "anonymous";
+      s.onload = () => ok(); s.onerror = () => { cargando = null; mal(new Error("No se pudo cargar el inicio de sesión")); };
+      document.head.appendChild(s);
+    });
+    return cargando;
+  }
+  async function c() {
+    if (cli) return cli; await cargarLib();
+    cli = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "onb-auth" } });
+    return cli;
+  }
+  async function uid() { const { data } = await (await c()).auth.getSession(); return data.session ? data.session.user.id : null; }
+  function ok(r) { if (r.error) throw r.error; return r.data; }
+  function correoDe(usuario) { const u = String(usuario || "").trim().toLowerCase(); return u.includes("@") ? u : u + "@" + (CFG.dominio || "grupoarestora.com"); }
+
+  const nube = {
+    modo: "nube",
+    async iniciar() { await c(); },
+    async perfil() {
+      const id = await uid(); if (!id) return null;
+      return ok(await (await c()).from("perfiles").select("*").eq("id", id).maybeSingle());
+    },
+    async entrar(usuario, clave) {
+      const r = await (await c()).auth.signInWithPassword({ email: correoDe(usuario), password: clave });
+      if (r.error) throw new Error("Usuario o contraseña incorrectos");
+      const p = await nube.perfil();
+      if (!p || !p.activo) { await nube.salir(); throw new Error("Este acceso no está activo. Habla con tu responsable."); }
+    },
+    async salir() { try { await (await c()).auth.signOut(); } catch (e) {} },
+    async progreso(id) {
+      const cl = await c(); const u = id || await uid();
+      const [v, a, i, av, cv] = await Promise.all([
+        cl.from("vistas").select("*").eq("user_id", u),
+        cl.from("autoevaluaciones").select("*").eq("user_id", u),
+        cl.from("intentos_test").select("*").eq("user_id", u).order("fecha"),
+        cl.from("autovaloraciones").select("*").eq("user_id", u).maybeSingle(),
+        cl.from("conversaciones").select("*").eq("user_id", u).order("fecha")
+      ]);
+      const p = progresoVacio();
+      ok(v).forEach(x => p.vistas[x.capsula] = { porcentaje: x.porcentaje, completada: x.completada, repetir: x.repetir });
+      ok(a).forEach(x => p.autoeval[x.capsula] = { aciertos: x.aciertos, total: x.total, respuestas: x.respuestas, fecha: x.fecha });
+      p.intentos = ok(i).map(x => ({ nota: Number(x.nota), aprobado: x.aprobado, falladas: x.falladas || [], itinerario: x.itinerario, fecha: x.fecha }));
+      const avd = ok(av); if (avd) p.autovaloracion = { datos: avd.datos, fecha: avd.fecha };
+      p.conversaciones = ok(cv).map(x => ({ itinerario: x.itinerario, fecha: x.fecha }));
+      return p;
+    },
+    async guardarVista(capsula, porcentaje, completada) {
+      ok(await (await c()).rpc("registrar_vista", { p_capsula: capsula, p_porcentaje: Math.round(porcentaje), p_completada: !!completada }));
+    },
+    async guardarAutoeval(capsula, aciertos, total, respuestas) {
+      const u = await uid();
+      ok(await (await c()).from("autoevaluaciones").upsert({ user_id: u, capsula, aciertos, total, respuestas, fecha: new Date().toISOString() }));
+    },
+    async guardarIntento(nota, aprobado, falladas, itinerario) {
+      ok(await (await c()).rpc("registrar_intento", { p_nota: nota, p_aprobado: aprobado, p_falladas: falladas, p_itinerario: itinerario }));
+    },
+    async guardarAutovaloracion(datos) {
+      const u = await uid();
+      ok(await (await c()).from("autovaloraciones").upsert({ user_id: u, datos, fecha: new Date().toISOString() }));
+    },
+    async registrarConversacion(userId, itinerario) {
+      ok(await (await c()).from("conversaciones").insert({ user_id: userId, itinerario }));
+    },
+    async urlVideo(ruta) {
+      const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 60 * 3));
+      return d.signedUrl;
+    },
+    async urlDocumento(ruta) {
+      const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 30, { download: true }));
+      return d.signedUrl;
+    },
+    async personas() {
+      const cl = await c();
+      const ps = ok(await cl.from("perfiles").select("*").order("alta", { ascending: false }));
+      return Promise.all(ps.map(async p => ({ perfil: p, progreso: await nube.progreso(p.id) })));
+    },
+    async alta(datos) {
+      const r = await (await c()).functions.invoke("alta-persona", { body: { ...datos, correo: correoDe(datos.usuario) } });
+      if (r.error) { let m = "No se pudo dar de alta"; try { m = (await r.error.context.json()).error || m; } catch (e) {} throw new Error(m); }
+    },
+    async cambiarClave(nueva) {
+      const r = await (await c()).auth.updateUser({ password: nueva });
+      if (r.error) throw new Error(r.error.message.includes("different") ? "La nueva contraseña debe ser distinta" : "No se pudo cambiar la contraseña");
+    },
+    async activar(id, activo) { ok(await (await c()).from("perfiles").update({ activo }).eq("id", id)); }
+  };
+
+  window.Datos = PRUEBA ? prueba : nube;
+})();
