@@ -307,11 +307,12 @@
   /* ---------- Organigrama ---------- */
   function organigramaHTML() {
     const o = K.organigrama;
+    const correo = c => c ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : "";
     return `<div class="org" data-anim="org">
       <div class="nodo top"><b>${esc(o.direccion.titulo)}</b><div class="cargo">${esc(o.direccion.nombre)}</div></div>
       <div class="vline"></div>
-      <div class="fila">${o.responsables.map(r => `<div class="col"><div class="nodo"><b>${esc(r.nombre)}</b><div class="cargo">${esc(r.cargo)}</div><a href="mailto:${esc(r.correo)}">${esc(r.correo)}</a></div>
-        ${o.equipo.filter(e => e.depende === r.area).map(e => `<div class="sub"><div class="nodo"><b>${esc(e.nombre)}</b><div class="cargo">${esc(e.cargo)}</div><a href="mailto:${esc(e.correo)}">${esc(e.correo)}</a></div></div>`).join("")}</div>`).join("")}</div>
+      <div class="fila tres">${o.areas.map(a => `<div class="col"><div class="nodo media"><b>${esc(a.nombre)}</b><div class="cargo">${esc(a.titulo)}</div>${correo(a.correo)}</div>
+        ${a.equipo.map(e => `<div class="sub"><div class="nodo"><b>${esc(e.nombre)}</b><div class="cargo">${esc(e.cargo)}</div>${correo(e.correo)}</div></div>`).join("")}</div>`).join("")}</div>
     </div>`;
   }
   function vistaOrganigrama() {
@@ -322,7 +323,6 @@
         <p style="max-width:620px">Las personas a las que vas a acudir y cómo contactar con cada área.</p></div>
       </section>
       <section class="seccion"><div class="envoltura">
-        ${!o.validado && esGestor() ? `<p class="aviso-int">Solo lo ves tú: los cargos son los vigentes, pero las dependencias están pendientes de validar.</p>` : ""}
         ${organigramaHTML()}
         <p class="kicker" style="margin-top:56px">Fuera de la oficina</p><h2>Nuestra <span class="acento">red.</span></h2>
         <div class="red">${o.red.map((r, i) => `<div class="tarjeta ${i ? "" : "destacada"}" style="min-height:0"><h3>${esc(r.titulo)}</h3><p style="margin:0">${esc(r.texto)}</p></div>`).join("")}</div>
@@ -434,7 +434,7 @@
   /* ---------- Panel de responsables ---------- */
   async function vistaPanel() {
     if (!esGestor()) return vistaNoEncontrada();
-    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Panel</p><h1 style="margin-bottom:0">Seguimiento del <span class="acento">equipo.</span></h1></div></section>
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Panel</p><h1 style="margin-bottom:0">Acogida de <span class="acento">nuevas incorporaciones.</span></h1></div></section>
       <section class="seccion"><div class="envoltura"><div id="pp"><p>Cargando…</p></div></div></section>`, "panel");
     let ps;
     try { ps = await D.personas(); } catch (e) { $("#pp").innerHTML = `<p class="error">No se pudo cargar el panel.</p>`; return; }
@@ -454,12 +454,12 @@
     }).join("");
     $("#pp").innerHTML = `
       <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Itinerario</th><th>Avance</th><th>Intentos</th><th>Estado</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="6">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div>
-      ${perfil.rol === "admin" ? `<p class="kicker" style="margin-top:48px">Alta de una persona</p>
+      ${esGestor() ? `<p class="kicker" style="margin-top:48px">Alta de una persona</p>
       <form class="formu" id="alta">
         <label>Nombre y apellidos<input type="text" name="nombre" required></label>
         <label>Usuario (se entra con él o con el correo)<input type="text" name="usuario" placeholder="nombre o correo completo" required></label>
         <label>Contraseña inicial<input type="text" name="clave" minlength="8" required></label>
-        <label>Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable</option><option value="admin">Administrador</option></select></label>
+        <label>Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable de acogida</option>${perfil.rol === "admin" ? `<option value="admin">Administrador</option>` : ""}</select></label>
         <label>Itinerarios<span class="checks"><label><input type="checkbox" name="it" value="comun" checked> Tronco común</label><label><input type="checkbox" name="it" value="seleccion"> Selección</label></span></label>
         <div style="display:flex;align-items:end"><button class="btn btn-pri" type="submit">Dar de alta</button></div>
         <div class="error" id="ae" style="grid-column:1/-1"></div>
@@ -488,7 +488,7 @@
           return `<tr><td><b>${esc(c.id)}</b> ${esc(c.titulo)}</td><td>${c.estado !== "publicada" ? `<span class="estado">Sin publicar</span>` : v.repetir ? `<span class="estado repetir">Repasar</span>` : v.completada ? `<span class="estado hecha">Vista</span>` : `${v.porcentaje || 0} %`}</td><td>${a ? `Autoev. ${a.aciertos}/${a.total}` : ""}</td></tr>`; }).join("")}</tbody></table></div>
         <aside><p class="kicker">Tests</p>${pr.intentos.length ? `<table class="tabla"><tbody>${pr.intentos.map(i => `<tr><td>${fecha(i.fecha)}</td><td>${esc(K.itinerarios[i.itinerario] ? K.itinerarios[i.itinerario].nombre : i.itinerario)}</td><td><b>${Math.round(i.nota * 100)} %</b></td><td>${i.aprobado ? "✓" : esc((i.falladas || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : `<div class="nada">Aún no ha hecho ningún test.</div>`}
           <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
-          ${perfil.rol === "admin" && p.id !== perfil.id ? `<div style="margin-top:24px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
+          ${esGestor() && p.id !== perfil.id && (p.rol !== "admin" || perfil.rol === "admin") ? `<div style="margin-top:24px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
         </aside></div></section>`, "panel");
     const b = $("#act"); if (b) b.onclick = async () => { await D.activar(p.id, !p.activo); vistaPersona(id); };
   }

@@ -17,8 +17,8 @@ window.CONTENIDO = {
       kicker: "Bloque 1", foto: "assets/img/ARE-11.webp",
       capsulas: [
         {
-          id: "C1", titulo: "Cómo funciona este onboarding", duracion: "≈ 1 min",
-          estado: "produccion", video: "videos/C1.mp4",
+          id: "C1", titulo: "Cómo funciona este onboarding", duracion: "1:07",
+          estado: "publicada", video: "videos/C1.mp4", subtitulos: "videos/C1.vtt",
           resumen: [
             "El onboarding está dividido en bloques y cada bloque en cápsulas cortas de vídeo. Puedes verlas una a una o todas seguidas, y siempre retomas donde lo dejaste.",
             "Debajo de cada vídeo tienes un resumen, la infografía de la cápsula y los documentos que vas a usar en tu día a día. Al terminar cada cápsula, una autoevaluación corta te dice si te has quedado con lo importante.",
@@ -113,19 +113,21 @@ window.CONTENIDO = {
       ]
     }
   ],
-  // Organigrama con los cargos vigentes. Las dependencias están pendientes de validar por Juancho.
+  // Organigrama vigente (validado el 11/12/2026).
   organigrama: {
-    validado: false,
-    direccion: { titulo: "Dirección General y Técnica", nombre: "Juancho Armental" },
-    responsables: [
-      { nombre: "Cristina Ces", cargo: "Responsable Técnica", correo: "cristina@grupoarestora.com", area: "Área Técnica" },
-      { nombre: "Ángela Davila", cargo: "Responsable de Selección y Head Hunting", correo: "angela@grupoarestora.com", area: "Selección" },
-      { nombre: "María Varela", cargo: "Responsable de Consultoría e Igualdad", correo: "m.varela@grupoarestora.com", area: "Consultoría" },
-      { nombre: "Mayka Ares", cargo: "Responsable de Desarrollo de Negocio", correo: "mayka@grupoarestora.com", area: "Desarrollo de Negocio" },
-      { nombre: "María J. Chouza", cargo: "Responsable de Administración y Finanzas", correo: "admon@grupoarestora.com", area: "Administración" }
-    ],
-    equipo: [
-      { nombre: "María Pardal", cargo: "Área Técnica", correo: "m.pardal@grupoarestora.com", depende: "Área Técnica" }
+    direccion: { titulo: "Dirección General", nombre: "Juancho Armental" },
+    areas: [
+      { titulo: "Responsable Técnica", nombre: "Cristina Ces", correo: "cristina@grupoarestora.com",
+        equipo: [
+          { nombre: "Ángela Davila", cargo: "Responsable de Selección y Head Hunting", correo: "angela@grupoarestora.com" },
+          { nombre: "María Varela", cargo: "Responsable de Consultoría e Igualdad", correo: "m.varela@grupoarestora.com" },
+          { nombre: "María Pardal", cargo: "Área Técnica", correo: "m.pardal@grupoarestora.com" }
+        ] },
+      { titulo: "Responsable de Administración y Finanzas", nombre: "María J. Chouza", correo: "admon@grupoarestora.com", equipo: [] },
+      { titulo: "Dirección Comercial y Marketing", nombre: "Juancho Armental",
+        equipo: [
+          { nombre: "Mayka Ares", cargo: "Responsable de Desarrollo de Negocio", correo: "mayka@grupoarestora.com" }
+        ] }
     ],
     red: [
       { titulo: "Delegados", texto: "Red de delegados de Grupo Arestora. Les llegan las comunicaciones a través de María Varela, Cristina y Ángela." },

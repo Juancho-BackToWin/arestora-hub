@@ -177,7 +177,7 @@
       const r = await (await c()).auth.updateUser({ password: nueva });
       if (r.error) throw new Error(r.error.message.includes("different") ? "La nueva contraseña debe ser distinta" : "No se pudo cambiar la contraseña");
     },
-    async activar(id, activo) { ok(await (await c()).from("perfiles").update({ activo }).eq("id", id)); }
+    async activar(id, activo) { ok(await (await c()).rpc("cambiar_acceso", { p_id: id, p_activo: activo })); }
   };
 
   window.Datos = PRUEBA ? prueba : nube;
