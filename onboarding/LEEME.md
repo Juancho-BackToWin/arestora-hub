@@ -9,3 +9,8 @@ Datos, usuarios y vídeos viven en ese proyecto de Supabase, separado del Hub.
 - `assets/app.js`: la aplicación.
 - Las imágenes y fuentes están en `marca/` (públicas).
 Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versión en `public/onboarding.html`.
+
+## Panel (v8, 11/12/2026)
+- Seguimiento por persona: estado (sin empezar, viendo cápsulas, test pendiente, repasando, conversación pendiente, completado), qué le falta, tests, última actividad y dónde tiene más dudas (preguntas falladas en autoevaluaciones y test; el test guarda el detalle en `intentos_test.detalle`).
+- Contraseñas: el alta (`alta-persona`) y el cambio de contraseña de cualquier persona (`clave-persona`) se hacen desde el panel, con botón para generar una y bloque listo para copiar y enviar.
+- Documentos para todo el personal (`documentosGenerales` en `contenido.js`, p. ej. el Manual de Acogida): los sube un administrador desde el panel a `onboarding/docs/`.

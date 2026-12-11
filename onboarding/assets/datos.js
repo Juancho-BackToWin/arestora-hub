@@ -47,15 +47,15 @@
       const v = p.vistas[capsula] || { porcentaje: 0, completada: false, repetir: false };
       v.porcentaje = Math.max(v.porcentaje, porcentaje);
       if (completada) { v.completada = true; v.repetir = false; }
-      p.vistas[capsula] = v; guardarLS(d);
+      v.actualizado = new Date().toISOString(); p.vistas[capsula] = v; guardarLS(d);
     },
     async guardarAutoeval(capsula, aciertos, total, respuestas) {
       const d = leerLS(); const p = d.progreso[d.sesion] = d.progreso[d.sesion] || progresoVacio();
       p.autoeval[capsula] = { aciertos, total, respuestas, fecha: new Date().toISOString() }; guardarLS(d);
     },
-    async guardarIntento(nota, aprobado, falladas, itinerario) {
+    async guardarIntento(nota, aprobado, falladas, itinerario, detalle) {
       const d = leerLS(); const p = d.progreso[d.sesion] = d.progreso[d.sesion] || progresoVacio();
-      p.intentos.push({ nota, aprobado, falladas, itinerario, fecha: new Date().toISOString() });
+      p.intentos.push({ nota, aprobado, falladas, itinerario, detalle: detalle || null, fecha: new Date().toISOString() });
       if (!aprobado) falladas.forEach(c => { p.vistas[c] = { porcentaje: 0, completada: false, repetir: true }; });
       guardarLS(d);
     },
@@ -81,6 +81,11 @@
     },
     async cambiarClave(nueva) {
       const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === d.sesion); if (u) { u.clave = nueva; guardarLS(d); }
+    },
+    async subirDocumento() { throw new Error("En modo prueba no se suben archivos"); },
+    async asignarClave(id, clave) {
+      if (String(clave || "").length < 8) throw new Error("La contraseña debe tener al menos 8 caracteres");
+      const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === id); if (!u) throw new Error("No existe esa persona"); u.clave = clave; guardarLS(d);
     },
     async activar(id, activo) {
       const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === id); if (u) { u.activo = activo; guardarLS(d); }
@@ -132,9 +137,9 @@
         cl.from("conversaciones").select("*").eq("user_id", u).order("fecha")
       ]);
       const p = progresoVacio();
-      ok(v).forEach(x => p.vistas[x.capsula] = { porcentaje: x.porcentaje, completada: x.completada, repetir: x.repetir });
+      ok(v).forEach(x => p.vistas[x.capsula] = { porcentaje: x.porcentaje, completada: x.completada, repetir: x.repetir, actualizado: x.actualizado });
       ok(a).forEach(x => p.autoeval[x.capsula] = { aciertos: x.aciertos, total: x.total, respuestas: x.respuestas, fecha: x.fecha });
-      p.intentos = ok(i).map(x => ({ nota: Number(x.nota), aprobado: x.aprobado, falladas: x.falladas || [], itinerario: x.itinerario, fecha: x.fecha }));
+      p.intentos = ok(i).map(x => ({ nota: Number(x.nota), aprobado: x.aprobado, falladas: x.falladas || [], itinerario: x.itinerario, detalle: x.detalle || null, fecha: x.fecha }));
       const avd = ok(av); if (avd) p.autovaloracion = { datos: avd.datos, fecha: avd.fecha };
       p.conversaciones = ok(cv).map(x => ({ itinerario: x.itinerario, fecha: x.fecha }));
       return p;
@@ -146,8 +151,8 @@
       const u = await uid();
       ok(await (await c()).from("autoevaluaciones").upsert({ user_id: u, capsula, aciertos, total, respuestas, fecha: new Date().toISOString() }));
     },
-    async guardarIntento(nota, aprobado, falladas, itinerario) {
-      ok(await (await c()).rpc("registrar_intento", { p_nota: nota, p_aprobado: aprobado, p_falladas: falladas, p_itinerario: itinerario }));
+    async guardarIntento(nota, aprobado, falladas, itinerario, detalle) {
+      ok(await (await c()).rpc("registrar_intento", { p_nota: nota, p_aprobado: aprobado, p_falladas: falladas, p_itinerario: itinerario, p_detalle: detalle || null }));
     },
     async guardarAutovaloracion(datos) {
       const u = await uid();
@@ -176,6 +181,14 @@
     async cambiarClave(nueva) {
       const r = await (await c()).auth.updateUser({ password: nueva });
       if (r.error) throw new Error(r.error.message.includes("different") ? "La nueva contraseña debe ser distinta" : "No se pudo cambiar la contraseña");
+    },
+    async subirDocumento(ruta, archivo) {
+      const r = await (await c()).storage.from("onboarding").upload(ruta, archivo, { upsert: true, contentType: archivo.type || "application/pdf" });
+      if (r.error) throw new Error("No se pudo subir: solo un administrador puede hacerlo");
+    },
+    async asignarClave(id, clave) {
+      const r = await (await c()).functions.invoke("clave-persona", { body: { id, clave } });
+      if (r.error) { let m = "No se pudo cambiar la contraseña"; try { m = (await r.error.context.json()).error || m; } catch (e) {} throw new Error(m); }
     },
     async activar(id, activo) { ok(await (await c()).rpc("cambiar_acceso", { p_id: id, p_activo: activo })); }
   };

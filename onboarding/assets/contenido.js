@@ -11,6 +11,8 @@ window.CONTENIDO = {
   // Duración de la entrada y el cierre de marca de cada vídeo (segundos).
   // En el modo «todo seguido» se saltan entre cápsula y cápsula.
   marca: { entrada: 4.4, cierre: 6 },
+  // Documentos para todo el personal. Los sube un administrador desde el Panel.
+  documentosGenerales: [{ nombre: "Manual de Acogida", ruta: "docs/Manual-de-Acogida.pdf", tipo: "PDF", capsulas: ["C3", "C12", "C13"] }],
   bloques: [
     {
       id: "B1", itinerario: "comun", titulo: "De dónde venimos",

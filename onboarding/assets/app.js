@@ -5,7 +5,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const FLOR = (cls = "", estilo = "") => `<div class="flor ${cls}" style="${estilo}"><svg viewBox="0 0 1488 1280"><path fill-rule="evenodd" fill="currentColor" d="${window.FLOR_PATH}"/></svg></div>`;
   const APROBADO = 0.8, COMPLETA = 0.9;
-  const DOCS_PREVISTOS = ["Manual de Acogida"];
+  const GENERALES = () => K.documentosGenerales || [];
 
   let perfil = null, prog = null;
   const app = $("#app");
@@ -133,7 +133,7 @@
     marco(`
       <section class="oscuro sec-compacta" style="position:relative;overflow:hidden">${FLOR("", "width:600px;right:-160px;top:-180px")}
         <div class="envoltura" style="position:relative"><p class="kicker">Recorrido</p><h1 style="margin-bottom:12px">Bloque a bloque, <span class="acento">en orden.</span></h1>
-        <p style="max-width:620px">Cada cápsula dura entre 3 y 6 minutos. Puedes verlas una a una o seguidas: el progreso se guarda solo.</p></div>
+        <p style="max-width:620px">Cada cápsula dura entre 1 y 3 minutos. Puedes verlas una a una o seguidas: el progreso se guarda solo.</p></div>
       </section>
       <section class="seccion"><div class="envoltura">
         ${bloquesDe(perfil).map(b => `
@@ -239,7 +239,7 @@
         <aside>
           ${c.claves ? `<p class="kicker">Lo importante</p><ul class="claves">${c.claves.map(k => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}
           <p class="kicker" style="margin-top:34px">Documentos</p>
-          ${(c.documentos || []).length ? `<div class="docs">${c.documentos.map(d => `<a class="doc" href="#" data-doc="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span>${esc(d.nombre)}</a>`).join("")}</div>` : `<div class="nada">Esta cápsula no tiene documentos para descargar.</div>`}
+          ${(() => { const gen = GENERALES().filter(d => (d.capsulas || []).includes(c.id)); return (c.documentos || []).length || gen.length ? `<div class="docs">${gen.map(d => `<a class="doc" href="#" data-gen="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span><span style="flex:1">${esc(d.nombre)}</span></a>`).join("")}${(c.documentos || []).map(d => `<a class="doc" href="#" data-doc="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span>${esc(d.nombre)}</a>`).join("")}</div>` : `<div class="nada">Esta cápsula no tiene documentos para descargar.</div>`; })()}
         </aside>
       </div></section>
       ${qs.length && c.estado === "publicada" ? `
@@ -254,6 +254,7 @@
     if (v && sig && sig.estado === "publicada") v.addEventListener("ended", () => {});
     animarAlVer();
     document.querySelectorAll("[data-doc]").forEach(a => a.onclick = async e => { e.preventDefault(); try { location.href = await D.urlDocumento(a.dataset.doc); } catch (er) { alert("No se pudo descargar"); } });
+    prepararGenerales();
     const b = $("#corr");
     if (b) b.onclick = async () => {
       const raiz = $("#ae");
@@ -349,9 +350,18 @@
       <section class="seccion"><div class="envoltura cols">
         <div>${docs.length ? `<div class="docs">${docs.map(d => `<a class="doc" href="#" data-doc="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span><span style="flex:1">${esc(d.nombre)}</span><span style="font-size:12px;color:var(--gris)">${esc(d.cap.id)}</span></a>`).join("")}</div>`
           : `<div class="nada">Los documentos llegarán con sus cápsulas.</div>`}</div>
-        <aside><p class="kicker">Próximamente</p><ul class="claves">${DOCS_PREVISTOS.map(d => `<li>${esc(d)}</li>`).join("")}</ul></aside>
+        <aside><p class="kicker">Para todo el personal</p><div class="docs" id="gen">${GENERALES().map(d => `<a class="doc" href="#" data-gen="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span><span style="flex:1">${esc(d.nombre)}</span></a>`).join("")}</div></aside>
       </div></section>`, "documentos");
     document.querySelectorAll("[data-doc]").forEach(a => a.onclick = async e => { e.preventDefault(); try { location.href = await D.urlDocumento(a.dataset.doc); } catch (er) { alert("No se pudo descargar"); } });
+    prepararGenerales();
+  }
+  // Documentos generales (p. ej. el Manual de Acogida): si aún no está subido, se avisa en lugar de dar un enlace roto.
+  function prepararGenerales(raiz = document) {
+    raiz.querySelectorAll("[data-gen]").forEach(async a => {
+      let url = null; try { url = await D.urlDocumento(a.dataset.gen); } catch (e) {}
+      if (!url) { a.removeAttribute("href"); a.style.opacity = ".6"; a.style.cursor = "default"; a.insertAdjacentHTML("beforeend", `<span style="font-size:12px;color:var(--gris)">Se añadirá en breve</span>`); a.onclick = e => e.preventDefault(); return; }
+      a.onclick = async e => { e.preventDefault(); try { location.href = await D.urlDocumento(a.dataset.gen); } catch (er) { alert("No se pudo descargar"); } };
+    });
   }
 
   /* ---------- Evaluación ---------- */
@@ -397,7 +407,8 @@
       $("#env").disabled = true;
       const r = corregir(raiz, qs, "t"), nota = r.aciertos / r.total, ok = nota >= APROBADO;
       const falladas = [...new Set(r.fallos.map(q => q.cap))];
-      try { await D.guardarIntento(Number(nota.toFixed(4)), ok, ok ? [] : falladas, it); } catch (er) { $("#tr").innerHTML = `<p class="error">No se pudo guardar el resultado. Revisa la conexión y vuelve a intentarlo.</p>`; $("#env").disabled = false; return; }
+      const detalle = qs.map((q, i) => ({ c: q.cap, p: q.p, ok: r.resp[i] === q.c }));
+      try { await D.guardarIntento(Number(nota.toFixed(4)), ok, ok ? [] : falladas, it, detalle); } catch (er) { $("#tr").innerHTML = `<p class="error">No se pudo guardar el resultado. Revisa la conexión y vuelve a intentarlo.</p>`; $("#env").disabled = false; return; }
       prog = await D.progreso();
       const e2 = estadoTest(it);
       $("#tr").innerHTML = `<div class="resultado ${ok ? "ok" : "ko"} aparece"><div class="cifra">${Math.round(nota * 100)} %</div>
@@ -442,65 +453,155 @@
   }
 
   /* ---------- Panel de responsables ---------- */
+  const ENLACE = "https://arestora-hub.vercel.app/onboarding.html";
+  const claveAlAzar = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(x => a[x % a.length]).join(""); };
+  const hace = f => { if (!f) return "Nunca"; const m = (Date.now() - new Date(f)) / 60000; if (m < 60) return "Hace " + Math.max(1, Math.round(m)) + " min"; if (m < 1440) return "Hace " + Math.round(m / 60) + " h"; const d = Math.round(m / 1440); return d === 1 ? "Ayer" : d < 30 ? `Hace ${d} días` : fecha(f); };
+  function seguimiento(p, pr) {
+    const caps = publicadas(capsDe(p)), its = p.itinerarios || ["comun"];
+    const ests = its.map(it => ({ it, nombre: K.itinerarios[it].nombre, e: estadoTest(it, pr) }));
+    const vistas = caps.filter(c => (pr.vistas[c.id] || {}).completada);
+    const repasar = caps.filter(c => (pr.vistas[c.id] || {}).repetir);
+    const pendientes = caps.filter(c => !(pr.vistas[c.id] || {}).completada);
+    const fechas = [...Object.values(pr.vistas).map(v => v.actualizado), ...Object.values(pr.autoeval).map(a => a.fecha), ...pr.intentos.map(i => i.fecha), pr.autovaloracion && pr.autovaloracion.fecha].filter(Boolean).sort();
+    const ultima = fechas[fechas.length - 1] || null;
+    let estado, clase = "", falta;
+    const aprobados = ests.filter(x => x.e.aprobado), bloq = ests.filter(x => x.e.bloqueado);
+    if (!p.activo) { estado = "Acceso desactivado"; falta = "Reactivar el acceso si debe continuar."; }
+    else if (ests.length && aprobados.length === ests.length) { estado = "Completado"; clase = "hecha"; const f = pr.intentos.filter(i => i.aprobado).map(i => i.fecha).sort().pop(); falta = `Nada. Terminó el ${fecha(f)}${pr.autovaloracion ? "" : " (sin autovaloración)"}.`; }
+    else if (bloq.length) { estado = "Conversación pendiente"; clase = "repetir"; falta = `Ha suspendido dos veces el test de ${bloq.map(x => x.nombre).join(" y ")}. Hablad y desbloquéalo.`; }
+    else if (!fechas.length) { estado = "Sin empezar"; falta = `Empezar por ${caps[0] ? caps[0].id + " · " + caps[0].titulo : "la primera cápsula"}.`; }
+    else if (repasar.length) { estado = "Repasando tras suspender"; clase = "repetir"; falta = `Repasar ${repasar.map(c => c.id).join(", ")} y repetir el test.`; }
+    else if (pendientes.length) { estado = "Viendo cápsulas"; clase = "nueva"; falta = `${pendientes.length} cápsula${pendientes.length > 1 ? "s" : ""} por ver. Sigue en ${pendientes[0].id} · ${pendientes[0].titulo}.`; }
+    else { const t = ests.filter(x => !x.e.aprobado); estado = "Test pendiente"; clase = "nueva"; falta = `Hacer el test de ${t.map(x => x.nombre).join(" y ")}.`; }
+    // Dónde tiene más dudas: fallos en autoevaluaciones y en el test, por cápsula y por pregunta
+    const dudas = {};
+    const sumar = (cid, preg) => { const c = buscarCap(cid); if (!c) return; const d = dudas[cid] = dudas[cid] || { c, n: 0, preguntas: {} }; d.n++; if (preg) d.preguntas[preg] = (d.preguntas[preg] || 0) + 1; };
+    for (const [cid, a] of Object.entries(pr.autoeval)) { const c = buscarCap(cid); if (!c) continue; (a.respuestas || []).forEach((r, i) => { const q = (c.preguntas || [])[i]; if (q && r !== q.c) sumar(cid, q.p); }); }
+    pr.intentos.forEach(i => { if (Array.isArray(i.detalle)) i.detalle.forEach(x => { if (!x.ok) sumar(x.c, x.p); }); else (i.falladas || []).forEach(cid => sumar(cid, null)); });
+    const listaDudas = Object.values(dudas).sort((a, b) => b.n - a.n);
+    const flojos = pr.autovaloracion ? bloquesDe(p).filter(b => Number(pr.autovaloracion.datos[b.id]) && Number(pr.autovaloracion.datos[b.id]) <= 3) : [];
+    const mejor = its.map(it => { const n = pr.intentos.filter(i => i.itinerario === it).map(i => i.nota); return n.length ? Math.round(Math.max(...n) * 100) : null; });
+    return { caps, ests, vistas, pendientes, repasar, ultima, estado, clase, falta, listaDudas, flojos, mejor, pct: caps.length ? vistas.length / caps.length : 0 };
+  }
+  function credencialesHTML(usuario, clave) {
+    const txt = `Onboarding Grupo Arestora\nEnlace: ${ENLACE}\nUsuario: ${usuario}\nContraseña: ${clave}`;
+    return `<div class="resultado ok aparece" style="margin-top:18px"><p class="kicker" style="margin:0 0 8px">Datos de acceso para enviar</p>
+      <pre style="white-space:pre-wrap;font:inherit;margin:0 0 14px">${esc(txt)}</pre>
+      <button class="btn btn-pri" type="button" data-copiar="${esc(txt)}">Copiar</button> <span class="copiado" style="margin-left:10px;color:var(--ok);font-weight:600"></span>
+      <p style="font-size:13px;color:var(--gris);margin:12px 0 0">La contraseña no se vuelve a mostrar. Si se pierde, asigna otra desde la ficha de la persona.</p></div>`;
+  }
+  function activarCopiar(raiz = document) { raiz.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.nextElementSibling.textContent = "Copiado"; } catch (e) { b.nextElementSibling.textContent = "Selecciónalo y cópialo a mano"; } }); }
+
   async function vistaPanel() {
     if (!esGestor()) return vistaNoEncontrada();
     marco(`<section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Panel</p><h1 style="margin-bottom:0">Acogida de <span class="acento">nuevas incorporaciones.</span></h1></div></section>
       <section class="seccion"><div class="envoltura"><div id="pp"><p>Cargando…</p></div></div></section>`, "panel");
     let ps;
     try { ps = await D.personas(); } catch (e) { $("#pp").innerHTML = `<p class="error">No se pudo cargar el panel.</p>`; return; }
-    const filas = ps.filter(x => x.perfil.rol === "persona" || x.perfil.id !== perfil.id).map(({ perfil: p, progreso: pr }) => {
-      const a = avance(p, pr), its = p.itinerarios || ["comun"];
-      const ests = its.map(it => ({ it, e: estadoTest(it, pr) }));
-      const bloq = ests.filter(x => x.e.bloqueado);
-      const estado = !p.activo ? `<span class="estado">Desactivado</span>` : bloq.length ? `<span class="estado repetir">Conversación pendiente</span>` : ests.every(x => x.e.aprobado) ? `<span class="estado hecha">Completado</span>` : `<span class="estado">En curso</span>`;
-      const ultimo = pr.intentos.length ? pr.intentos[pr.intentos.length - 1] : null;
-      return `<tr><td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(p.rol)}</div></td>
-        <td>${its.map(i => esc(K.itinerarios[i].nombre)).join("<br>")}</td>
-        <td><div class="mini"><i style="width:${Math.round(a.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${a.hechas}/${a.total}</div></td>
-        <td>${pr.intentos.length} ${ultimo ? `<span style="color:var(--gris);font-size:12px">· último ${Math.round(ultimo.nota * 100)} %</span>` : ""}</td>
-        <td>${estado}</td>
-        <td style="white-space:nowrap">${bloq.map(x => `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-desb="${esc(p.id)}" data-it="${x.it}">Hablado · desbloquear</button>`).join(" ")}
-          <a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/panel/${esc(p.id)}">Ver</a></td></tr>`;
-    }).join("");
+    const lista = ps.filter(x => x.perfil.id !== perfil.id).map(x => ({ ...x, s: seguimiento(x.perfil, x.progreso) }));
+    const orden = { "Conversación pendiente": 0, "Repasando tras suspender": 1, "Test pendiente": 2, "Viendo cápsulas": 3, "Sin empezar": 4, "Completado": 5, "Acceso desactivado": 6 };
+    lista.sort((a, b) => (orden[a.s.estado] - orden[b.s.estado]) || String(b.s.ultima || "").localeCompare(String(a.s.ultima || "")));
+    const filas = lista.map(({ perfil: p, s }) => `<tr>
+        <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(p.rol)}</div></td>
+        <td><div class="mini"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${s.vistas.length}/${s.caps.length} cápsulas</div></td>
+        <td><span class="estado ${s.clase}">${esc(s.estado)}</span><div style="font-size:12px;color:var(--gris);margin-top:6px;max-width:300px">${esc(s.falta)}</div></td>
+        <td style="font-size:13px">${s.ests.map((x, i) => `${esc(x.nombre)}: ${x.e.aprobado ? "<b>aprobado</b>" : x.e.intentos.length ? `${x.e.intentos.length} intento${x.e.intentos.length > 1 ? "s" : ""}, mejor ${s.mejor[i]} %` : "sin hacer"}`).join("<br>")}</td>
+        <td style="font-size:13px">${s.listaDudas.length ? s.listaDudas.slice(0, 2).map(d => esc(d.c.id + " · " + d.c.titulo)).join("<br>") : `<span style="color:var(--gris)">—</span>`}</td>
+        <td style="font-size:13px;white-space:nowrap">${hace(s.ultima)}</td>
+        <td style="white-space:nowrap">${s.ests.filter(x => x.e.bloqueado).map(x => `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-desb="${esc(p.id)}" data-it="${x.it}">Hablado · desbloquear</button>`).join(" ")}
+          <a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/panel/${esc(p.id)}">Ver ficha</a></td></tr>`).join("");
+    // Dónde cuesta más, sumando a todas las personas
+    const glob = {};
+    lista.forEach(x => x.s.listaDudas.forEach(d => { const g = glob[d.c.id] = glob[d.c.id] || { c: d.c, n: 0, personas: 0 }; g.n += d.n; g.personas++; }));
+    const top = Object.values(glob).sort((a, b) => b.n - a.n).slice(0, 5);
+    const cuenta = e => lista.filter(x => x.s.estado === e).length;
     $("#pp").innerHTML = `
-      <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Itinerario</th><th>Avance</th><th>Intentos</th><th>Estado</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="6">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div>
-      ${esGestor() ? `<p class="kicker" style="margin-top:48px">Alta de una persona</p>
+      <div class="rejilla" style="margin-bottom:34px">${[["En curso", lista.filter(x => ["Viendo cápsulas", "Test pendiente", "Repasando tras suspender"].includes(x.s.estado)).length], ["Sin empezar", cuenta("Sin empezar")], ["Necesitan conversación", cuenta("Conversación pendiente")], ["Completados", cuenta("Completado")]].map(([t, n], i) => `<div class="tarjeta ${i === 2 && n ? "destacada" : ""}" style="min-height:0"><span class="num">${esc(t.toUpperCase())}</span><h3 style="font-size:40px;margin:6px 0 0">${n}</h3></div>`).join("")}</div>
+      <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Avance</th><th>Estado y qué le falta</th><th>Tests</th><th>Más dudas en</th><th>Última actividad</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="7">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div>
+      ${top.length ? `<p class="kicker" style="margin-top:44px">Dónde cuesta más (todas las personas)</p><div style="overflow:auto"><table class="tabla"><tbody>${top.map(g => `<tr><td><b>${esc(g.c.id)}</b> ${esc(g.c.titulo)}</td><td>${g.n} fallo${g.n > 1 ? "s" : ""}</td><td>${g.personas} persona${g.personas > 1 ? "s" : ""}</td><td><a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/c/${esc(g.c.id)}">Ver cápsula</a></td></tr>`).join("")}</tbody></table></div>
+        <p style="font-size:13px;color:var(--gris)">Cuenta las respuestas falladas en autoevaluaciones y tests. Si una cápsula se repite aquí, quizá haya que explicarla mejor.</p>` : ""}
+      ${perfil.rol === "admin" ? `<p class="kicker" style="margin-top:48px">Documentos para todo el personal</p>
+      <div class="formu" style="grid-template-columns:1fr">${GENERALES().map((d, i) => `<label>${esc(d.nombre)} <span style="font-weight:400">(${esc((d.tipo || "PDF").toUpperCase())}; si ya hay uno, se sustituye)</span>
+        <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" data-subir="${i}" accept="${d.tipo === "DOCX" ? ".docx" : ".pdf"}"><span class="sub-ok" style="color:var(--ok);font-weight:600"></span></span></label>`).join("")}</div>` : ""}
+      <p class="kicker" style="margin-top:48px">Alta de una persona</p>
       <form class="formu" id="alta">
         <label>Nombre y apellidos<input type="text" name="nombre" required></label>
         <label>Usuario (se entra con él o con el correo)<input type="text" name="usuario" placeholder="nombre o correo completo" required></label>
-        <label>Contraseña inicial<input type="text" name="clave" minlength="8" required></label>
+        <label>Contraseña<span style="display:flex;gap:8px"><input type="text" name="clave" minlength="8" required style="flex:1"><button class="btn btn-sec" type="button" id="gen" style="padding:8px 12px;font-size:13px">Generar</button></span></label>
         <label>Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable de acogida</option>${perfil.rol === "admin" ? `<option value="admin">Administrador</option>` : ""}</select></label>
         <label>Itinerarios<span class="checks"><label><input type="checkbox" name="it" value="comun" checked> Tronco común</label><label><input type="checkbox" name="it" value="seleccion"> Selección</label></span></label>
         <div style="display:flex;align-items:end"><button class="btn btn-pri" type="submit">Dar de alta</button></div>
         <div class="error" id="ae" style="grid-column:1/-1"></div>
-      </form>` : ""}`;
+      </form><div id="cred"></div>`;
     document.querySelectorAll("[data-desb]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       try { await D.registrarConversacion(b.dataset.desb, b.dataset.it); vistaPanel(); } catch (e) { alert("No se pudo desbloquear"); b.disabled = false; }
     });
+    document.querySelectorAll("[data-subir]").forEach(inp => inp.onchange = async () => {
+      const d = GENERALES()[Number(inp.dataset.subir)], fi = inp.files[0], msg = inp.nextElementSibling; if (!fi) return;
+      msg.style.color = "var(--gris)"; msg.textContent = "Subiendo…";
+      try { await D.subirDocumento(d.ruta, fi); msg.style.color = "var(--ok)"; msg.textContent = "Subido. Ya lo ve todo el personal."; }
+      catch (e) { msg.style.color = "var(--aviso)"; msg.textContent = e.message || "No se pudo subir"; }
+    });
     const f = $("#alta");
-    if (f) f.onsubmit = async ev => {
-      ev.preventDefault(); const fd = new FormData(f);
+    $("#gen").onclick = () => { f.clave.value = claveAlAzar(); };
+    f.onsubmit = async ev => {
+      ev.preventDefault(); const fd = new FormData(f); $("#ae").textContent = "";
       const datos = { nombre: fd.get("nombre"), usuario: fd.get("usuario"), clave: fd.get("clave"), rol: fd.get("rol"), itinerarios: fd.getAll("it") };
       if (!datos.itinerarios.length) { $("#ae").textContent = "Marca al menos un itinerario."; return; }
-      try { await D.alta(datos); vistaPanel(); } catch (e) { $("#ae").textContent = e.message; }
+      const b = f.querySelector('button[type=submit]'); b.disabled = true;
+      try {
+        await D.alta(datos);
+        const html = `<p style="margin-top:18px"><b>${esc(datos.nombre)}</b> ya tiene acceso.</p>${credencialesHTML(datos.usuario.trim().toLowerCase(), datos.clave)}`;
+        await vistaPanel(); $("#cred").innerHTML = html; activarCopiar($("#cred")); $("#cred").scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (e) { $("#ae").textContent = e.message; b.disabled = false; }
     };
   }
 
   async function vistaPersona(id) {
     if (!esGestor()) return vistaNoEncontrada();
     const ps = await D.personas(); const x = ps.find(q => q.perfil.id === id); if (!x) return vistaNoEncontrada();
-    const p = x.perfil, pr = x.progreso, caps = capsDe(p);
+    const p = x.perfil, pr = x.progreso, caps = capsDe(p), s = seguimiento(p, pr);
     const av = pr.autovaloracion;
-    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(p.rol)}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Alta: ${fecha(p.alta)}</p></div></section>
-      <section class="seccion"><div class="envoltura cols">
-        <div><p class="kicker">Cápsulas</p><table class="tabla"><tbody>${caps.map(c => { const v = pr.vistas[c.id] || {}, a = pr.autoeval[c.id];
-          return `<tr><td><b>${esc(c.id)}</b> ${esc(c.titulo)}</td><td>${c.estado !== "publicada" ? `<span class="estado">Sin publicar</span>` : v.repetir ? `<span class="estado repetir">Repasar</span>` : v.completada ? `<span class="estado hecha">Vista</span>` : `${v.porcentaje || 0} %`}</td><td>${a ? `Autoev. ${a.aciertos}/${a.total}` : ""}</td></tr>`; }).join("")}</tbody></table></div>
-        <aside><p class="kicker">Tests</p>${pr.intentos.length ? `<table class="tabla"><tbody>${pr.intentos.map(i => `<tr><td>${fecha(i.fecha)}</td><td>${esc(K.itinerarios[i.itinerario] ? K.itinerarios[i.itinerario].nombre : i.itinerario)}</td><td><b>${Math.round(i.nota * 100)} %</b></td><td>${i.aprobado ? "✓" : esc((i.falladas || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : `<div class="nada">Aún no ha hecho ningún test.</div>`}
-          <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
-          ${esGestor() && p.id !== perfil.id && (p.rol !== "admin" || perfil.rol === "admin") ? `<div style="margin-top:24px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
-        </aside></div></section>`, "panel");
+    const puedeGestionar = p.id !== perfil.id && (p.rol !== "admin" || perfil.rol === "admin");
+    const dato = (t, v, sub) => `<div class="tarjeta" style="min-height:0"><span class="num">${esc(t)}</span><h3 style="margin:6px 0 0">${v}</h3>${sub ? `<p style="margin:6px 0 0;font-size:13px;color:var(--gris)">${sub}</p>` : ""}</div>`;
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(p.rol)} · ${esc((p.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" + "))}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Usuario: ${esc(p.usuario || "")} · Alta: ${fecha(p.alta)}</p></div></section>
+      <section class="seccion"><div class="envoltura">
+        <div class="rejilla" style="margin-bottom:34px">
+          ${dato("ESTADO", `<span class="estado ${s.clase}" style="font-size:14px">${esc(s.estado)}</span>`, esc(s.falta))}
+          ${dato("AVANCE", `${Math.round(s.pct * 100)} %`, `${s.vistas.length} de ${s.caps.length} cápsulas vistas`)}
+          ${dato("TESTS", s.ests.map((t, i) => t.e.aprobado ? "Aprobado" : t.e.intentos.length ? `${s.mejor[i]} %` : "Sin hacer").join(" · "), s.ests.map(t => `${esc(t.nombre)}: ${t.e.intentos.length} intento${t.e.intentos.length === 1 ? "" : "s"}`).join("<br>"))}
+          ${dato("ÚLTIMA ACTIVIDAD", esc(hace(s.ultima)), s.ultima ? fecha(s.ultima) : "Aún no ha entrado")}
+        </div>
+        <div class="cols">
+          <div>
+            <p class="kicker">Dónde ha tenido más dudas</p>
+            ${s.listaDudas.length ? `<div style="display:grid;gap:12px">${s.listaDudas.map(d => `<div class="tarjeta" style="min-height:0"><span class="num">${esc(d.c.id)} · ${d.n} fallo${d.n > 1 ? "s" : ""}</span><h3 style="margin:4px 0 8px">${esc(d.c.titulo)}</h3>
+              ${Object.keys(d.preguntas).length ? `<ul class="claves" style="margin:0">${Object.entries(d.preguntas).sort((a, b) => b[1] - a[1]).map(([q, n]) => `<li>${esc(q)}${n > 1 ? ` <b>(×${n})</b>` : ""}</li>`).join("")}</ul>` : `<p style="margin:0;font-size:13px;color:var(--gris)">Fallada en el test.</p>`}</div>`).join("")}</div>`
+              : `<div class="nada">${Object.keys(pr.autoeval).length || pr.intentos.length ? "Sin fallos hasta ahora." : "Aún no ha respondido ninguna pregunta."}</div>`}
+            ${s.flojos.length ? `<p style="margin-top:14px"><b>En su autovaloración se ve menos claro en:</b> ${s.flojos.map(b => esc(b.titulo) + " (" + esc(av.datos[b.id]) + "/5)").join(", ")}.</p>` : ""}
+            <p class="kicker" style="margin-top:40px">Cápsula a cápsula</p><table class="tabla"><tbody>${caps.map(c => { const v = pr.vistas[c.id] || {}, a = pr.autoeval[c.id];
+              return `<tr><td><b>${esc(c.id)}</b> ${esc(c.titulo)}</td><td>${c.estado !== "publicada" ? `<span class="estado">Sin publicar</span>` : v.repetir ? `<span class="estado repetir">Repasar</span>` : v.completada ? `<span class="estado hecha">Vista</span>` : v.porcentaje ? `${v.porcentaje} %` : `<span class="estado">Pendiente</span>`}</td><td>${a ? `Autoev. ${a.aciertos}/${a.total}` : `<span style="color:var(--gris)">Sin autoev.</span>`}</td><td style="font-size:12px;color:var(--gris)">${v.actualizado ? fecha(v.actualizado) : ""}</td></tr>`; }).join("")}</tbody></table>
+          </div>
+          <aside><p class="kicker">Tests</p>${pr.intentos.length ? `<table class="tabla"><tbody>${pr.intentos.map(i => `<tr><td>${fecha(i.fecha)}</td><td>${esc(K.itinerarios[i.itinerario] ? K.itinerarios[i.itinerario].nombre : i.itinerario)}</td><td><b>${Math.round(i.nota * 100)} %</b></td><td>${i.aprobado ? "✓" : esc((i.falladas || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : `<div class="nada">Aún no ha hecho ningún test.</div>`}
+            <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
+            ${puedeGestionar ? `<p class="kicker" style="margin-top:30px">Acceso</p>
+              <form class="formu" id="fclave" style="grid-template-columns:1fr;padding:18px">
+                <label>Nueva contraseña<span style="display:flex;gap:8px"><input type="text" name="clave" minlength="8" required style="flex:1"><button class="btn btn-sec" type="button" id="gen" style="padding:8px 12px;font-size:13px">Generar</button></span></label>
+                <div><button class="btn btn-pri" type="submit">Asignar contraseña</button></div><div class="error" id="ce"></div></form><div id="cred"></div>
+              <div style="margin-top:18px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
+          </aside></div></div></section>`, "panel");
     const b = $("#act"); if (b) b.onclick = async () => { await D.activar(p.id, !p.activo); vistaPersona(id); };
+    const fc = $("#fclave");
+    if (fc) {
+      $("#gen").onclick = () => { fc.clave.value = claveAlAzar(); };
+      fc.onsubmit = async ev => {
+        ev.preventDefault(); $("#ce").textContent = ""; const bt = fc.querySelector('button[type=submit]'); bt.disabled = true;
+        try { await D.asignarClave(p.id, fc.clave.value); $("#cred").innerHTML = credencialesHTML(p.usuario, fc.clave.value); activarCopiar($("#cred")); fc.reset(); }
+        catch (e) { $("#ce").textContent = e.message; }
+        bt.disabled = false;
+      };
+    }
   }
 
   function vistaCuenta() {
