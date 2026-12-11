@@ -127,6 +127,17 @@
           "emoji": "📋",
           "url": "",
           "area": "clientes"
+        },
+        {
+          "id": "onboarding",
+          "nombre": "Onboarding",
+          "descripcion": "Recorrido en vídeo para el personal nuevo: cápsulas, autoevaluaciones, test y certificado. Panel de seguimiento por persona.",
+          "sector": "Acogida del personal nuevo",
+          "estado": "activo",
+          "color": "#254D9D",
+          "emoji": "🎓",
+          "url": "/onboarding.html#/panel",
+          "area": "dirigir"
         }
       ]
     },

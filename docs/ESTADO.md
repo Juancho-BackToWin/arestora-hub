@@ -54,3 +54,7 @@
 | H-2 | Objetivo mensual de facturación | Fijado el 01/12 (guardado en Supabase) |
 | H-3 | ¿Usuario de Odoo de solo lectura para el Hub? | Sí (01/12): se reutiliza «App Control Dirección». Falta su clave de API |
 | H-4 | Color definitivo de Menores Seguros | Aplazado; sigue el violeta provisional |
+
+### Hecho el 11/12/2026 · Onboarding
+- **Onboarding del personal nuevo** en `public/onboarding.html` (https://arestora-hub.vercel.app/onboarding.html). Solo la página de entrada vive aquí: la aplicación (JS y CSS) se sirve desde el almacenamiento público del proyecto de Supabase `onboarding-arestora`, y los datos, usuarios y vídeos están en ese proyecto, separado de `captacion-arestora`. Las cuentas del Hub y las del onboarding son distintas.
+- Herramienta «Onboarding» en el espacio Grupo Arestora (área dirigir), con enlace al panel de seguimiento.
