@@ -5,7 +5,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const FLOR = (cls = "", estilo = "") => `<div class="flor ${cls}" style="${estilo}"><svg viewBox="0 0 1488 1280"><path fill-rule="evenodd" fill="currentColor" d="${window.FLOR_PATH}"/></svg></div>`;
   const APROBADO = 0.8, COMPLETA = 0.9;
-  const DOCS_PREVISTOS = ["Manual de Acogida", "Tipos de procesos de selección", "Herramientas del equipo de selección", "Mapa de las 10 fases", "Expediente de cada proceso", "Profesiograma (plantilla anonimizada)", "Prospección en LinkedIn", "Check-list de cribas", "Guion de preguntas filtro", "Plantilla de informe de valoración"];
+  const DOCS_PREVISTOS = ["Manual de Acogida"];
 
   let perfil = null, prog = null;
   const app = $("#app");
