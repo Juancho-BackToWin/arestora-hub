@@ -229,3 +229,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--corp)}
 .org .sub .nodo{text-align:left}
 .org .nodo.suave{background:transparent;border:2px solid var(--claro2)}
 @media(max-width:900px){.org .fila.cuatro{grid-template-columns:1fr}.org .cabeza{grid-template-columns:1fr}.org .cabeza>div:first-child{display:none}.org .cabeza .adj{padding-left:0;margin-top:12px}.org .cabeza .adj:before{display:none}.org .cabeza .adj .nodo{max-width:none}}
+/* Carta de bienvenida (v9) */
+.bienvenida .envoltura{grid-template-columns:.75fr 1.25fr}
+.bv-foto{border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;background:#1b2b4b;max-width:420px}
+.bv-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:lento 22s ease-in-out infinite alternate}
+.carta{max-width:700px;margin:0 auto;font-size:18px;line-height:1.75;color:var(--texto,#0E192F)}
+.carta p{margin:0 0 18px}
+.carta p:first-child{font-size:22px;font-weight:600;line-height:1.5}
+.carta-firma{margin-top:34px;padding-top:22px;border-top:1px solid #DCE2EF;display:grid;gap:2px}
+.carta-firma b{font-size:20px}
+.carta-firma span{font-size:14px;color:#5B6478}
+.carta-acciones{max-width:700px;margin:34px auto 0}
+.carta-enlace{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px;margin-bottom:22px;text-decoration:none;color:#0E192F}
+.carta-enlace img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 25%}
+.carta-enlace span{display:grid;font-size:13px;color:#5B6478}
+.carta-enlace b{font-size:15px;color:#254D9D}
+@media(max-width:860px){.bienvenida .envoltura{grid-template-columns:1fr}.bv-foto{max-width:260px}}

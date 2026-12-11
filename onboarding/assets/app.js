@@ -6,6 +6,8 @@
   const FLOR = (cls = "", estilo = "") => `<div class="flor ${cls}" style="${estilo}"><svg viewBox="0 0 1488 1280"><path fill-rule="evenodd" fill="currentColor" d="${window.FLOR_PATH}"/></svg></div>`;
   const APROBADO = 0.8, COMPLETA = 0.9;
   const GENERALES = () => K.documentosGenerales || [];
+  const CARTA = () => (K.bienvenida && K.bienvenida.publicada) ? K.bienvenida : null;
+  const cartaPendiente = () => CARTA() && perfil.rol === "persona" && !(prog.vistas.BIENVENIDA || {}).completada;
 
   let perfil = null, prog = null;
   const app = $("#app");
@@ -101,6 +103,7 @@
             <div style="display:flex;gap:12px;flex-wrap:wrap">
               ${sig ? `<a class="btn btn-pri" href="#/c/${sig.id}">${vista(sig.id).repetir ? "Repasar" : (vista(sig.id).porcentaje ? "Continuar" : "Empezar")}: ${esc(sig.titulo)} →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Ir a la evaluación →</a>`}
               <a class="btn btn-sec" href="#/seguido/todo">Ver todo seguido</a>
+              ${CARTA() ? `<a class="btn btn-sec" href="#/bienvenida">Carta de bienvenida</a>` : ""}
             </div>
           </div>
           <div class="hero-foto aparece" style="animation-delay:.15s"><img src="assets/img/ARW-12.webp" alt=""></div>
@@ -237,6 +240,7 @@
           ${c.infografia ? `<div style="margin-top:40px"><p class="kicker">Infografía</p>${infografia(c)}</div>` : ""}
         </div>
         <aside>
+          ${CARTA() && (CARTA().capsulas || []).includes(c.id) ? `<a class="carta-enlace" href="#/bienvenida"><img src="${esc(CARTA().foto)}" alt=""><span><b>Carta de bienvenida</b>de la dirección</span></a>` : ""}
           ${c.claves ? `<p class="kicker">Lo importante</p><ul class="claves">${c.claves.map(k => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}
           <p class="kicker" style="margin-top:34px">Documentos</p>
           ${(() => { const gen = GENERALES().filter(d => (d.capsulas || []).includes(c.id)); return (c.documentos || []).length || gen.length ? `<div class="docs">${gen.map(d => `<a class="doc" href="#" data-gen="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span><span style="flex:1">${esc(d.nombre)}</span></a>`).join("")}${(c.documentos || []).map(d => `<a class="doc" href="#" data-doc="${esc(d.ruta)}"><span class="ico">${esc((d.tipo || "PDF").toUpperCase())}</span>${esc(d.nombre)}</a>`).join("")}</div>` : `<div class="nada">Esta cápsula no tiene documentos para descargar.</div>`; })()}
@@ -619,6 +623,34 @@
 
   function vistaNoEncontrada() { marco(`<section class="seccion"><div class="envoltura"><h2>No encontramos esta página.</h2><a class="btn btn-pri" href="#/inicio">Volver al inicio</a></div></section>`, ""); }
 
+  /* ---------- Carta de bienvenida ---------- */
+  function vistaBienvenida() {
+    const b = CARTA(); if (!b) return vistaNoEncontrada();
+    const nombre = (perfil.nombre || "").split(" ")[0], primera = !(prog.vistas.BIENVENIDA || {}).completada;
+    const sig = siguiente();
+    marco(`
+      <section class="hero oscuro bienvenida">${FLOR("", "width:900px;right:-300px;top:-240px")}
+        <div class="envoltura">
+          <div class="bv-foto aparece"><img src="${esc(b.foto)}" alt="${esc(b.firma)}"></div>
+          <div class="aparece" style="animation-delay:.15s">
+            <p class="kicker">Carta de bienvenida</p>
+            <h1>Hola, ${esc(nombre)}. ${esc(b.titulo)} <span class="acento">${esc(b.acento)}</span></h1>
+            <p class="lead">Antes de empezar, unas palabras de la dirección.</p>
+          </div>
+        </div>
+      </section>
+      <section class="seccion"><div class="envoltura">
+        <article class="carta aparece">
+          ${b.parrafos.map(p => `<p>${esc(p)}</p>`).join("")}
+          <div class="carta-firma"><b>${esc(b.firma)}</b><span>${esc(b.cargo)}</span></div>
+        </article>
+        <div class="carta-acciones">
+          <a class="btn btn-pri" id="bv-seguir" href="${primera ? "#/c/" + ((sig || {}).id || "C1") : "#/inicio"}">${primera ? "Empezar mi onboarding →" : "Volver al inicio"}</a>
+        </div>
+      </div></section>`, "inicio");
+    if (primera) D.guardarVista("BIENVENIDA", 100, true).then(() => { prog.vistas.BIENVENIDA = { porcentaje: 100, completada: true }; }).catch(() => {});
+  }
+
   /* ---------- Rutas ---------- */
   async function ruta() {
     if (!perfil) return vistaEntrar();
@@ -626,7 +658,8 @@
     const ancla = (location.hash.split("#")[2] || "");
     try { prog = await D.progreso(); } catch (e) { prog = prog || { vistas: {}, autoeval: {}, intentos: [] }; }
     switch (r) {
-      case "": case "inicio": return vistaInicio();
+      case "": case "inicio": return cartaPendiente() ? (location.hash = "#/bienvenida") : vistaInicio();
+      case "bienvenida": return vistaBienvenida();
       case "recorrido": return vistaRecorrido(ancla);
       case "c": return vistaCapsula(a);
       case "seguido": return vistaSeguido(a || "todo");

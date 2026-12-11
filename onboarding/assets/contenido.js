@@ -12,6 +12,25 @@ window.CONTENIDO = {
   // En el modo «todo seguido» se saltan entre cápsula y cápsula.
   marca: { entrada: 4.4, cierre: 6 },
   // Documentos para todo el personal. Los sube un administrador desde el Panel.
+  // Carta de bienvenida de la dirección: se muestra antes de empezar (la primera vez, a las personas en acogida)
+  // y queda accesible desde Inicio y desde las cápsulas indicadas. Con publicada: false no aparece en ningún sitio.
+  bienvenida: {
+    publicada: false,
+    foto: "assets/img/juancho-bienvenida.webp",
+    titulo: "Te damos la bienvenida a",
+    acento: "Grupo Arestora.",
+    parrafos: [
+      "Me alegra mucho que, desde hoy, formes parte de este equipo.",
+      "Desde 2009 ayudamos a las empresas a encontrar a las personas adecuadas y a que esas personas rindan y estén bien. Lo hacemos con método, con criterio y con trato humano, y eso solo es posible gracias a quienes trabajamos aquí. Ahora, también gracias a ti.",
+      "En Arestora el cómo es tan importante como el qué. Cuando algo falla, no buscamos culpables: buscamos soluciones. Venimos del alto rendimiento, y por eso nos importan los objetivos claros, la confianza en el equipo y saber gestionar la presión.",
+      "Este onboarding te lleva, paso a paso, por quiénes somos, cómo nos organizamos, qué hacemos y cómo trabajamos. Tómatelo con calma y pregunta a tu responsable todo lo que necesites: nadie empieza sabiéndolo todo.",
+      "Hay una frase que vas a oír a menudo y que resume cómo entendemos el trabajo: si no mejoras, empeoras.",
+      "Un abrazo, y mucha suerte en esta nueva etapa."
+    ],
+    firma: "Juancho Armental",
+    cargo: "Director General y Técnico de Grupo Arestora",
+    capsulas: ["C1", "C3"]
+  },
   documentosGenerales: [{ nombre: "Manual de Acogida", ruta: "docs/Manual-de-Acogida.pdf", tipo: "PDF", capsulas: ["C3", "C12", "C13"] }],
   bloques: [
     {
