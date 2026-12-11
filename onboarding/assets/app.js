@@ -308,11 +308,21 @@
   function organigramaHTML() {
     const o = K.organigrama;
     const correo = c => c ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : "";
+    const nodo = (cls, kicker, titulo, sub, mail) => `<div class="nodo ${cls}">${kicker ? `<div class="kick">${esc(kicker)}</div>` : ""}<b>${esc(titulo)}</b>${sub ? `<div class="cargo">${sub}</div>` : ""}${mail ? correo(mail) : ""}</div>`;
+    const area = a => {
+      let h = nodo("media", "Área", a.titulo.replace(/^Área (de )?/, ""), `${esc(a.rol)}: ${esc(a.nombre)}${a.nota ? `<br><span class="nota">${esc(a.nota)}</span>` : ""}`, a.correo);
+      if (a.coordinaciones) {
+        h += `<div class="rama">${a.coordinaciones.map(c => `<div class="sub">${nodo("", "Coordinación", c.titulo, c.coord.map(p => `${esc(p.nombre)}<br>${correo(p.correo)}`).join("<br>"), "")}</div>`).join("")}</div>`;
+        if (a.tecnicos) h += `<div class="rama"><div class="sub">${nodo("suave", "Técnicos del área", "Equipo técnico", a.tecnicos.map(p => `${esc(p.nombre)}<br>${correo(p.correo)}`).join("<br>"), "")}</div></div>`;
+      }
+      if (a.cadena) h += `<div class="rama">${a.cadena.map((c, i) => `<div class="sub" style="margin-left:${i * 22}px">${nodo(i ? "suave" : "", "", c.titulo, esc(c.texto), "")}</div>`).join("")}</div>`;
+      return `<div class="col">${h}</div>`;
+    };
     return `<div class="org" data-anim="org">
-      <div class="nodo top"><b>${esc(o.direccion.titulo)}</b><div class="cargo">${esc(o.direccion.nombre)}</div></div>
+      <div class="cabeza"><div></div>${nodo("top", "", o.direccion.titulo, esc(o.direccion.nombre), "")}
+        <div class="adj">${nodo("", "", o.adjunta.titulo, esc(o.adjunta.nombre), o.adjunta.correo)}</div></div>
       <div class="vline"></div>
-      <div class="fila tres">${o.areas.map(a => `<div class="col"><div class="nodo media"><b>${esc(a.nombre)}</b><div class="cargo">${esc(a.titulo)}</div>${correo(a.correo)}</div>
-        ${a.equipo.map(e => `<div class="sub"><div class="nodo"><b>${esc(e.nombre)}</b><div class="cargo">${esc(e.cargo)}</div>${correo(e.correo)}</div></div>`).join("")}</div>`).join("")}</div>
+      <div class="fila cuatro">${o.areas.map(area).join("")}</div>
     </div>`;
   }
   function vistaOrganigrama() {

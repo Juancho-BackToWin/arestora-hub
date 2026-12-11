@@ -72,7 +72,7 @@ window.CONTENIDO = {
     {
       id: "B3", itinerario: "comun", titulo: "Organización", kicker: "Bloque 3", foto: "assets/img/ARW-13.webp",
       capsulas: [
-        {"id": "C4", "titulo": "Equipo, cargos y cómo contactar", "duracion": "1:11", "estado": "publicada", "video": "videos/C4.mp4", "subtitulos": "videos/C4.vtt", "resumen": ["Grupo Arestora tiene su sede en Boiro y agrupa dos sociedades: Arestora Consultores S.L. y Arestora Formación S.L.", "De la Dirección General dependen la Responsable Técnica (con Selección y Head Hunting y Consultoría e Igualdad), la Responsable de Administración y Finanzas, y la Dirección Comercial y Marketing (con Desarrollo de Negocio). Los nombres y correos están en la página de Organigrama.", "Fuera de la oficina trabajamos con delegados y con consultores homologados, que no son lo mismo: los consultores homologados son colaboradores subcontratados y son nuestra imagen en los proyectos. El teléfono de cualquier delegación es siempre el de la oficina de Boiro, nunca el de un delegado."], "claves": ["Sede en Boiro", "Dos sociedades: Consultores y Formación", "Tres áreas bajo la Dirección General", "Delegados ≠ consultores homologados", "Teléfono de contacto: siempre el de la oficina"], "documentos": [], "preguntas": [{"p": "¿Dónde está la sede de Grupo Arestora?", "o": ["Vigo", "Boiro", "Madrid", "Santiago"], "c": 1}, {"p": "¿Qué son los consultores homologados?", "o": ["Delegados de zona", "Colaboradores subcontratados que son nuestra imagen en los proyectos", "Clientes habituales", "Personal de administración"], "c": 1}, {"p": "¿Qué teléfono se da como contacto de una delegación?", "o": ["El del delegado", "El de la oficina de Boiro", "Ninguno", "El del cliente"], "c": 1}], "infografia": {"tipo": "organigrama"}}
+        {"id": "C4", "titulo": "Equipo, cargos y cómo contactar", "duracion": "1:18", "estado": "publicada", "video": "videos/C4.mp4", "subtitulos": "videos/C4.vtt", "resumen": ["Grupo Arestora tiene su sede en Boiro y agrupa dos sociedades: Arestora Consultores S.L. y Arestora Formación S.L.", "La Dirección General cuenta con una Adjunta a Dirección. De ella dependen cuatro áreas: Técnica y Operaciones, Administración y Finanzas, Comercial, Desarrollo y Marketing, y RRHH (las personas del propio equipo).", "El Área Técnica coordina Igualdad, Formación, Consultoría y PAMEE, y Selección y Head Hunting; por debajo de las coordinaciones está el equipo técnico. Del Área Comercial dependen los delegados y, por debajo de ellos, los consultores homologados. Nombres y correos, en la página de Organigrama.", "Fuera de la oficina trabajamos con delegados y con consultores homologados, que no son lo mismo: los consultores homologados son colaboradores subcontratados y son nuestra imagen en los proyectos. El teléfono de cualquier delegación es siempre el de la oficina de Boiro, nunca el de un delegado."], "claves": ["Sede en Boiro", "Dos sociedades: Consultores y Formación", "Cuatro áreas bajo la Dirección General", "Delegados ≠ consultores homologados", "Teléfono de contacto: siempre el de la oficina"], "documentos": [], "preguntas": [{"p": "¿Dónde está la sede de Grupo Arestora?", "o": ["Vigo", "Boiro", "Madrid", "Santiago"], "c": 1}, {"p": "¿Qué son los consultores homologados?", "o": ["Delegados de zona", "Colaboradores subcontratados que son nuestra imagen en los proyectos", "Clientes habituales", "Personal de administración"], "c": 1}, {"p": "¿Qué teléfono se da como contacto de una delegación?", "o": ["El del delegado", "El de la oficina de Boiro", "Ninguno", "El del cliente"], "c": 1}], "infografia": {"tipo": "organigrama"}}
       ]
     },
     {
@@ -828,25 +828,33 @@ window.CONTENIDO = {
       ]
     }
   ],
-  // Organigrama vigente (validado el 11/12/2026).
+  // Organigrama vigente (validado por la Dirección General el 11/12/2026).
   organigrama: {
     direccion: { titulo: "Dirección General", nombre: "Juancho Armental" },
+    adjunta: { titulo: "Adjunta a Dirección", nombre: "María J. Chouza", correo: "admon@grupoarestora.com" },
     areas: [
-      { titulo: "Responsable Técnica", nombre: "Cristina Ces", correo: "cristina@grupoarestora.com",
-        equipo: [
-          { nombre: "Ángela Davila", cargo: "Responsable de Selección y Head Hunting", correo: "angela@grupoarestora.com" },
-          { nombre: "María Varela", cargo: "Responsable de Consultoría e Igualdad", correo: "m.varela@grupoarestora.com" },
-          { nombre: "María Pardal", cargo: "Área Técnica", correo: "m.pardal@grupoarestora.com" }
+      { titulo: "Área Técnica y Operaciones", rol: "Responsable", nombre: "Cristina Ces", correo: "cristina@grupoarestora.com",
+        coordinaciones: [
+          { titulo: "Igualdad", coord: [{ nombre: "María Varela", correo: "m.varela@grupoarestora.com" }] },
+          { titulo: "Formación", coord: [{ nombre: "María Varela", correo: "m.varela@grupoarestora.com" }] },
+          { titulo: "Consultoría y PAMEE", coord: [{ nombre: "María Varela", correo: "m.varela@grupoarestora.com" }, { nombre: "Ángela Davila", correo: "angela@grupoarestora.com" }] },
+          { titulo: "Selección y Head Hunting", coord: [{ nombre: "Ángela Davila", correo: "angela@grupoarestora.com" }] }
+        ],
+        tecnicos: [
+          { nombre: "María Pardal", correo: "m.pardal@grupoarestora.com" },
+          { nombre: "Natán Mulero", correo: "natan@grupoarestora.com" }
         ] },
-      { titulo: "Responsable de Administración y Finanzas", nombre: "María J. Chouza", correo: "admon@grupoarestora.com", equipo: [] },
-      { titulo: "Dirección Comercial y Marketing", nombre: "Juancho Armental",
-        equipo: [
-          { nombre: "Mayka Ares", cargo: "Responsable de Desarrollo de Negocio", correo: "mayka@grupoarestora.com" }
-        ] }
+      { titulo: "Área de Administración y Finanzas", rol: "Responsable", nombre: "María J. Chouza", correo: "admon@grupoarestora.com" },
+      { titulo: "Área Comercial, Desarrollo y Marketing", rol: "Responsable", nombre: "Mayka Ares", correo: "mayka@grupoarestora.com",
+        cadena: [
+          { titulo: "Delegados Arestora", texto: "Red de delegados por zona" },
+          { titulo: "Consultores homologados", texto: "Colaboradores subcontratados" }
+        ] },
+      { titulo: "Área de RRHH", rol: "Responsable", nombre: "Ángela Davila", correo: "angela@grupoarestora.com", nota: "Personas del equipo de Arestora" }
     ],
     red: [
-      { titulo: "Delegados", texto: "Red de delegados de Grupo Arestora. Les llegan las comunicaciones a través de María Varela, Cristina y Ángela." },
-      { titulo: "Consultores homologados", texto: "No son delegados: son colaboradores subcontratados y son nuestra imagen en los proyectos." }
+      { titulo: "Delegados", texto: "Dependen del Área Comercial, Desarrollo y Marketing. Les llegan las comunicaciones a través de María Varela, Cristina Ces y Ángela Davila." },
+      { titulo: "Consultores homologados", texto: "Están por debajo de los delegados. No son delegados: son colaboradores subcontratados y son nuestra imagen en los proyectos." }
     ]
   }
 };
