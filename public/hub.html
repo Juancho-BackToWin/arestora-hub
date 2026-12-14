@@ -87,6 +87,7 @@
   /* Herramientas */
   .area{margin-top:14px}
   .area h3{margin:0 0 8px;font-size:17px;color:var(--tinta)}
+  .area h3.con-color{border-left:5px solid var(--ca);padding-left:10px}
   .area h3 small{font-weight:400;color:var(--suave);font-size:13px;margin-left:6px}
   .rejilla{display:grid;gap:10px;grid-template-columns:1fr}
   @media(min-width:640px){.rejilla{grid-template-columns:repeat(2,1fr)}}
@@ -134,7 +135,7 @@
     </div>
     <div class="fila2">
       <div class="buscador"><span class="lupa" aria-hidden="true">&#128269;</span>
-        <input id="q" type="search" placeholder="Buscar herramienta o acción: odoo, leads, web, sello…" autocomplete="off" aria-label="Buscar"></div>
+        <input id="q" type="search" placeholder="Buscar herramienta o acción: odoo, leads, web, sello, seller…" autocomplete="off" aria-label="Buscar"></div>
       <div class="pestanas" role="group" aria-label="Vista">
         <button class="pest" data-v="inicio" aria-pressed="true">Inicio</button>
         <button class="pest" data-v="ruta" aria-pressed="false">Hoja de ruta</button>
@@ -157,13 +158,13 @@
 
 <footer><div class="ancho">
   <span id="pie-izq"></span>
-  <span>Seller (Amazon) es un negocio aparte y tiene su propio panel.</span>
+  <span>Aresstore Seller Hub: sus datos viven en su propia aplicación.</span>
   <span id="pie-der"></span>
 </div></footer>
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v52-20261202";
+const HUELLA = "hub-v53-20261214";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -304,7 +305,7 @@ function pintarHerramientas(){
   const html = CAT.areas.map(a => {
     const hs = act.filter(h => h.area === a.id);
     if(!hs.length) return "";
-    return `<div class="area"><h3>${esc(a.nombre)}<small>${esc(a.descripcion)}</small></h3><div class="rejilla">${hs.map(tarjeta).join("")}</div></div>`;
+    return `<div class="area"${a.color ? ` style="--ca:${esc(a.color)}"` : ""}><h3${a.color ? ' class="con-color"' : ""}>${esc(a.nombre)}<small>${esc(a.descripcion)}</small></h3><div class="rejilla">${hs.map(tarjeta).join("")}</div></div>`;
   }).join("");
   $("#herramientas").innerHTML = html || `<div class="vacio">Ninguna herramienta activa coincide con «${esc(texto)}». Mira también en la Hoja de ruta.</div>`;
 }
