@@ -2,7 +2,21 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 02/12/2026, 17:00
+## Última actualización: 14/12/2026
+
+### Hecho el 14/12/2026 · Comunicación interna y equipo
+- **Herramienta nueva** en «Dirigir y administrar» (espacio Dirección Arestora): `public/comunicacion.html`, solo administradores.
+  - **Vídeos:** biblioteca por colección (Charla de fin de año 2026, Navidad 2026, Recursos Humanos…) y por grupo de destinatarios (Equipo, Consultores homologados, Delegados u otros). Subida de vídeo y subtítulos desde el propio panel.
+  - **Envíos:** correo con enlace personal sin contraseña (`public/ver.html?t=…`, caduca a los 90 días), estado de cada envío (sin abrir, abierto, visto entero), reenviar y copiar enlace.
+  - **Personas:** alta y grupos; nadie se borra (se marca de baja).
+  - **Indicadores:** los de dirección y los de cada persona del Equipo, con meta, sentido, historial de valores y semáforo.
+- Supabase `captacion-arestora`: tablas `ci_personas`, `ci_colecciones`, `ci_videos`, `ci_envios`, `ci_indicadores`, `ci_mediciones` (RLS: solo `es_admin()`), bucket privado `ci-videos`, funciones `ci-ver` (pública, por token), `ci-enviar` y `ci-subida` (solo administradores). Remitente en `hub_interno.ci_remitente`. Código fuente en `supabase/functions/`.
+- `ver.html` queda fuera de la caché del service worker (lleva el enlace personal en la dirección).
+
+### Bloqueado (Comunicación interna)
+- **Correo:** falta el secreto `RESEND_API_KEY` en `captacion-arestora` (lo guarda Juancho) y que el dominio del remitente esté verificado en Resend. Hasta entonces los envíos quedan «pendientes» y el panel lo avisa.
+- **Borrar la fila `ci_clave_subida` de `hub_interno`** (clave temporal que no usa ninguna función).
+
 
 ### Hecho el 02/12/2026 · v5.2
 - **Panel «Ranking de Direcciones de RRHH»** (`ranking-rrhh.html`, panel `ranking` en `hub_paneles`) en Comercial y Marketing, con el logo del ranking. Cuenta atrás hasta la publicación (mié 17/03/2027), fase actual, pasos hechos / en curso / retrasados, próximos 14 días, indicadores frente a su meta y lo que espera el OK de Juancho (entra en «Te necesita» por `esperan_ok`). Tarjeta en «Cómo va». Límite de frescura: 26 h.

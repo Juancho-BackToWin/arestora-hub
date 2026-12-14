@@ -1,0 +1,102 @@
+// ci-enviar · solo administradores del Hub.
+// POST {video_id, persona_ids: [], mensaje?, asunto?}  → crea un envío por persona y manda el correo con su enlace personal.
+// POST {reenviar: envio_id}                            → vuelve a mandar un envío ya creado (mismo enlace).
+// Correo por Resend (secreto RESEND_API_KEY). Remitente en hub_interno.ci_remitente.
+import { CORS, json, servicio, esAdmin } from "./_ci_comun.ts";
+
+const VISOR = "https://arestora-hub.vercel.app/ver.html?t=";
+
+function esc(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+function fechaLarga(iso: string) {
+  return new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+}
+function minutos(s: number | null) {
+  if (!s) return "";
+  const m = Math.round(s / 60);
+  return m < 1 ? "menos de 1 min" : `${m} min`;
+}
+
+function correo(nombre: string, titulo: string, coleccion: string | null, dur: number | null, mensaje: string | null, enlace: string, caduca: string) {
+  const pila = esc(nombre.split(" ")[0] || nombre);
+  const msg = mensaje ? `<p style="margin:0 0 18px;font-size:16px;line-height:1.55;color:#0E192F">${esc(mensaje).replace(/\n/g, "<br>")}</p>` : "";
+  const meta = [coleccion, minutos(dur)].filter(Boolean).map((x) => esc(String(x))).join(" · ");
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#EAEEF5;font-family:Poppins,Segoe UI,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EAEEF5;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden">
+<tr><td style="background:#0E192F;padding:26px 28px 24px">
+<p style="margin:0 0 10px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#8FB8EC">Grupo Arestora · Comunicación interna</p>
+<p style="margin:0;font-size:24px;line-height:1.2;font-weight:700;color:#FFFFFF">${esc(titulo)}</p>
+${meta ? `<p style="margin:8px 0 0;font-size:13px;color:#8FB8EC">${meta}</p>` : ""}
+</td></tr>
+<tr><td style="padding:26px 28px 8px">
+<p style="margin:0 0 14px;font-size:16px;color:#0E192F">Hola, ${pila}:</p>
+${msg}
+<p style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#0E192F">Te hemos preparado este vídeo. Puedes verlo cuando quieras desde el ordenador o el móvil.</p>
+<p style="margin:0 0 26px"><a href="${enlace}" style="display:inline-block;background:#254D9D;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:14px 26px;border-radius:999px">Ver el vídeo</a></p>
+<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#5B6478">El enlace es personal: no lo reenvíes. Funciona hasta el ${fechaLarga(caduca)}.</p>
+<p style="margin:0 0 22px;font-size:13px;line-height:1.5;color:#5B6478;word-break:break-all">Si el botón no funciona, copia esta dirección: ${enlace}</p>
+</td></tr>
+<tr><td style="padding:18px 28px 24px;border-top:1px solid #DCE2EF">
+<p style="margin:0;font-size:14px;font-weight:600;color:#0E192F">Si no mejoras, empeoras.</p>
+<p style="margin:4px 0 0;font-size:12px;color:#5B6478">Grupo Arestora · grupoarestora.com</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const texto = `Hola, ${nombre.split(" ")[0]}:\n\n${mensaje ? mensaje + "\n\n" : ""}Te hemos preparado este vídeo: ${titulo}.\n\nVer el vídeo: ${enlace}\n\nEl enlace es personal: no lo reenvíes. Funciona hasta el ${fechaLarga(caduca)}.\n\nGrupo Arestora`;
+  return { html, texto };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "metodo" }, 405);
+  if (!(await esAdmin(req))) return json({ error: "solo_administradores" }, 403);
+  const sb = servicio();
+  const b = await req.json().catch(() => ({}));
+  const clave = Deno.env.get("RESEND_API_KEY") || "";
+  const { data: rem } = await sb.from("hub_interno").select("valor").eq("clave", "ci_remitente").maybeSingle();
+  const remitente = rem?.valor || "Grupo Arestora <direccion@grupoarestora.com>";
+
+  // Envíos que hay que mandar
+  let ids: string[] = [];
+  if (b.reenviar) {
+    ids = [String(b.reenviar)];
+  } else {
+    const personas: string[] = Array.isArray(b.persona_ids) ? b.persona_ids.map(String) : [];
+    if (!b.video_id || personas.length === 0) return json({ error: "faltan_datos" }, 400);
+    if (personas.length > 200) return json({ error: "demasiadas_personas" }, 400);
+    const filas = personas.map((p) => ({ video_id: String(b.video_id), persona_id: p, mensaje: b.mensaje ? String(b.mensaje).slice(0, 2000) : null }));
+    const { data, error } = await sb.from("ci_envios").insert(filas).select("id");
+    if (error) return json({ error: "no_se_pudo_crear", detalle: error.message }, 500);
+    ids = (data || []).map((x: any) => x.id);
+  }
+
+  const { data: envios } = await sb.from("ci_envios")
+    .select("id, token, mensaje, caduca_at, persona:ci_personas(nombre, correo), video:ci_videos(titulo, duracion_s, coleccion:ci_colecciones(nombre))")
+    .in("id", ids);
+
+  const resultado: { id: string; nombre: string; estado: string; error?: string }[] = [];
+  for (const e of envios || []) {
+    const p: any = e.persona, v: any = e.video;
+    const marcar = async (estado: string, error: string | null) => {
+      await sb.from("ci_envios").update({ estado, error, enviado_at: estado === "enviado" ? new Date().toISOString() : null }).eq("id", e.id);
+      resultado.push({ id: e.id, nombre: p?.nombre || "", estado, ...(error ? { error } : {}) });
+    };
+    if (!p?.correo) { await marcar("error", "Esta persona no tiene correo"); continue; }
+    if (!clave) { await marcar("pendiente", "Falta conectar el correo (clave de Resend)"); continue; }
+    const enlace = VISOR + e.token;
+    const c = correo(p.nombre, v.titulo, v.coleccion?.nombre || null, v.duracion_s, e.mensaje, enlace, e.caduca_at);
+    const asunto = b.asunto ? String(b.asunto).slice(0, 150) : `Vídeo: ${v.titulo}`;
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: remitente, to: [p.correo], subject: asunto, html: c.html, text: c.texto }),
+      });
+      if (r.ok) await marcar("enviado", null);
+      else await marcar("error", `Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    } catch (err) {
+      await marcar("error", String(err).slice(0, 200));
+    }
+  }
+  return json({ ok: true, correo_conectado: !!clave, resultado });
+});
