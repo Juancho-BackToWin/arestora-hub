@@ -2,8 +2,8 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "5.2",
-    "actualizado": "2026-12-02",
+    "version": "5.3",
+    "actualizado": "2026-12-14",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
       "gestor": "Equipo interno de Arestora",
@@ -14,7 +14,7 @@
       "empresa": "Empresa que publica ofertas (AresJobs)"
     },
     "nota_permisos": "El campo 'acceso' es informativo. La autorización real la valida cada herramienta en su propio backend.",
-    "generado": "2026-12-02"
+    "generado": "2026-12-14"
   },
   "estados": {
     "activo": {
@@ -595,6 +595,159 @@
           "area": "dirigir"
         }
       ]
+    },
+    {
+      "id": "aresstore-seller",
+      "nombre": "Aresstore Seller Hub",
+      "descripcion": "Gestión del seller de Amazon (Aresstore): rentabilidad, stock, publicidad y cumplimiento. Sus datos viven en su propia aplicación y no se mezclan con los de Grupo Arestora.",
+      "color": "#E8760A",
+      "logo": "",
+      "herramientas": [
+        {
+          "id": "seller-panel",
+          "nombre": "Panel del Seller Hub",
+          "descripcion": "Visión general del negocio en Amazon, carga de informes e histórico.",
+          "sector": "Visión general",
+          "estado": "activo",
+          "color": "#E8760A",
+          "emoji": "🛒",
+          "url": "https://aresstore-seller-hub.vercel.app/#gestion/panel",
+          "area": "seller",
+          "enlaces": [
+            {
+              "t": "Datos",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/datos"
+            },
+            {
+              "t": "Histórico",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/historico"
+            },
+            {
+              "t": "Todas las apps",
+              "url": "https://aresstore-seller-hub.vercel.app/"
+            }
+          ]
+        },
+        {
+          "id": "seller-dinero",
+          "nombre": "Dinero",
+          "descripcion": "Rentabilidad por producto y tesorería a 90 días.",
+          "sector": "Seller · Dinero",
+          "estado": "activo",
+          "color": "#E8760A",
+          "emoji": "💶",
+          "url": "https://aresstore-seller-hub.vercel.app/#gestion/rentabilidad",
+          "area": "seller",
+          "enlaces": [
+            {
+              "t": "Tesorería",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/tesoreria"
+            }
+          ]
+        },
+        {
+          "id": "seller-producto",
+          "nombre": "Producto",
+          "descripcion": "Catálogo, inventario y compras a proveedor.",
+          "sector": "Seller · Producto",
+          "estado": "activo",
+          "color": "#E8760A",
+          "emoji": "📦",
+          "url": "https://aresstore-seller-hub.vercel.app/#gestion/catalogo",
+          "area": "seller",
+          "enlaces": [
+            {
+              "t": "Inventario",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/inventario"
+            },
+            {
+              "t": "Compras",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/compras"
+            }
+          ]
+        },
+        {
+          "id": "seller-demanda",
+          "nombre": "Demanda",
+          "descripcion": "Publicidad, validación de producto nuevo y comparador de países.",
+          "sector": "Seller · Demanda",
+          "estado": "activo",
+          "color": "#E8760A",
+          "emoji": "📈",
+          "url": "https://aresstore-seller-hub.vercel.app/#gestion/publicidad",
+          "area": "seller",
+          "enlaces": [
+            {
+              "t": "Validar producto",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/calculadora"
+            },
+            {
+              "t": "Comparador de países",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/paises"
+            }
+          ]
+        },
+        {
+          "id": "seller-riesgo",
+          "nombre": "Cumplimiento",
+          "descripcion": "IVA y envases (EPR) por país, con sus vencimientos.",
+          "sector": "Seller · Riesgo",
+          "estado": "activo",
+          "color": "#E8760A",
+          "emoji": "⚑",
+          "url": "https://aresstore-seller-hub.vercel.app/#gestion/cumplimiento",
+          "area": "seller"
+        },
+        {
+          "id": "seller-referencia",
+          "nombre": "Referencia del Seller",
+          "descripcion": "Guía de Amazon 2026, auditoría del modelo y cómo está montada la herramienta.",
+          "sector": "Seller · Referencia",
+          "estado": "activo",
+          "color": "#E8760A",
+          "emoji": "📘",
+          "url": "https://aresstore-seller-hub.vercel.app/#gestion/diagnostico",
+          "area": "seller",
+          "enlaces": [
+            {
+              "t": "Auditoría del modelo",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/auditoria"
+            },
+            {
+              "t": "Cómo está montado",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/acerca"
+            }
+          ]
+        },
+        {
+          "id": "seller-central",
+          "nombre": "Seller Central",
+          "descripcion": "Cuenta de vendedor de Amazon España: pedidos, ofertas, publicidad e informes.",
+          "sector": "Amazon",
+          "estado": "activo",
+          "color": "#232F3E",
+          "emoji": "🅰️",
+          "url": "https://sellercentral.amazon.es/home",
+          "area": "seller",
+          "enlaces": [
+            {
+              "t": "Publicidad",
+              "url": "https://advertising.amazon.es/"
+            }
+          ]
+        },
+        {
+          "id": "seller-avisos",
+          "nombre": "Avisos del Seller en «Te necesita»",
+          "descripcion": "Que lo que los agentes del seller dejen pendiente de tu OK aparezca en la bandeja del Hub, sin traer datos del seller.",
+          "sector": "Seller · Integración",
+          "estado": "proximamente",
+          "color": "#E8760A",
+          "emoji": "🔔",
+          "url": "",
+          "area": "seller"
+        }
+      ]
     }
   ],
   "areas": [
@@ -617,6 +770,12 @@
       "id": "dirigir",
       "nombre": "Dirigir y administrar",
       "descripcion": "ERP, correo, agenda y documentos"
+    },
+    {
+      "id": "seller",
+      "nombre": "Aresstore Seller Hub",
+      "descripcion": "El negocio de Amazon, con sus datos aparte",
+      "color": "#E8760A"
     },
     {
       "id": "lab",

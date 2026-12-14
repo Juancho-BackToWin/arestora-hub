@@ -4,6 +4,15 @@
 
 ## Última actualización: 14/12/2026
 
+### Hecho el 14/12/2026 · v5.3 · Sección «Aresstore Seller Hub»
+- Juancho decide agrupar el Seller dentro del Hub. Cambia la regla 6 del maestro (antes: «Seller no entra»).
+- Área nueva `seller` y espacio `aresstore-seller` en el catálogo: Panel del Seller Hub (con Datos, Histórico y Todas las apps), Dinero (Rentabilidad, Tesorería), Producto (Catálogo, Inventario, Compras), Demanda (Publicidad, Validar producto, Comparador de países), Cumplimiento, Referencia (Guía 2026, Auditoría, Cómo está montado) y Seller Central. Cada enlace abre su pantalla directamente.
+- En el repositorio `aresstore-seller-hub`: la dirección `#gestion/<vista>` abre esa pantalla y la recuerda al recargar; enlace «‹ Arestora Hub» en su portada.
+- Sin datos del seller en el Hub ni en este repositorio.
+
+### Siguiente en el Seller
+- **F15 · avisos del Seller en «Te necesita»:** que los agentes publiquen un panel `seller` (solo texto de lo pendiente) en `hub_paneles` de `captacion-arestora`. Cruza dos proyectos de Supabase, así que va en una tarea aparte.
+
 ### Hecho el 14/12/2026 · Comunicación interna y equipo
 - **Herramienta nueva** en «Dirigir y administrar» (espacio Dirección Arestora): `public/comunicacion.html`, solo administradores.
   - **Vídeos:** biblioteca por colección (Charla de fin de año 2026, Navidad 2026, Recursos Humanos…) y por grupo de destinatarios (Equipo, Consultores homologados, Delegados u otros). Subida de vídeo y subtítulos desde el propio panel.

@@ -14,5 +14,6 @@ Lo esencial:
   nombre de caché en `public/sw.js`.
 - Prueba en móvil y escritorio antes de fusionar. Juancho autorizó fusionar en `main` para este
   repositorio; después comprueba https://arestora-hub.vercel.app.
-- Seller (Amazon) es un negocio aparte: no entra en el Hub.
+- Aresstore Seller Hub (Amazon) tiene su sección propia en el Hub desde el 14/12/2026: el Hub enlaza
+  sus pantallas (`#gestion/<vista>`), pero no copia sus datos ni lee sus tablas de `gestion-arestora`.
 - Preguntas siempre con «¿…?».

@@ -1,6 +1,6 @@
 # ARESTORA HUB · Prompt maestro
 
-> Versión 1.0 · 01/12/2026 · Propietario: Juancho (Grupo Arestora)
+> Versión 1.1 · 14/12/2026 (1.0 del 01/12/2026) · Propietario: Juancho (Grupo Arestora)
 > Fuente única del plan del Hub. Cualquier sesión (chat, Cowork o Code) lo lee entero antes de
 > tocar nada, y después `docs/ESTADO.md` para saber por dónde va.
 > Este repositorio es **público**: aquí no se escriben datos de clientes, importes de facturación,
@@ -22,11 +22,15 @@ de dirección**. Dirección: https://arestora-hub.vercel.app
 2. **Cómo va.** Pocas cifras del negocio, con su fuente. Si una cifra aún no está conectada, se dice
    «pendiente de conectar»; nunca se inventa.
 3. **Herramientas.** Solo las que funcionan, agrupadas por lo que vas a hacer: Vender y captar,
-   Entregar a clientes, Marca y web, Dirigir y administrar, Laboratorio.
+   Entregar a clientes, Marca y web, Dirigir y administrar, Aresstore Seller Hub, Laboratorio.
 4. **Hoja de ruta** (pestaña aparte). Lo que está en proceso, en prototipo, próximamente o en idea.
 
-**Fuera del Hub.** Seller (Amazon) es otro negocio con su propio panel. El Hub solo lo menciona en
-el pie. No se mezclan datos, cuentas ni tareas.
+**Aresstore Seller Hub dentro del Hub** (decisión de Juancho, 14/12/2026). El negocio de Amazon
+tiene su propia sección, «Aresstore Seller Hub», con una tarjeta por bloque de la aplicación
+(Panel, Dinero, Producto, Demanda, Cumplimiento, Referencia) más Seller Central. Cada enlace abre
+directamente su pantalla en https://aresstore-seller-hub.vercel.app (`#gestion/<vista>`). Lo que
+se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y en su Supabase
+(`gestion-arestora`, tablas `amz_*`), y sus cuentas no se mezclan con las del Hub.
 
 ---
 
@@ -64,7 +68,10 @@ en `pintarCifras()`.
    como mucho, muestra recuentos.
 5. **Cifras con fuente o no hay cifra.** Cada número de «Cómo va» dice de dónde sale; si falta, se
    muestra «pendiente de conectar».
-6. **Seller (Amazon) no entra** en el Hub más allá del pie.
+6. **Aresstore Seller Hub entra como sección propia** (área `seller`, espacio `aresstore-seller`).
+   El Hub enlaza sus pantallas; no copia sus datos ni lee sus tablas. Si algún día se quieren sus
+   avisos en «Te necesita», se hace como cualquier fuente: el seller publica un panel `seller` en
+   `hub_paneles` con solo el texto de lo pendiente (sin importes ni datos de compradores).
 7. **Marca:** sin ®. Los cinco sellos de Arestora Seguro: Deporte Seguro, Fitness Seguro, Educa
    Seguro, Concello Seguro y Menores Seguros. El plan de esos sellos lo manda su propio maestro
    (`backtowin-chatbot/docs/arestora-seguro/`), no este.
@@ -93,6 +100,8 @@ en `pintarCifras()`.
 | F11 | Estado de las webs: caídas, copias de seguridad y formularios que dejan de llegar a Odoo | Fase 4 |
 | F12 | Control de proyectos (PAMEE y formación) como herramienta propia, enlazada desde el Hub | Fase 5 · proyecto aparte |
 | F13 | Notificación al móvil cuando entra algo nuevo en «Te necesita» | Fase 4 |
+| F14 | Sección «Aresstore Seller Hub» con enlace directo a cada pantalla del Seller Hub y a Seller Central | Hecha (v5.3) |
+| F15 | Avisos del Seller en «Te necesita» (panel `seller`, solo texto de lo pendiente) | Próximamente |
 
 ---
 
@@ -141,8 +150,9 @@ Lee entero docs/HUB_MAESTRO.md y docs/ESTADO.md del repositorio
 Juancho-BackToWin/arestora-hub. Son la fuente única: no propongas nada que los contradiga; si
 ves una discrepancia, dila en una frase y adapta la propuesta.
 
-Objetivo: que el Hub sea el sitio donde Juancho se entera de todo lo de Grupo Arestora (salvo
-Seller, que va aparte) y desde el que salta a cada herramienta, sin pisar nada de lo que existe.
+Objetivo: que el Hub sea el sitio donde Juancho se entera de todo lo de Grupo Arestora (Aresstore
+Seller Hub incluido, como sección propia y sin mezclar sus datos) y desde el que salta a cada
+herramienta, sin pisar nada de lo que existe.
 
 Trabaja tú de principio a fin: elige el orden, ejecuta, prueba en móvil y escritorio, fusiona en
 main y comprueba la web publicada en https://arestora-hub.vercel.app. Solo te paras ante lo que
