@@ -5,18 +5,32 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const FLOR = (cls = "", estilo = "") => `<div class="flor ${cls}" style="${estilo}"><svg viewBox="0 0 1488 1280"><path fill-rule="evenodd" fill="currentColor" d="${window.FLOR_PATH}"/></svg></div>`;
   const APROBADO = 0.8, COMPLETA = 0.9;
-  const GENERALES = () => K.documentosGenerales || [];
+  const GENERALES = () => (K.documentosGenerales || []).filter(d => !(d.soloMatriz && esRed()));
   const CARTA = () => (K.bienvenida && K.bienvenida.publicada) ? K.bienvenida : null;
   const cartaPendiente = () => CARTA() && perfil.rol === "persona" && !(prog.vistas.BIENVENIDA || {}).completada;
 
   let perfil = null, prog = null;
+  let consulta = null; // itinerario que un administrador está consultando sin ser el suyo
   const app = $("#app");
 
   /* ---------- Utilidades de contenido ---------- */
-  const bloquesDe = p => K.bloques.filter(b => (p.itinerarios || ["comun"]).includes(b.itinerario));
+  // Un bloque puede servir a varios itinerarios (itinerarios: [...]) y una cápsula puede reutilizar otra ({ ref: "C16" }).
+  (function resolverReferencias() {
+    const orig = {}; K.bloques.forEach(b => b.capsulas.forEach(c => { if (!c.ref) orig[c.id] = c; }));
+    K.bloques.forEach(b => { b.capsulas = b.capsulas.map(c => c.ref ? orig[c.ref] : c).filter(Boolean); });
+  })();
+  const itsDeBloque = b => b.itinerarios || [b.itinerario];
+  const bloquesDeIt = it => K.bloques.filter(b => itsDeBloque(b).includes(it));
+  const bloquesDe = p => K.bloques.filter(b => itsDeBloque(b).some(it => (p.itinerarios || ["comun"]).includes(it)));
   const capsDe = p => bloquesDe(p).flatMap(b => b.capsulas.map(c => ({ ...c, bloque: b })));
   const publicadas = caps => caps.filter(c => c.estado === "publicada");
-  const buscarCap = id => { for (const b of K.bloques) for (const c of b.capsulas) if (c.id === id) return { ...c, bloque: b }; return null; };
+  const buscarEn = (bls, id) => { for (const b of bls) for (const c of b.capsulas) if (c.id === id) return { ...c, bloque: b }; return null; };
+  const buscarCap = id => buscarEn(consulta ? bloquesDeIt(consulta) : [], id) || buscarEn(perfil ? bloquesDe(perfil) : [], id) || buscarEn(K.bloques, id);
+  // Bloques que se están viendo: los propios o, si un administrador consulta otro itinerario, los de ese itinerario
+  const bloquesVer = () => consulta ? bloquesDeIt(consulta) : bloquesDe(perfil);
+  const cuentaParaMi = id => !!buscarEn(bloquesDe(perfil), id); // en consulta, lo que no es de tu itinerario no se guarda
+  const esRed = (p = perfil) => !!p && (p.tipo || "matriz") !== "matriz";
+  const TIPOS = { matriz: "Equipo de matriz", delegado: "Delegado/a", consultor: "Consultor/a homologado/a" };
   const vista = id => (prog.vistas[id] || {});
   const hecha = id => !!vista(id).completada;
   const esGestor = () => perfil && (perfil.rol === "admin" || perfil.rol === "responsable");
@@ -29,7 +43,7 @@
     return pubs.find(c => vista(c.id).repetir) || pubs.find(c => !hecha(c.id)) || null;
   }
   function estadoTest(it, pr = prog) {
-    const caps = publicadas(K.bloques.filter(b => b.itinerario === it).flatMap(b => b.capsulas));
+    const caps = publicadas(bloquesDeIt(it).flatMap(b => b.capsulas));
     const intentos = pr.intentos.filter(i => i.itinerario === it);
     const aprobado = intentos.some(i => i.aprobado);
     const conv = (pr.conversaciones || []).filter(c => c.itinerario === it);
@@ -45,7 +59,7 @@
 
   /* ---------- Marco ---------- */
   function marco(html, ruta) {
-    const items = [["inicio", "Inicio"], ["recorrido", "Recorrido"], ["organigrama", "Organigrama"], ["documentos", "Documentos"], ["evaluacion", "Evaluación"]];
+    const items = [["inicio", "Inicio"], ["recorrido", "Recorrido"], ["organigrama", "Organigrama"], ["personas", "Personas"], ["documentos", "Documentos"], ["evaluacion", "Evaluación"]];
     if (esGestor()) items.push(["panel", "Panel"]);
     app.innerHTML = `
       <header class="cabecera"><div class="envoltura">
@@ -157,14 +171,19 @@
     const inner = `<span class="num">${esc(c.id)}</span><h3>${esc(c.titulo)}</h3><div class="pie"><span>${esc(c.duracion || "")}</span>${est}</div>`;
     return pub ? `<a class="tarjeta" href="#/c/${c.id}">${inner}</a>` : `<div class="tarjeta bloqueada">${inner}</div>`;
   }
-  function vistaRecorrido(ancla) {
+  function vistaRecorrido(ancla, it) {
+    // Administradores y responsables de matriz: pueden consultar cualquier itinerario sin que cuente en el suyo
+    const puede = esGestor() && !esRed();
+    consulta = puede && it && K.itinerarios[it] && !(perfil.itinerarios || []).includes(it) ? it : null;
+    const pestanas = puede ? `<div class="pestanas">${[["", "Tu recorrido"], ...Object.entries(K.itinerarios).filter(([k]) => !(perfil.itinerarios || []).includes(k)).map(([k, v]) => [k, v.nombre])].map(([k, t]) => `<a href="#/recorrido${k ? "/" + k : ""}" class="${(consulta || "") === k ? "activa" : ""}">${esc(t)}</a>`).join("")}</div>` : "";
     marco(`
       <section class="oscuro sec-compacta" style="position:relative;overflow:hidden">${FLOR("", "width:600px;right:-160px;top:-180px")}
-        <div class="envoltura" style="position:relative"><p class="kicker">Recorrido</p><h1 style="margin-bottom:12px">Bloque a bloque, <span class="acento">en orden.</span></h1>
-        <p style="max-width:620px">Cada cápsula dura entre 1 y 3 minutos. Puedes verlas una a una o seguidas: el progreso se guarda solo.</p></div>
+        <div class="envoltura" style="position:relative"><p class="kicker">Recorrido${consulta ? " · Consulta" : ""}</p><h1 style="margin-bottom:12px">${consulta ? `${esc(K.itinerarios[consulta].nombre)}: <span class="acento">así lo ven.</span>` : `Bloque a bloque, <span class="acento">en orden.</span>`}</h1>
+        <p style="max-width:620px">${consulta ? `Estás consultando el itinerario «${esc(K.itinerarios[consulta].nombre)}» (${esc(K.itinerarios[consulta].descripcion || "")}). Lo que veas aquí no cuenta en tu progreso.` : "Cada cápsula dura entre 1 y 3 minutos. Puedes verlas una a una o seguidas: el progreso se guarda solo."}</p>
+        ${pestanas}</div>
       </section>
       <section class="seccion"><div class="envoltura">
-        ${bloquesDe(perfil).map(b => `
+        ${bloquesVer().map(b => `
           <div class="bloque" id="${b.id}">
             <div class="bloque-cab"><div><p class="kicker">${esc(b.kicker)}</p><h2>${esc(b.titulo)}</h2></div>
               ${publicadas(b.capsulas).length ? `<a class="btn btn-sec" href="#/seguido/${b.id}">Ver el bloque seguido</a>` : ""}</div>
@@ -198,7 +217,7 @@
       if (pct >= guardado + 10 || (!completada && pct >= COMPLETA * 100)) {
         guardado = pct; const fin = pct >= COMPLETA * 100;
         if (fin) completada = true;
-        D.guardarVista(c.id, pct, fin).then(() => { const pv = prog.vistas[c.id] = prog.vistas[c.id] || {}; pv.porcentaje = Math.max(pv.porcentaje || 0, pct); if (fin) { pv.completada = true; pv.repetir = false; opciones.alCompletar && opciones.alCompletar(); } }).catch(() => {});
+        (cuentaParaMi(c.id) ? D.guardarVista(c.id, pct, fin) : Promise.resolve()).then(() => { const pv = prog.vistas[c.id] = prog.vistas[c.id] || {}; pv.porcentaje = Math.max(pv.porcentaje || 0, pct); if (fin) { pv.completada = true; pv.repetir = false; opciones.alCompletar && opciones.alCompletar(); } }).catch(() => {});
       }
     });
     if (opciones.alTerminar) v.addEventListener("ended", opciones.alTerminar);
@@ -243,8 +262,13 @@
   /* ---------- Cápsula ---------- */
   async function vistaCapsula(id) {
     const c = buscarCap(id);
-    if (!c || !bloquesDe(perfil).some(b => b.id === c.bloque.id)) return vistaNoEncontrada();
-    const caps = capsDe(perfil), idx = caps.findIndex(x => x.id === id), ant = caps[idx - 1], sig = caps[idx + 1];
+    if (!c) return vistaNoEncontrada();
+    if (!bloquesVer().some(b => b.id === c.bloque.id)) {
+      if (bloquesDe(perfil).some(b => b.id === c.bloque.id)) { consulta = null; return vistaCapsula(id); }
+      if (esGestor() && !esRed()) { consulta = itsDeBloque(c.bloque)[0]; return vistaCapsula(id); }
+      return vistaNoEncontrada();
+    }
+    const caps = bloquesVer().flatMap(b => b.capsulas.map(x => ({ ...x, bloque: b }))), idx = caps.findIndex(x => x.id === id), ant = caps[idx - 1], sig = caps[idx + 1];
     const qs = (c.preguntas || []).map(q => ({ ...q, orden: mezclar(q.o.map((_, i) => i)) }));
     const ae = prog.autoeval[c.id];
     marco(`
@@ -289,7 +313,7 @@
       const raiz = $("#ae");
       if (!todasRespondidas(raiz, qs.length, "ae")) { $("#aer").innerHTML = `<p class="error" style="margin-top:14px">Responde todas las preguntas.</p>`; return; }
       const r = corregir(raiz, qs, "ae"); b.disabled = true;
-      await D.guardarAutoeval(c.id, r.aciertos, r.total, r.resp).catch(() => {});
+      if (cuentaParaMi(c.id)) await D.guardarAutoeval(c.id, r.aciertos, r.total, r.resp).catch(() => {});
       prog.autoeval[c.id] = { aciertos: r.aciertos, total: r.total, fecha: new Date().toISOString() };
       const bien = r.aciertos / r.total >= APROBADO;
       $("#aer").innerHTML = `<div class="resultado ${bien ? "ok" : "ko"} aparece"><div class="cifra">${r.aciertos}/${r.total}</div>
@@ -300,7 +324,7 @@
 
   /* ---------- Todo seguido ---------- */
   async function vistaSeguido(que) {
-    const bloques = que === "todo" ? bloquesDe(perfil) : bloquesDe(perfil).filter(b => b.id === que);
+    const bloques = que === "todo" ? bloquesVer() : bloquesVer().filter(b => b.id === que);
     if (!bloques.length) return vistaNoEncontrada();
     const caps = bloques.flatMap(b => b.capsulas.map(c => ({ ...c, bloque: b })));
     const pubs = publicadas(caps);
@@ -531,7 +555,7 @@
     const orden = { "Conversación pendiente": 0, "Repasando tras suspender": 1, "Test pendiente": 2, "Viendo cápsulas": 3, "Sin empezar": 4, "Completado": 5, "Acceso desactivado": 6 };
     lista.sort((a, b) => (orden[a.s.estado] - orden[b.s.estado]) || String(b.s.ultima || "").localeCompare(String(a.s.ultima || "")));
     const filas = lista.map(({ perfil: p, s }) => `<tr>
-        <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(p.rol)}</div></td>
+        <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(esRed(p) ? TIPOS[p.tipo] : p.rol)}</div></td>
         <td><div class="mini"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${s.vistas.length}/${s.caps.length} cápsulas</div></td>
         <td><span class="estado ${s.clase}">${esc(s.estado)}</span><div style="font-size:12px;color:var(--gris);margin-top:6px;max-width:300px">${esc(s.falta)}</div></td>
         <td style="font-size:13px">${s.ests.map((x, i) => `${esc(x.nombre)}: ${x.e.aprobado ? "<b>aprobado</b>" : x.e.intentos.length ? `${x.e.intentos.length} intento${x.e.intentos.length > 1 ? "s" : ""}, mejor ${s.mejor[i]} %` : "sin hacer"}`).join("<br>")}</td>
@@ -557,8 +581,10 @@
         <label>Nombre y apellidos<input type="text" name="nombre" required></label>
         <label>Usuario (se entra con él o con el correo)<input type="text" name="usuario" placeholder="nombre o correo completo" required></label>
         <label>Contraseña<span style="display:flex;gap:8px"><input type="text" name="clave" minlength="8" required style="flex:1"><button class="btn btn-sec" type="button" id="gen" style="padding:8px 12px;font-size:13px">Generar</button></span></label>
-        <label>Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable de acogida</option>${perfil.rol === "admin" ? `<option value="admin">Administrador</option>` : ""}</select></label>
-        <label>Itinerarios<span class="checks"><label><input type="checkbox" name="it" value="comun" checked> Tronco común</label><label><input type="checkbox" name="it" value="seleccion"> Selección</label></span></label>
+        <label>Tipo de acceso<select name="tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+        <label class="solo-matriz">Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable de acogida</option>${perfil.rol === "admin" ? `<option value="admin">Administrador</option>` : ""}</select></label>
+        <label class="solo-matriz">Itinerarios<span class="checks">${Object.entries(K.itinerarios).filter(([k]) => k !== "red").map(([k, v]) => `<label><input type="checkbox" name="it" value="${k}" ${k === "comun" ? "checked" : ""}> ${esc(v.nombre)}</label>`).join("")}</span></label>
+        <p class="solo-red" style="grid-column:1/-1;margin:0;font-size:14px;color:var(--gris)">Recibe el itinerario «${esc((K.itinerarios.red || {}).nombre || "Red")}»: el tronco común de la red y su bloque propio. Como usuario puedes usar su correo completo.</p>
         <div style="display:flex;align-items:end"><button class="btn btn-pri" type="submit">Dar de alta</button></div>
         <div class="error" id="ae" style="grid-column:1/-1"></div>
       </form><div id="cred"></div>`;
@@ -574,9 +600,12 @@
     });
     const f = $("#alta");
     $("#gen").onclick = () => { f.clave.value = claveAlAzar(); };
+    const verTipo = () => { const red = f.tipo.value !== "matriz"; f.querySelectorAll(".solo-matriz").forEach(e => e.classList.toggle("oculto", red)); f.querySelectorAll(".solo-red").forEach(e => e.classList.toggle("oculto", !red)); };
+    f.tipo.onchange = verTipo; verTipo();
     f.onsubmit = async ev => {
       ev.preventDefault(); const fd = new FormData(f); $("#ae").textContent = "";
-      const datos = { nombre: fd.get("nombre"), usuario: fd.get("usuario"), clave: fd.get("clave"), rol: fd.get("rol"), itinerarios: fd.getAll("it") };
+      const tipo = fd.get("tipo") || "matriz";
+      const datos = { nombre: fd.get("nombre"), usuario: fd.get("usuario"), clave: fd.get("clave"), tipo, rol: tipo === "matriz" ? fd.get("rol") : "persona", itinerarios: tipo === "matriz" ? fd.getAll("it") : ["red"] };
       if (!datos.itinerarios.length) { $("#ae").textContent = "Marca al menos un itinerario."; return; }
       const b = f.querySelector('button[type=submit]'); b.disabled = true;
       try {
@@ -594,7 +623,7 @@
     const av = pr.autovaloracion;
     const puedeGestionar = p.id !== perfil.id && (p.rol !== "admin" || perfil.rol === "admin");
     const dato = (t, v, sub) => `<div class="tarjeta" style="min-height:0"><span class="num">${esc(t)}</span><h3 style="margin:6px 0 0">${v}</h3>${sub ? `<p style="margin:6px 0 0;font-size:13px;color:var(--gris)">${sub}</p>` : ""}</div>`;
-    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(p.rol)} · ${esc((p.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" + "))}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Usuario: ${esc(p.usuario || "")} · Alta: ${fecha(p.alta)}</p></div></section>
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(esRed(p) ? TIPOS[p.tipo] : p.rol)} · ${esc((p.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" + "))}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Usuario: ${esc(p.usuario || "")} · Alta: ${fecha(p.alta)}</p></div></section>
       <section class="seccion"><div class="envoltura">
         <div class="rejilla" style="margin-bottom:34px">
           ${dato("ESTADO", `<span class="estado ${s.clase}" style="font-size:14px">${esc(s.estado)}</span>`, esc(s.falta))}
@@ -648,6 +677,139 @@
 
   function vistaNoEncontrada() { marco(`<section class="seccion"><div class="envoltura"><h2>No encontramos esta página.</h2><a class="btn btn-pri" href="#/inicio">Volver al inicio</a></div></section>`, ""); }
 
+  /* ---------- Personas: fichas del equipo, delegados y consultores ---------- */
+  // Quién ve qué lo decide la base de datos: la red solo recibe las fichas del equipo de matriz.
+  const GRUPOS = { matriz: "Equipo", delegado: "Delegados", consultor: "Consultores homologados" };
+  const AREAS = ["Dirección", "Selección", "PAMEE y consultoría", "Formación", "AMS", "Arestora Seguro®", "Back to Win", "Peritaje", "Administración", "Comercial y marketing"];
+  let fichasCache = null, filtroGrupo = "", filtroTexto = "";
+  async function fotoDe(f) { if (!f.foto) return ""; try { return await D.urlFoto(f.foto); } catch (e) { return ""; } }
+  const iniciales = n => String(n || "").split(" ").filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+  function tarjetaFicha(f, i) {
+    return `<button class="ficha" data-ficha="${i}">
+      <span class="ficha-foto" data-foto="${i}"><span>${esc(iniciales(f.nombre))}</span></span>
+      <span class="ficha-txt"><b>${esc(f.nombre)}</b><span>${esc(f.cargo || "")}</span>
+        <span class="ficha-chips">${f.grupo !== "matriz" ? `<i>${esc(TIPOS[f.grupo])}</i>` : ""}${(f.areas || []).slice(0, 2).map(a => `<i>${esc(a)}</i>`).join("")}${f.zona ? `<i>${esc(f.zona)}</i>` : ""}</span>
+        ${!f.publicada ? `<span class="estado repetir" style="margin-top:8px;align-self:flex-start">Borrador · no visible</span>` : ""}</span></button>`;
+  }
+  async function vistaPersonas() {
+    const admin = perfil.rol === "admin" && !esRed();
+    marco(`
+      <section class="oscuro sec-compacta" style="position:relative;overflow:hidden">${FLOR("", "width:600px;right:-160px;top:-180px")}
+        <div class="envoltura" style="position:relative"><p class="kicker">Personas</p><h1 style="margin-bottom:12px">Con quién vas a <span class="acento">trabajar.</span></h1>
+        <p style="max-width:640px">${esRed() ? "El equipo de la oficina: qué hace cada persona y para qué puedes acudir a ella." : "Quién es quién en la oficina, en la red de delegaciones y entre los consultores homologados, y para qué acudir a cada persona."}</p></div>
+      </section>
+      <section class="seccion"><div class="envoltura">
+        <div class="filtros">
+          ${esRed() ? "" : `<div class="pestanas claro">${[["", "Todas"], ...Object.entries(GRUPOS)].map(([k, t]) => `<a href="#" data-grupo="${k}" class="${filtroGrupo === k ? "activa" : ""}">${esc(t)}</a>`).join("")}</div>`}
+          <input type="search" id="buscar" placeholder="Buscar por nombre, área o zona" value="${esc(filtroTexto)}">
+          ${admin ? `<button class="btn btn-pri" id="nueva" style="padding:10px 18px;font-size:14px">Añadir ficha</button>` : ""}
+        </div>
+        <div id="fichas"><p>Cargando…</p></div>
+      </div></section>
+      <div class="modal oculto" id="modal"><div class="modal-caja" role="dialog" aria-modal="true"><button class="modal-x" id="cerrar" aria-label="Cerrar">×</button><div id="modal-c"></div></div></div>`, "personas");
+    try { fichasCache = await D.fichas(); } catch (e) { $("#fichas").innerHTML = `<p class="error">No se pudieron cargar las fichas.</p>`; return; }
+    const pintar = () => {
+      const t = filtroTexto.trim().toLowerCase();
+      const lista = fichasCache.map((f, i) => ({ f, i })).filter(({ f }) => (!filtroGrupo || f.grupo === filtroGrupo) && (!t || [f.nombre, f.cargo, f.zona, ...(f.areas || [])].join(" ").toLowerCase().includes(t)));
+      if (!fichasCache.length) { $("#fichas").innerHTML = `<div class="nada">Las fichas se están preparando. Muy pronto podrás ver aquí a cada persona.</div>`; return; }
+      const porGrupo = Object.keys(GRUPOS).map(g => ({ g, items: lista.filter(x => x.f.grupo === g) })).filter(x => x.items.length);
+      $("#fichas").innerHTML = porGrupo.length ? porGrupo.map(({ g, items }) => `<p class="kicker" style="margin-top:8px">${esc(GRUPOS[g])} · ${items.length}</p><div class="fichas">${items.map(({ f, i }) => tarjetaFicha(f, i)).join("")}</div>`).join("") : `<div class="nada">No hay nadie que coincida con la búsqueda.</div>`;
+      document.querySelectorAll("[data-foto]").forEach(async el => { const u = await fotoDe(fichasCache[el.dataset.foto]); if (u) el.innerHTML = `<img src="${esc(u)}" alt="" loading="lazy">`; });
+      document.querySelectorAll("[data-ficha]").forEach(b => b.onclick = () => abrirFicha(Number(b.dataset.ficha)));
+    };
+    pintar();
+    document.querySelectorAll("[data-grupo]").forEach(a => a.onclick = e => { e.preventDefault(); filtroGrupo = a.dataset.grupo; document.querySelectorAll("[data-grupo]").forEach(x => x.classList.toggle("activa", x === a)); pintar(); });
+    $("#buscar").oninput = e => { filtroTexto = e.target.value; pintar(); };
+    $("#cerrar").onclick = cerrarModal; $("#modal").onclick = e => { if (e.target.id === "modal") cerrarModal(); };
+    document.onkeydown = e => { if (e.key === "Escape") cerrarModal(); };
+    if ($("#nueva")) $("#nueva").onclick = () => editarFicha(null);
+  }
+  function abrirModal(html) { $("#modal-c").innerHTML = html; $("#modal").classList.remove("oculto"); document.body.style.overflow = "hidden"; }
+  function cerrarModal() { const m = $("#modal"); if (m) m.classList.add("oculto"); document.body.style.overflow = ""; }
+  async function abrirFicha(i) {
+    const f = fichasCache[i], admin = perfil.rol === "admin" && !esRed();
+    const sec = (t, h) => h ? `<p class="kicker" style="margin:22px 0 8px">${t}</p>${h}` : "";
+    abrirModal(`<div class="ficha-det">
+      <div class="ficha-det-foto" id="detfoto"><span>${esc(iniciales(f.nombre))}</span></div>
+      <div><p class="kicker" style="margin-bottom:6px">${esc(TIPOS[f.grupo])}${f.desde ? ` · Desde ${esc(f.desde)}` : ""}</p>
+        <h2 style="margin:0 0 4px">${esc(f.nombre)}</h2><p style="margin:0;color:var(--gris);font-weight:500">${esc(f.cargo || "")}</p>
+        <div class="ficha-chips" style="margin-top:10px">${(f.areas || []).map(a => `<i>${esc(a)}</i>`).join("")}${f.zona ? `<i>${esc(f.zona)}</i>` : ""}</div>
+        ${f.correo ? `<p style="margin:12px 0 0"><a href="mailto:${esc(f.correo)}">${esc(f.correo)}</a></p>` : ""}</div></div>
+      ${f.cv ? `<p style="font-size:16px;margin:22px 0 0">${esc(f.cv)}</p>` : ""}
+      ${sec("Funciones en Arestora", (f.funciones || []).length ? `<ul class="claves">${f.funciones.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")}
+      ${sec("Formación", f.formacion ? `<p style="margin:0">${esc(f.formacion)}</p>` : "")}
+      ${sec("Trayectoria", (f.trayectoria || []).length ? `<ul style="margin:0;padding-left:18px">${f.trayectoria.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "")}
+      ${sec("Idiomas", f.idiomas ? `<p style="margin:0">${esc(f.idiomas)}</p>` : "")}
+      ${f.pregunta_por ? `<div class="pregunta-por"><b>Pregúntale por</b>${esc(f.pregunta_por)}</div>` : ""}
+      ${admin ? `<div style="margin-top:24px"><button class="btn btn-sec" id="editar">Editar ficha</button></div>` : ""}`);
+    const u = await fotoDe(f); if (u && $("#detfoto")) $("#detfoto").innerHTML = `<img src="${esc(u)}" alt="${esc(f.nombre)}">`;
+    if ($("#editar")) $("#editar").onclick = () => editarFicha(i);
+  }
+  function editarFicha(i) {
+    const f = i == null ? { grupo: "matriz", areas: [], funciones: [], trayectoria: [], publicada: false, orden: 100 } : fichasCache[i];
+    const lineas = a => esc((a || []).join("\n"));
+    abrirModal(`<p class="kicker">${i == null ? "Nueva ficha" : "Editar ficha"}</p><h2 style="margin:0 0 18px">${esc(f.nombre || "Persona")}</h2>
+      <form class="formu" id="ff" style="grid-template-columns:1fr 1fr;padding:0;background:none">
+        <label>Nombre y apellidos<input name="nombre" required value="${esc(f.nombre || "")}"></label>
+        <label>Grupo<select name="grupo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${f.grupo === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+        <label>Cargo o papel<input name="cargo" value="${esc(f.cargo || "")}"></label>
+        <label>Zona (delegados y consultores)<input name="zona" value="${esc(f.zona || "")}"></label>
+        <label style="grid-column:1/-1">Áreas<span class="checks">${[...new Set([...AREAS, ...(f.areas || [])])].map(a => `<label><input type="checkbox" name="areas" value="${esc(a)}" ${(f.areas || []).includes(a) ? "checked" : ""}> ${esc(a)}</label>`).join("")}</span></label>
+        <label>En Arestora desde (año)<input name="desde" type="number" min="1990" max="2100" value="${esc(f.desde || "")}"></label>
+        <label>Correo corporativo<input name="correo" type="email" value="${esc(f.correo || "")}"></label>
+        <label style="grid-column:1/-1">CV breve (50 a 80 palabras, en tercera persona)<textarea name="cv" rows="4">${esc(f.cv || "")}</textarea></label>
+        <label>Funciones en Arestora (una por línea)<textarea name="funciones" rows="5">${lineas(f.funciones)}</textarea></label>
+        <label>Trayectoria (un hito por línea)<textarea name="trayectoria" rows="5">${lineas(f.trayectoria)}</textarea></label>
+        <label>Formación<input name="formacion" value="${esc(f.formacion || "")}"></label>
+        <label>Idiomas<input name="idiomas" value="${esc(f.idiomas || "")}"></label>
+        <label style="grid-column:1/-1">Pregúntale por…<input name="pregunta_por" value="${esc(f.pregunta_por || "")}"></label>
+        <label>Foto (vertical; sustituye a la actual)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Orden en la lista (menor, antes)<input name="orden" type="number" value="${esc(f.orden ?? 100)}"></label>
+        <label style="grid-column:1/-1;flex-direction:row;display:flex;gap:10px;align-items:center"><input type="checkbox" name="publicada" ${f.publicada ? "checked" : ""} style="width:auto"> Publicada: con el consentimiento firmado y la ficha revisada por la persona</label>
+        <div style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-pri" type="submit">Guardar</button>${i != null ? `<button class="btn btn-sec" type="button" id="borrar">Borrar ficha</button>` : ""}<span class="error" id="fe"></span></div>
+      </form>`);
+    const form = $("#ff");
+    form.onsubmit = async ev => {
+      ev.preventDefault(); const fd = new FormData(form), b = form.querySelector("button[type=submit]"); b.disabled = true; $("#fe").textContent = "";
+      const lis = k => String(fd.get(k) || "").split("\n").map(x => x.trim()).filter(Boolean);
+      const datos = { id: f.id, grupo: fd.get("grupo"), nombre: String(fd.get("nombre")).trim(), cargo: fd.get("cargo") || null, zona: fd.get("zona") || null, areas: fd.getAll("areas"),
+        desde: fd.get("desde") ? Number(fd.get("desde")) : null, correo: fd.get("correo") || null, cv: fd.get("cv") || null, funciones: lis("funciones"), trayectoria: lis("trayectoria"),
+        formacion: fd.get("formacion") || null, idiomas: fd.get("idiomas") || null, pregunta_por: fd.get("pregunta_por") || null, orden: Number(fd.get("orden") || 100), publicada: !!fd.get("publicada"), foto: f.foto || null };
+      try { await D.guardarFicha(datos, fd.get("foto") && fd.get("foto").size ? fd.get("foto") : null); cerrarModal(); vistaPersonas(); }
+      catch (e) { $("#fe").textContent = e.message || "No se pudo guardar"; b.disabled = false; }
+    };
+    if ($("#borrar")) $("#borrar").onclick = async () => { if (!confirm(`¿Borrar la ficha de ${f.nombre}? No se puede deshacer.`)) return; try { await D.borrarFicha(f); cerrarModal(); vistaPersonas(); } catch (e) { $("#fe").textContent = e.message || "No se pudo borrar"; } };
+  }
+
+  /* ---------- Estilos de las secciones añadidas (red, consulta y personas) ---------- */
+  (function estilosExtra() {
+    const css = `
+.pestanas{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.pestanas a{color:#C9D3E6;text-decoration:none;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #ffffff33}
+.pestanas a.activa{background:var(--acento);color:var(--noche);box-shadow:none}
+.pestanas.claro{margin:0}.pestanas.claro a{color:var(--corp);box-shadow:inset 0 0 0 1.5px var(--claro2);background:#fff}.pestanas.claro a.activa{background:var(--noche);color:#fff}
+.filtros{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:28px}
+.filtros input[type=search]{flex:1;min-width:220px;max-width:360px;border:1.5px solid var(--claro2);border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;background:#fff}
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-bottom:40px}
+.ficha{all:unset;cursor:pointer;background:#fff;border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+.ficha:hover,.ficha:focus-visible{transform:translateY(-3px);box-shadow:0 14px 34px rgba(14,25,47,.10)}
+.ficha-foto{aspect-ratio:4/5;background:var(--profundo);display:grid;place-items:center;color:var(--acento);font-size:38px;font-weight:700;overflow:hidden}
+.ficha-foto img{width:100%;height:100%;object-fit:cover}
+.ficha-txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px}
+.ficha-txt b{font-size:16px;line-height:1.25}.ficha-txt>span{font-size:13px;color:var(--gris)}
+.ficha-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ficha-chips i{font-style:normal;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--claro);color:var(--corp)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(14,25,47,.6);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal-caja{background:var(--claro);border-radius:var(--r);max-width:820px;width:100%;padding:clamp(22px,4vw,40px);position:relative}
+.modal-x{position:absolute;top:12px;right:14px;border:0;background:none;font-size:30px;line-height:1;color:var(--gris)}
+.ficha-det{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center}
+.ficha-det-foto{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--profundo);display:grid;place-items:center;color:var(--acento);font-size:44px;font-weight:700}
+.ficha-det-foto img{width:100%;height:100%;object-fit:cover}
+.pregunta-por{margin-top:24px;background:var(--noche);color:#fff;border-radius:14px;padding:16px 20px}.pregunta-por b{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--acento);margin-bottom:4px}
+@media(max-width:620px){.ficha-det{grid-template-columns:1fr}.ficha-det-foto{max-width:220px}.modal{padding:0}.modal-caja{border-radius:0;min-height:100%}}`;
+    const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  })();
+
   /* ---------- Carta de bienvenida ---------- */
   function vistaBienvenida() {
     const b = CARTA(); if (!b) return vistaNoEncontrada();
@@ -682,10 +844,12 @@
     const [_, r, a] = (location.hash.replace(/^#\/?/, "#/").split("#")[1] || "/inicio").split("/");
     const ancla = (location.hash.split("#")[2] || "");
     try { prog = await D.progreso(); } catch (e) { prog = prog || { vistas: {}, autoeval: {}, intentos: [] }; }
+    if (!["c", "seguido", "recorrido"].includes(r)) consulta = null;
     switch (r) {
+      case "personas": return vistaPersonas();
       case "": case "inicio": return cartaPendiente() ? (location.hash = "#/bienvenida") : vistaInicio();
       case "bienvenida": return vistaBienvenida();
-      case "recorrido": return vistaRecorrido(ancla);
+      case "recorrido": return vistaRecorrido(ancla, a);
       case "c": return vistaCapsula(a);
       case "seguido": return vistaSeguido(a || "todo");
       case "organigrama": return vistaOrganigrama();

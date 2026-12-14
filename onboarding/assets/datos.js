@@ -14,9 +14,10 @@
     const d = {
       usuarios: {
         "nuevo": { id: "u1", clave: "prueba", nombre: "Persona Nueva", usuario: "nuevo", rol: "persona", itinerarios: ["comun", "seleccion"], alta: new Date().toISOString(), activo: true },
-        "responsable": { id: "u0", clave: "prueba", nombre: "Responsable de Prueba", usuario: "responsable", rol: "admin", itinerarios: ["comun"], alta: new Date().toISOString(), activo: true }
+        "responsable": { id: "u0", clave: "prueba", nombre: "Responsable de Prueba", usuario: "responsable", rol: "admin", itinerarios: ["comun"], alta: new Date().toISOString(), activo: true },
+        "red": { id: "u2", clave: "prueba", nombre: "Delegada de Prueba", usuario: "red", rol: "persona", tipo: "delegado", itinerarios: ["red"], alta: new Date().toISOString(), activo: true }
       },
-      sesion: null, progreso: {}
+      sesion: null, progreso: {}, fichas: []
     };
     localStorage.setItem(LS, JSON.stringify(d)); return d;
   }
@@ -76,7 +77,7 @@
     async alta(datos) {
       const d = leerLS(); const usuario = datos.usuario.trim().toLowerCase();
       if (d.usuarios[usuario]) throw new Error("Ese usuario ya existe");
-      d.usuarios[usuario] = { id: "u" + Date.now(), clave: datos.clave, nombre: datos.nombre, usuario, rol: datos.rol, itinerarios: datos.itinerarios, alta: new Date().toISOString(), activo: true };
+      d.usuarios[usuario] = { id: "u" + Date.now(), clave: datos.clave, nombre: datos.nombre, usuario, rol: datos.rol, tipo: datos.tipo || "matriz", itinerarios: datos.itinerarios, alta: new Date().toISOString(), activo: true };
       guardarLS(d);
     },
     async cambiarClave(nueva) {
@@ -89,7 +90,20 @@
     },
     async activar(id, activo) {
       const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === id); if (u) { u.activo = activo; guardarLS(d); }
-    }
+    },
+    async fichas() {
+      const d = leerLS(), yo = Object.values(d.usuarios).find(x => x.id === d.sesion) || {};
+      const red = (yo.tipo || "matriz") !== "matriz", admin = yo.rol === "admin";
+      return (d.fichas || []).filter(f => admin || (f.publicada && (f.grupo === "matriz" || !red))).sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre));
+    },
+    async guardarFicha(f, foto) {
+      const d = leerLS(); d.fichas = d.fichas || [];
+      if (foto) f.foto = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(foto); });
+      if (f.id) d.fichas = d.fichas.map(x => x.id === f.id ? { ...x, ...f } : x); else d.fichas.push({ ...f, id: "f" + Date.now() });
+      guardarLS(d);
+    },
+    async borrarFicha(f) { const d = leerLS(); d.fichas = (d.fichas || []).filter(x => x.id !== f.id); guardarLS(d); },
+    async urlFoto(ruta) { return ruta; }
   };
 
   /* ---------- SUPABASE ---------- */
@@ -190,7 +204,38 @@
       const r = await (await c()).functions.invoke("clave-persona", { body: { id, clave } });
       if (r.error) { let m = "No se pudo cambiar la contraseña"; try { m = (await r.error.context.json()).error || m; } catch (e) {} throw new Error(m); }
     },
-    async activar(id, activo) { ok(await (await c()).rpc("cambiar_acceso", { p_id: id, p_activo: activo })); }
+    async activar(id, activo) { ok(await (await c()).rpc("cambiar_acceso", { p_id: id, p_activo: activo })); },
+    // Fichas de personas. La base de datos decide quién ve cada una (la red solo ve las del equipo de matriz).
+    async fichas() {
+      return ok(await (await c()).from("fichas").select("*").order("orden").order("nombre"));
+    },
+    async guardarFicha(f, foto) {
+      const cl = await c(); const { id, ...datos } = f; datos.actualizado = new Date().toISOString();
+      let fila = id ? ok(await cl.from("fichas").update(datos).eq("id", id).select().single()) : ok(await cl.from("fichas").insert(datos).select().single());
+      // Las fotos de delegados y consultores van en fichas/red/ (la red no puede abrirlas); las del equipo, en fichas/matriz/
+      const carpeta = fila.grupo === "matriz" ? "matriz" : "red";
+      let ruta = fila.foto;
+      if (foto) {
+        const ext = (foto.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z]/g, "") || "jpg";
+        ruta = `fichas/${carpeta}/${fila.id}-${Date.now()}.${ext}`;
+        const r = await cl.storage.from("onboarding").upload(ruta, foto, { upsert: true, contentType: foto.type || "image/jpeg" });
+        if (r.error) throw new Error("La ficha se guardó, pero la foto no se pudo subir");
+        if (fila.foto && fila.foto !== ruta) await cl.storage.from("onboarding").remove([fila.foto]);
+      } else if (ruta && !ruta.startsWith(`fichas/${carpeta}/`)) {
+        const nueva = `fichas/${carpeta}/` + ruta.split("/").pop();
+        const r = await cl.storage.from("onboarding").move(ruta, nueva); if (!r.error) ruta = nueva;
+      }
+      if (ruta !== fila.foto) ok(await cl.from("fichas").update({ foto: ruta }).eq("id", fila.id));
+    },
+    async borrarFicha(f) {
+      const cl = await c();
+      ok(await cl.from("fichas").delete().eq("id", f.id));
+      if (f.foto) await cl.storage.from("onboarding").remove([f.foto]);
+    },
+    async urlFoto(ruta) {
+      const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 60));
+      return d.signedUrl;
+    }
   };
 
   window.Datos = PRUEBA ? prueba : nube;

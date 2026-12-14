@@ -23,3 +23,11 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 ## Felicitación de Navidad (app.js v16, 14/12/2026)
 - Bloque «Navidad 2026» en Inicio, entre la cabecera y «Tu recorrido», con el vídeo 4:5 de la felicitación (servido desde grupoarestora.com/wp-content/uploads/2026/12/).
 - Se oculta solo a partir del 05/01/2027 00:00 (constante `NAVIDAD.hasta` en `app.js`). Después se puede borrar el bloque en la siguiente versión.
+
+## Red Arestora, consulta y Personas (v17, 14/12/2026)
+- Desde v17, `app.js`, `datos.js` y `contenido.js` se sirven desde este repositorio: `public/onboarding-app/vN/` (Vercel). `estilos.css`, `config.js` y `flor-path.js` siguen en Supabase. Para publicar: minificar con esbuild (en `app.js`, cambiar `assets/img/` por la URL pública de `marca/`), copiar a `public/onboarding-app/vN+1/` y cambiar la línea en `public/onboarding.html`.
+- `assets/contenido.js` es ahora una copia exacta del publicado (antes estaba desfasado respecto a v15).
+- Itinerario `red` («Red Arestora», delegados y consultores homologados): bloques B1-B4 compartidos (`itinerarios: ["comun","red"]`) y bloque `BR` con C16 reutilizada (`{ ref: "C16" }`) y las cápsulas propias de la red (R1… en producción). El Manual de Acogida lleva `soloMatriz` y la red no lo ve.
+- `perfiles.tipo`: `matriz`, `delegado` o `consultor`. El alta del Panel pide el tipo; para la red fuerza rol persona e itinerario `red` (también en la función `alta-persona`, v3).
+- Consulta: administradores y responsables de matriz ven en Recorrido una pestaña por cada itinerario que no es suyo; lo que ven ahí no se guarda en su progreso.
+- Personas: tabla `fichas` (RLS: la red solo ve fichas publicadas de matriz; el administrador ve y edita todas, también borradores). Fotos en el bucket privado `onboarding`, en `fichas/matriz/` o `fichas/red/`; la red no puede abrir `fichas/red/`.
