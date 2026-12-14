@@ -4,6 +4,11 @@
 
 ## Última actualización: 14/12/2026
 
+### Hecho el 14/12/2026 · Avisos resueltos que no se quitaban
+- **Problema:** «Esperan tu OK» mostraba avisos ya resueltos por otra vía (p. ej. «Pausar ABS-1», aprobado el 01/12 por «Esperan tu OK» y ejecutado, seguía saliendo 14 días después porque el vigilante lo volvía a copiar).
+- **Base de datos (`captacion-arestora`):** tabla `hub_avisos_cerrados` y disparador `hub_filtrar_avisos` en `hub_paneles`. Al guardar cualquier panel, quita de `esperan_ok` lo cerrado y aparta en `esperan_ok_caducados` lo de más de 14 días (regla de caducidad del 17/11). Función `hub_cerrar_aviso(panel, que, motivo)`, solo administradores.
+- **`tareas.html`:** botón «Ya está resuelto» en cada aviso (pide confirmación; no vuelve aunque una tarea lo republique) y línea con los avisos caducados.
+
 ### Hecho el 14/12/2026 · v5.3 · Sección «Aresstore Seller Hub»
 - Juancho decide agrupar el Seller dentro del Hub. Cambia la regla 6 del maestro (antes: «Seller no entra»).
 - Área nueva `seller` y espacio `aresstore-seller` en el catálogo: Panel del Seller Hub (con Datos, Histórico y Todas las apps), Dinero (Rentabilidad, Tesorería), Producto (Catálogo, Inventario, Compras), Demanda (Publicidad, Validar producto, Comparador de países), Cumplimiento, Referencia (Guía 2026, Auditoría, Cómo está montado) y Seller Central. Cada enlace abre su pantalla directamente.
