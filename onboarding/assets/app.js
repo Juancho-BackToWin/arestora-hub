@@ -214,8 +214,10 @@
       <div class="vacio oculto" id="sinvideo"><strong>Vídeo pendiente de subir</strong>La cápsula ya está creada; falta subir el archivo al almacenamiento privado.</div>`;
     const v = $("video", cont);
     if (c.subtitulos) { D.urlVideo(c.subtitulos).then(u => { const t = $("track", cont); if (t) t.src = u; }).catch(() => {}); }
-    v.addEventListener("error", () => { $("#sinvideo", cont).classList.remove("oculto"); }, true);
-    $("source", v).addEventListener("error", () => { $("#sinvideo", cont).classList.remove("oculto"); });
+    // Si el vídeo aún no está subido, la cápsula sigue funcionando en modo lectura
+    const sinVideo = () => { if (cont.querySelector(".lectura")) return; montarLectura(cont, c, opciones); };
+    v.addEventListener("error", sinVideo, true);
+    $("source", v).addEventListener("error", sinVideo);
     let maxVisto = 0, ultimo = 0, guardado = vista(c.id).porcentaje || 0, completada = !!vista(c.id).completada && !vista(c.id).repetir;
     v.addEventListener("loadedmetadata", () => { if (opciones.saltarEntrada && v.duration > 20) v.currentTime = K.marca.entrada; });
     v.addEventListener("timeupdate", () => {

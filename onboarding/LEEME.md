@@ -48,3 +48,4 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 
 ## Red completa (contenido v21, 15/12/2026)
 - BR con 13 cápsulas propias: R1-R5 y R11 para toda la red, RD1 solo delegados, R6-R10 y R12 solo consultores, más C16. Vídeos de 1:30-2:20 en `/home/claude/red/v2` (definición única en `def.py`: escenas → vídeo y resumen). Hasta subir los vídeos, las cápsulas se ven en modo lectura.
+- v22 (15/12): R1-R12 y RD1 apuntan a `videos/<id>.mp4` y `.vtt`; si el vídeo aún no está subido, la cápsula cae sola al modo lectura.
