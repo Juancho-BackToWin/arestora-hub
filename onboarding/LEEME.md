@@ -39,3 +39,6 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - Consultores (`tipo: consultor`): tras aprobar el test firman el compromiso (`#/compromiso`, vista `COMPROMISO`) y su certificado es el de homologación (`homologacion` en `contenido.js`, con la fórmula para LinkedIn). En el Panel: «Compromiso pendiente» y «Homologado/a».
 - Documentos de la red en `docs/red/` (los sube un admin desde el Panel): Manual-PAMEE-consultores-externos.pdf, Estandarizacion-y-reporte.pdf, Diccionario-PAMEE.pdf.
 - Modo prueba: usuario `consultor` (contraseña «prueba»).
+
+## Ver contraseña (app.js v19, 14/12/2026)
+- Botón «Ver/Ocultar» en todos los campos de contraseña (acceso, Tu cuenta y Panel). La sesión ya queda guardada en cada navegador (`persistSession`, clave `onb-auth`) hasta pulsar «Salir».

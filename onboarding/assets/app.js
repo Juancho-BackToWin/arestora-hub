@@ -899,6 +899,23 @@
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
+  // Botón «Ver» en todos los campos de contraseña (acceso, cuenta y panel): muestra u oculta lo que se escribe.
+  (function verClaves() {
+    const poner = raiz => raiz.querySelectorAll('input[type="password"]:not([data-ver])').forEach(inp => {
+      inp.dataset.ver = "1";
+      const caja = document.createElement("span"); caja.className = "clave-caja";
+      inp.parentNode.insertBefore(caja, inp); caja.appendChild(inp);
+      const b = document.createElement("button"); b.type = "button"; b.className = "clave-ver"; b.textContent = "Ver"; b.setAttribute("aria-label", "Mostrar la contraseña");
+      b.onclick = () => { const v = inp.type === "password"; inp.type = v ? "text" : "password"; b.textContent = v ? "Ocultar" : "Ver"; b.setAttribute("aria-label", v ? "Ocultar la contraseña" : "Mostrar la contraseña"); inp.focus(); };
+      caja.appendChild(b);
+    });
+    new MutationObserver(() => poner(document)).observe(document.documentElement, { childList: true, subtree: true });
+    const st = document.createElement("style");
+    st.textContent = `.clave-caja{position:relative;display:block}.clave-caja input{width:100%;padding-right:84px;box-sizing:border-box}
+.clave-ver{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--claro2,#DCE2EF);color:var(--noche,#0E192F);font:600 12px/1 Poppins,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}`;
+    document.head.appendChild(st);
+  })();
+
   /* ---------- Carta de bienvenida ---------- */
   function vistaBienvenida() {
     const b = CARTA(); if (!b) return vistaNoEncontrada();
