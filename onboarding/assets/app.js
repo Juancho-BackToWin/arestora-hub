@@ -5,7 +5,8 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const FLOR = (cls = "", estilo = "") => `<div class="flor ${cls}" style="${estilo}"><svg viewBox="0 0 1488 1280"><path fill-rule="evenodd" fill="currentColor" d="${window.FLOR_PATH}"/></svg></div>`;
   const APROBADO = 0.8, COMPLETA = 0.9;
-  const GENERALES = () => (K.documentosGenerales || []).filter(d => !(d.soloMatriz && esRed()));
+  // Documentos generales: soloMatriz (la red no los ve) y para: [tipos de la red] (solo esos tipos y los gestores). Con todos=true, la lista completa (Panel).
+  const GENERALES = (todos = false) => (K.documentosGenerales || []).filter(d => todos || (!(d.soloMatriz && esRed()) && (!d.para || (esRed() ? d.para.includes(tipoDe(perfil)) : esGestor()))));
   const CARTA = () => (K.bienvenida && K.bienvenida.publicada) ? K.bienvenida : null;
   const cartaPendiente = () => CARTA() && perfil.rol === "persona" && !(prog.vistas.BIENVENIDA || {}).completada;
 
@@ -21,7 +22,10 @@
   })();
   const itsDeBloque = b => b.itinerarios || [b.itinerario];
   const bloquesDeIt = it => K.bloques.filter(b => itsDeBloque(b).includes(it));
-  const bloquesDe = p => K.bloques.filter(b => itsDeBloque(b).some(it => (p.itinerarios || ["comun"]).includes(it)));
+  // Una cápsula puede ser solo para algunos tipos de la red (para: ["consultor"] o ["delegado"]); la matriz y la consulta las ven todas.
+  const tipoDe = p => (p && p.tipo) || "matriz";
+  const filtrarPara = (b, t) => t === "matriz" ? b : { ...b, capsulas: b.capsulas.filter(c => !c.para || c.para.includes(t)) };
+  const bloquesDe = p => K.bloques.filter(b => itsDeBloque(b).some(it => (p.itinerarios || ["comun"]).includes(it))).map(b => filtrarPara(b, tipoDe(p)));
   const capsDe = p => bloquesDe(p).flatMap(b => b.capsulas.map(c => ({ ...c, bloque: b })));
   const publicadas = caps => caps.filter(c => c.estado === "publicada");
   const buscarEn = (bls, id) => { for (const b of bls) for (const c of b.capsulas) if (c.id === id) return { ...c, bloque: b }; return null; };
@@ -42,8 +46,8 @@
     const pubs = publicadas(capsDe(perfil));
     return pubs.find(c => vista(c.id).repetir) || pubs.find(c => !hecha(c.id)) || null;
   }
-  function estadoTest(it, pr = prog) {
-    const caps = publicadas(bloquesDeIt(it).flatMap(b => b.capsulas));
+  function estadoTest(it, pr = prog, p = perfil) {
+    const caps = publicadas(bloquesDe(p).filter(b => itsDeBloque(b).includes(it)).flatMap(b => b.capsulas));
     const intentos = pr.intentos.filter(i => i.itinerario === it);
     const aprobado = intentos.some(i => i.aprobado);
     const conv = (pr.conversaciones || []).filter(c => c.itinerario === it);
@@ -53,7 +57,11 @@
     const pendientes = caps.filter(c => !(pr.vistas[c.id] || {}).completada);
     return { caps, intentos, aprobado, bloqueado, pendientes, disponible: caps.length > 0 && !pendientes.length && !aprobado && !bloqueado, sinContenido: !caps.length };
   }
-  const certificadoListo = () => (perfil.itinerarios || ["comun"]).every(it => estadoTest(it).aprobado);
+  // Consultores homologados: tras aprobar, firman el compromiso (vista COMPROMISO) y su certificado es el de homologación.
+  const esConsultor = (p = perfil) => tipoDe(p) === "consultor" && !!K.homologacion;
+  const testsAprobados = (p = perfil, pr = prog) => (p.itinerarios || ["comun"]).every(it => estadoTest(it, pr, p).aprobado);
+  const compromisoOk = (p = perfil, pr = prog) => !esConsultor(p) || !!(pr.vistas.COMPROMISO || {}).completada;
+  const certificadoListo = () => testsAprobados() && compromisoOk();
   const fecha = f => f ? new Date(f).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
   const mezclar = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
@@ -198,6 +206,8 @@
     if (c.estado !== "publicada") {
       cont.innerHTML = `<div class="vacio"><strong>${c.estado === "produccion" ? "En producción" : "Próximamente"}</strong>Esta cápsula estará aquí en cuanto se termine.</div>`; return null;
     }
+    if (!c.video) return montarLectura(cont, c, opciones);
+    cont.classList.remove("sin-video");
     let url;
     try { url = await D.urlVideo(c.video); } catch (e) { url = null; }
     cont.innerHTML = `<video controls playsinline preload="metadata" ${opciones.autoplay ? "autoplay" : ""}><source src="${esc(url || "")}" type="video/mp4">${c.subtitulos ? `<track kind="subtitles" srclang="es" label="Español" src="">` : ""}</video>
@@ -222,6 +232,26 @@
     });
     if (opciones.alTerminar) v.addEventListener("ended", opciones.alTerminar);
     return v;
+  }
+
+  // Cápsula publicada sin vídeo todavía: tarjeta de lectura con las claves que se construyen en pantalla; se da por vista al confirmarlo.
+  function montarLectura(cont, c, opciones = {}) {
+    const ya = !!vista(c.id).completada && !vista(c.id).repetir;
+    cont.classList.add("sin-video");
+    cont.innerHTML = `<div class="lectura">${FLOR("", "width:420px;right:-140px;bottom:-160px;opacity:.10")}
+      <p class="kicker">Cápsula ${esc(c.id)} · Vídeo en preparación</p><h2>${esc(c.titulo)}</h2>
+      <ol>${(c.claves || []).map((k, i) => `<li style="transition-delay:${200 + i * 260}ms"><b>${String(i + 1).padStart(2, "0")}</b>${esc(k)}</li>`).join("")}</ol>
+      <p class="nota">Lee el resumen de abajo y, cuando lo tengas, márcala como vista.</p>
+      <button class="btn btn-pri" id="leida">${ya ? "Vista ✓ · Continuar" : "La he leído"}</button></div>`;
+    requestAnimationFrame(() => setTimeout(() => cont.querySelector(".lectura").classList.add("visible"), 60));
+    $("#leida", cont).onclick = async () => {
+      const b = $("#leida", cont); b.disabled = true;
+      if (!ya && cuentaParaMi(c.id)) { try { await D.guardarVista(c.id, 100, true); } catch (e) { b.disabled = false; b.textContent = "No se pudo guardar. Reintenta"; return; } }
+      const pv = prog.vistas[c.id] = prog.vistas[c.id] || {}; pv.porcentaje = 100; pv.completada = true; pv.repetir = false;
+      b.textContent = "Vista ✓"; opciones.alCompletar && opciones.alCompletar(); opciones.alTerminar && opciones.alTerminar();
+      if (!opciones.alTerminar) { const t = document.querySelector("#ae") || document.querySelector(".seccion"); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }
+    };
+    return null;
   }
 
   /* ---------- Infografías ---------- */
@@ -439,7 +469,8 @@
               <div class="pie">${e.disponible ? `<a class="btn btn-pri" href="#/test/${it}">Empezar el test</a>` : e.aprobado ? `<span class="estado hecha">Aprobado ✓</span>` : `<span class="estado ${e.bloqueado ? "repetir" : ""}">${e.bloqueado ? "Bloqueado" : "No disponible"}</span>`}</div></div>`;
           }).join("")}
           <div class="tarjeta"><span class="num">AUTOVALORACIÓN</span><h3>¿Cómo te ves?</h3><p style="margin:0;font-size:15px">${av ? `Enviada el ${fecha(av.fecha)}.` : "Aparte del test: cuéntanos qué tienes claro y qué no."}</p><div class="pie"><a class="btn btn-sec" href="#/autovaloracion">${av ? "Revisar" : "Hacerla"}</a></div></div>
-          <div class="tarjeta"><span class="num">CERTIFICADO</span><h3>Onboarding completado</h3><p style="margin:0;font-size:15px">${certificadoListo() ? "Ya lo tienes." : "Se desbloquea al aprobar todos tus tests."}</p><div class="pie">${certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver certificado</a>` : `<span class="estado">Pendiente</span>`}</div></div>
+          ${esConsultor() ? `<div class="tarjeta ${testsAprobados() && !compromisoOk() ? "destacada" : ""}"><span class="num">COMPROMISO</span><h3>Tu compromiso con el PAMEE</h3><p style="margin:0;font-size:15px">${compromisoOk() ? `Firmado el ${fecha((prog.vistas.COMPROMISO || {}).actualizado)}.` : testsAprobados() ? "Último paso antes de tu homologación." : "Se desbloquea al aprobar el test."}</p><div class="pie">${compromisoOk() ? `<span class="estado hecha">Firmado ✓</span>` : testsAprobados() ? `<a class="btn btn-pri" href="#/compromiso">Leer y firmar</a>` : `<span class="estado">Pendiente</span>`}</div></div>` : ""}
+          <div class="tarjeta"><span class="num">CERTIFICADO</span><h3>${esConsultor() ? "Certificado de homologación" : "Onboarding completado"}</h3><p style="margin:0;font-size:15px">${certificadoListo() ? "Ya lo tienes." : esConsultor() ? "Se desbloquea al aprobar el test y firmar el compromiso." : "Se desbloquea al aprobar todos tus tests."}</p><div class="pie">${certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver certificado</a>` : `<span class="estado">Pendiente</span>`}</div></div>
         </div>
       </div></section>`, "evaluacion");
   }
@@ -466,7 +497,7 @@
       const e2 = estadoTest(it);
       $("#tr").innerHTML = `<div class="resultado ${ok ? "ok" : "ko"} aparece"><div class="cifra">${Math.round(nota * 100)} %</div>
         <p style="margin:.6em 0 1em">${ok ? "Aprobado. Enhorabuena." : e2.bloqueado ? "No has llegado al 80 % por segunda vez. Tu responsable lo verá en su panel: hablad y te desbloqueará el test." : `No has llegado al 80 %. Repasa estas cápsulas y vuelve a intentarlo: ${falladas.join(", ")}.`}</p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap">${ok ? (certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver mi certificado</a>` : `<a class="btn btn-pri" href="#/evaluacion">Volver a la evaluación</a>`) : falladas.length && !e2.bloqueado ? `<a class="btn btn-pri" href="#/c/${falladas[0]}">Repasar ${esc(falladas[0])} →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Volver</a>`}<a class="btn btn-sec" href="#/autovaloracion">Autovaloración</a></div></div>`;
+        <div style="display:flex;gap:12px;flex-wrap:wrap">${ok ? (certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver mi certificado</a>` : testsAprobados() && !compromisoOk() ? `<a class="btn btn-pri" href="#/compromiso">Firmar el compromiso →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Volver a la evaluación</a>`) : falladas.length && !e2.bloqueado ? `<a class="btn btn-pri" href="#/c/${falladas[0]}">Repasar ${esc(falladas[0])} →</a>` : `<a class="btn btn-pri" href="#/evaluacion">Volver</a>`}<a class="btn btn-sec" href="#/autovaloracion">Autovaloración</a></div></div>`;
       window.scrollTo({ top: $("#tr").offsetTop - 90, behavior: "smooth" });
     };
   }
@@ -490,8 +521,33 @@
     };
   }
 
+  function vistaCompromiso() {
+    if (!esConsultor() || !testsAprobados()) return vistaEvaluacion();
+    const h = K.homologacion, hecho = compromisoOk();
+    marco(`
+      <section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/evaluacion">Evaluación</a></div><p class="kicker">Homologación · Último paso</p>
+        <h1 style="margin-bottom:8px">Tu compromiso con <span class="acento">el PAMEE.</span></h1><p style="max-width:640px">Has aprobado. Antes de recibir tu certificado de homologación, lee y firma el compromiso de colaboración.</p></div></section>
+      <section class="seccion"><div class="envoltura" style="max-width:820px"><div class="compromiso">
+        <p class="kicker">Compromiso de colaboración</p>
+        ${h.compromiso.map(t => `<blockquote>${esc(t)}</blockquote>`).join("")}
+        ${hecho ? `<p><span class="estado hecha">Firmado el ${fecha((prog.vistas.COMPROMISO || {}).actualizado)} ✓</span></p><a class="btn btn-pri" href="#/certificado">Ver mi certificado</a>`
+          : `<label style="display:flex;gap:12px;align-items:flex-start;margin:20px 0;font-size:16px"><input type="checkbox" id="acepto" style="width:20px;height:20px;margin-top:3px"> <span>Yo, <b>${esc(perfil.nombre)}</b>, he leído el marco de trabajo del programa PAMEE y firmo este compromiso.</span></label>
+          <button class="btn btn-pri" id="firmar" disabled>Firmar y obtener mi certificado</button> <span id="fe" class="error" style="margin-left:12px"></span>`}
+      </div></div></section>`, "evaluacion");
+    const ch = $("#acepto"), b = $("#firmar");
+    if (!ch) return;
+    ch.onchange = () => { b.disabled = !ch.checked; };
+    b.onclick = async () => {
+      b.disabled = true;
+      try { await D.guardarVista("COMPROMISO", 100, true); } catch (e) { $("#fe").textContent = "No se pudo guardar. Revisa la conexión y reintenta."; b.disabled = false; return; }
+      prog.vistas.COMPROMISO = { completada: true, porcentaje: 100, actualizado: new Date().toISOString() };
+      location.hash = "#/certificado";
+    };
+  }
+
   function vistaCertificado() {
-    if (!certificadoListo()) return vistaEvaluacion();
+    if (!certificadoListo()) return testsAprobados() ? vistaCompromiso() : vistaEvaluacion();
+    if (esConsultor()) return certificadoHomologacion();
     const ap = prog.intentos.filter(i => i.aprobado), ult = ap[ap.length - 1];
     marco(`
       <div class="envoltura"><div class="certificado">${FLOR("claro-flor", "width:560px;right:-180px;bottom:-140px;opacity:.07")}
@@ -505,13 +561,32 @@
       <div class="no-imprimir" style="text-align:center;margin-bottom:40px"><button class="btn btn-pri" onclick="window.print()">Descargar en PDF</button></div></div>`, "evaluacion");
   }
 
+  function certificadoHomologacion() {
+    const h = K.homologacion, f = (prog.vistas.COMPROMISO || {}).actualizado;
+    marco(`
+      <div class="envoltura"><div class="certificado">${FLOR("claro-flor", "width:560px;right:-180px;bottom:-140px;opacity:.07")}
+        <img src="assets/img/logo-color.png" alt="Grupo Arestora" style="height:40px;margin-bottom:56px">
+        <p class="kicker">Certificado de homologación</p><h1>${esc(h.titulo)} <span class="acento">${esc(h.acento)}</span></h1>
+        <p style="margin:26px 0 0;color:var(--gris)">Grupo Arestora certifica que</p>
+        <div class="nombre">${esc(perfil.nombre)}</div>
+        <p style="max-width:600px">${esc(h.texto)}</p>
+        <ul class="claves" style="max-width:600px">${h.capacidades.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div class="firma"><div><b>Juancho Armental</b>Director Técnico · Grupo Arestora</div><div style="text-align:right"><b>${fecha(f)}</b>Boiro</div></div>
+      </div>
+      <div class="no-imprimir" style="max-width:820px;margin:0 auto 40px"><p class="kicker">Cómo usar tu homologación</p>
+        <p>En LinkedIn, en tu currículum o en tus propuestas, indícalo así:</p>
+        <div class="linkedin"><code>${esc(h.formula)}</code><button class="btn btn-sec" data-copiar="${esc(h.formula)}">Copiar</button><span></span></div>
+        <div style="text-align:center;margin-top:30px"><button class="btn btn-pri" onclick="window.print()">Descargar en PDF</button></div></div></div>`, "evaluacion");
+    activarCopiar();
+  }
+
   /* ---------- Panel de responsables ---------- */
   const ENLACE = "https://arestora-hub.vercel.app/onboarding.html";
   const claveAlAzar = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(x => a[x % a.length]).join(""); };
   const hace = f => { if (!f) return "Nunca"; const m = (Date.now() - new Date(f)) / 60000; if (m < 60) return "Hace " + Math.max(1, Math.round(m)) + " min"; if (m < 1440) return "Hace " + Math.round(m / 60) + " h"; const d = Math.round(m / 1440); return d === 1 ? "Ayer" : d < 30 ? `Hace ${d} días` : fecha(f); };
   function seguimiento(p, pr) {
     const caps = publicadas(capsDe(p)), its = p.itinerarios || ["comun"];
-    const ests = its.map(it => ({ it, nombre: K.itinerarios[it].nombre, e: estadoTest(it, pr) }));
+    const ests = its.map(it => ({ it, nombre: K.itinerarios[it].nombre, e: estadoTest(it, pr, p) }));
     const vistas = caps.filter(c => (pr.vistas[c.id] || {}).completada);
     const repasar = caps.filter(c => (pr.vistas[c.id] || {}).repetir);
     const pendientes = caps.filter(c => !(pr.vistas[c.id] || {}).completada);
@@ -520,6 +595,8 @@
     let estado, clase = "", falta;
     const aprobados = ests.filter(x => x.e.aprobado), bloq = ests.filter(x => x.e.bloqueado);
     if (!p.activo) { estado = "Acceso desactivado"; falta = "Reactivar el acceso si debe continuar."; }
+    else if (ests.length && aprobados.length === ests.length && !compromisoOk(p, pr)) { estado = "Compromiso pendiente"; clase = "nueva"; falta = "Ha aprobado el test. Falta que firme el compromiso para homologarse."; }
+    else if (ests.length && aprobados.length === ests.length && esConsultor(p)) { estado = "Homologado/a"; clase = "hecha"; falta = `Nada. Firmó el compromiso el ${fecha((pr.vistas.COMPROMISO || {}).actualizado)}${pr.autovaloracion ? "" : " (sin autovaloración)"}.`; }
     else if (ests.length && aprobados.length === ests.length) { estado = "Completado"; clase = "hecha"; const f = pr.intentos.filter(i => i.aprobado).map(i => i.fecha).sort().pop(); falta = `Nada. Terminó el ${fecha(f)}${pr.autovaloracion ? "" : " (sin autovaloración)"}.`; }
     else if (bloq.length) { estado = "Conversación pendiente"; clase = "repetir"; falta = `Ha suspendido dos veces el test de ${bloq.map(x => x.nombre).join(" y ")}. Hablad y desbloquéalo.`; }
     else if (!fechas.length) { estado = "Sin empezar"; falta = `Empezar por ${caps[0] ? caps[0].id + " · " + caps[0].titulo : "la primera cápsula"}.`; }
@@ -574,7 +651,7 @@
       ${top.length ? `<p class="kicker" style="margin-top:44px">Dónde cuesta más (todas las personas)</p><div style="overflow:auto"><table class="tabla"><tbody>${top.map(g => `<tr><td><b>${esc(g.c.id)}</b> ${esc(g.c.titulo)}</td><td>${g.n} fallo${g.n > 1 ? "s" : ""}</td><td>${g.personas} persona${g.personas > 1 ? "s" : ""}</td><td><a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/c/${esc(g.c.id)}">Ver cápsula</a></td></tr>`).join("")}</tbody></table></div>
         <p style="font-size:13px;color:var(--gris)">Cuenta las respuestas falladas en autoevaluaciones y tests. Si una cápsula se repite aquí, quizá haya que explicarla mejor.</p>` : ""}
       ${perfil.rol === "admin" ? `<p class="kicker" style="margin-top:48px">Documentos para todo el personal</p>
-      <div class="formu" style="grid-template-columns:1fr">${GENERALES().map((d, i) => `<label>${esc(d.nombre)} <span style="font-weight:400">(${esc((d.tipo || "PDF").toUpperCase())}; si ya hay uno, se sustituye)</span>
+      <div class="formu" style="grid-template-columns:1fr">${GENERALES(true).map((d, i) => `<label>${esc(d.nombre)} <span style="font-weight:400">(${esc((d.tipo || "PDF").toUpperCase())}; si ya hay uno, se sustituye)</span>
         <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" data-subir="${i}" accept="${d.tipo === "DOCX" ? ".docx" : ".pdf"}"><span class="sub-ok" style="color:var(--ok);font-weight:600"></span></span></label>`).join("")}</div>` : ""}
       <p class="kicker" style="margin-top:48px">Alta de una persona</p>
       <form class="formu" id="alta">
@@ -593,7 +670,7 @@
       try { await D.registrarConversacion(b.dataset.desb, b.dataset.it); vistaPanel(); } catch (e) { alert("No se pudo desbloquear"); b.disabled = false; }
     });
     document.querySelectorAll("[data-subir]").forEach(inp => inp.onchange = async () => {
-      const d = GENERALES()[Number(inp.dataset.subir)], fi = inp.files[0], msg = inp.nextElementSibling; if (!fi) return;
+      const d = GENERALES(true)[Number(inp.dataset.subir)], fi = inp.files[0], msg = inp.nextElementSibling; if (!fi) return;
       msg.style.color = "var(--gris)"; msg.textContent = "Subiendo…";
       try { await D.subirDocumento(d.ruta, fi); msg.style.color = "var(--ok)"; msg.textContent = "Subido. Ya lo ve todo el personal."; }
       catch (e) { msg.style.color = "var(--aviso)"; msg.textContent = e.message || "No se pudo subir"; }
@@ -806,6 +883,18 @@
 .ficha-det-foto{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--profundo);display:grid;place-items:center;color:var(--acento);font-size:44px;font-weight:700}
 .ficha-det-foto img{width:100%;height:100%;object-fit:cover}
 .pregunta-por{margin-top:24px;background:var(--noche);color:#fff;border-radius:14px;padding:16px 20px}.pregunta-por b{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--acento);margin-bottom:4px}
+.reproductor.sin-video{aspect-ratio:auto;background:none;overflow:visible}
+.lectura{position:relative;overflow:hidden;background:var(--profundo);border-radius:var(--r);padding:clamp(24px,4vw,44px);color:#fff;min-height:320px}
+.lectura h2{color:#fff;margin:.2em 0 .7em;max-width:640px}
+.lectura ol{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px;max-width:640px;position:relative}
+.lectura li{display:flex;gap:14px;align-items:baseline;font-size:clamp(16px,2vw,19px);opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.lectura li b{color:var(--acento);font-size:13px;letter-spacing:2px}
+.lectura.visible li{opacity:1;transform:none}
+.lectura .nota{color:#C9D3E6;font-size:14px;margin:0 0 16px}
+.compromiso{background:#fff;border-radius:var(--r);padding:clamp(22px,4vw,40px)}
+.compromiso blockquote{margin:18px 0;padding:18px 22px;border-radius:14px;background:var(--claro);font-size:17px;line-height:1.6}
+.linkedin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--claro);border-radius:14px;padding:14px 18px;margin-top:14px}
+.linkedin code{font:inherit;font-weight:600;color:var(--noche)}
 @media(max-width:620px){.ficha-det{grid-template-columns:1fr}.ficha-det-foto{max-width:220px}.modal{padding:0}.modal-caja{border-radius:0;min-height:100%}}`;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
@@ -858,6 +947,7 @@
       case "test": return vistaTest(a);
       case "autovaloracion": return vistaAutovaloracion();
       case "certificado": return vistaCertificado();
+      case "compromiso": return vistaCompromiso();
       case "cuenta": return vistaCuenta();
       case "panel": return a ? vistaPersona(a) : vistaPanel();
       default: return vistaNoEncontrada();

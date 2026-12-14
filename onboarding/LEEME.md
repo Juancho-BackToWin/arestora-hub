@@ -31,3 +31,11 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - `perfiles.tipo`: `matriz`, `delegado` o `consultor`. El alta del Panel pide el tipo; para la red fuerza rol persona e itinerario `red` (también en la función `alta-persona`, v3).
 - Consulta: administradores y responsables de matriz ven en Recorrido una pestaña por cada itinerario que no es suyo; lo que ven ahí no se guarda en su progreso.
 - Personas: tabla `fichas` (RLS: la red solo ve fichas publicadas de matriz; el administrador ve y edita todas, también borradores). Fotos en el bucket privado `onboarding`, en `fichas/matriz/` o `fichas/red/`; la red no puede abrir `fichas/red/`.
+
+## Acogida de consultores homologados (v18, 14/12/2026)
+- Bloque `BR` «Cómo trabajamos con la red»: R1-R7 + C16. Fuente: carpeta `M:\6. PAMEE\…\1. PREPARACIÓN - ORGANIZACION PAMEE` (1.2.1 activación, Manual para consultores externos, Estandarización y reporte, 1.2.2 validación, 1.2.3 certificado). La entrevista de valoración del proveedor sigue siendo manual; desde ahí, todo va por la web.
+- `para` en una cápsula o documento general: solo para esos tipos de la red (`["consultor"]`, `["delegado"]`). La matriz y la consulta lo ven todo. El test de cada persona solo usa sus cápsulas.
+- Cápsula publicada con `video: null`: tarjeta de lectura (claves que se construyen) y botón «La he leído». Al subir el vídeo, basta con poner `video` y `subtitulos`.
+- Consultores (`tipo: consultor`): tras aprobar el test firman el compromiso (`#/compromiso`, vista `COMPROMISO`) y su certificado es el de homologación (`homologacion` en `contenido.js`, con la fórmula para LinkedIn). En el Panel: «Compromiso pendiente» y «Homologado/a».
+- Documentos de la red en `docs/red/` (los sube un admin desde el Panel): Manual-PAMEE-consultores-externos.pdf, Estandarizacion-y-reporte.pdf, Diccionario-PAMEE.pdf.
+- Modo prueba: usuario `consultor` (contraseña «prueba»).

@@ -15,7 +15,8 @@
       usuarios: {
         "nuevo": { id: "u1", clave: "prueba", nombre: "Persona Nueva", usuario: "nuevo", rol: "persona", itinerarios: ["comun", "seleccion"], alta: new Date().toISOString(), activo: true },
         "responsable": { id: "u0", clave: "prueba", nombre: "Responsable de Prueba", usuario: "responsable", rol: "admin", itinerarios: ["comun"], alta: new Date().toISOString(), activo: true },
-        "red": { id: "u2", clave: "prueba", nombre: "Delegada de Prueba", usuario: "red", rol: "persona", tipo: "delegado", itinerarios: ["red"], alta: new Date().toISOString(), activo: true }
+        "red": { id: "u2", clave: "prueba", nombre: "Delegada de Prueba", usuario: "red", rol: "persona", tipo: "delegado", itinerarios: ["red"], alta: new Date().toISOString(), activo: true },
+        "consultor": { id: "u3", clave: "prueba", nombre: "Consultora de Prueba", usuario: "consultor", rol: "persona", tipo: "consultor", itinerarios: ["red"], alta: new Date().toISOString(), activo: true }
       },
       sesion: null, progreso: {}, fichas: []
     };
