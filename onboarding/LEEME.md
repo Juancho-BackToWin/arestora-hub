@@ -45,3 +45,6 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 
 ## Subida en bloque (app.js y datos.js v20, 14/12/2026)
 - Panel → «Documentos para todo el personal» → «Subida en bloque»: se eligen varios archivos a la vez; `CN.mp4`/`CN.vtt` van a `videos/` y los PDF/DOCX a la ruta del documento general con ese nombre. El tipo de archivo se deduce por la extensión.
+
+## Red completa (contenido v21, 15/12/2026)
+- BR con 13 cápsulas propias: R1-R5 y R11 para toda la red, RD1 solo delegados, R6-R10 y R12 solo consultores, más C16. Vídeos de 1:30-2:20 en `/home/claude/red/v2` (definición única en `def.py`: escenas → vídeo y resumen). Hasta subir los vídeos, las cápsulas se ven en modo lectura.
