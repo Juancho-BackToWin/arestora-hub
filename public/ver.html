@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo Arestora · Vídeo</title>
+<meta name="theme-color" content="#0E192F">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Visor de vídeos internos de Grupo Arestora (enlace personal, sin contraseña). */
+:root{--night:#0E192F;--night2:#142443;--acc:#254D9D;--nacc:#8FB8EC;--bg:#EAEEF5;--ink:#0E192F;--mute:#5B6478}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:#fff;font:16px/1.55 Poppins,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px);width:100%}
+header{padding:26px 0 18px}
+.marca{font-weight:700;font-size:15px;letter-spacing:.02em;color:#fff;opacity:.92}
+.marca span{font-weight:400;color:var(--nacc)}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--nacc);margin:22px 0 8px}
+h1{font-size:clamp(24px,5vw,38px);line-height:1.12;margin:0 0 8px;font-weight:700}
+.hola{color:#C9D6EE;margin:0}
+.marco{background:#000;border-radius:16px;overflow:hidden;margin:18px 0 0;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+video{display:block;width:100%;height:auto;max-height:78vh;background:#000}
+.desc{color:#C9D6EE;max-width:760px;margin:18px 0 0;white-space:pre-line}
+.fin{display:none;background:var(--night2);border-radius:14px;padding:16px 18px;margin:18px 0 0;color:#fff}
+.fin b{color:var(--nacc)}
+.estado{background:var(--night2);border-radius:16px;padding:28px;margin:30px 0;text-align:center;color:#C9D6EE}
+footer{margin-top:auto;padding:30px 0 26px;color:#8C9AB8;font-size:13px}
+footer b{color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="marca">grupo <span>arestora</span></div></header>
+  <main id="m"><div class="estado">Cargando el vídeo…</div></main>
+</div>
+<footer><div class="wrap"><b>Si no mejoras, empeoras.</b> · Grupo Arestora · Comunicación interna. Este enlace es personal: no lo reenvíes.</div></footer>
+<script>
+const FN = "https://delrtxytlntzpwobycad.supabase.co/functions/v1/ci-ver";
+const CLAVE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRlbHJ0eHl0bG50enB3b2J5Y2FkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzNDkzMTksImV4cCI6MjEwMzkyNTMxOX0.Us56HyAjrDWI2e6BzmlXGHbP51ovKc4Ww5ekO6t4lsY";
+const t = new URLSearchParams(location.search).get("t") || "";
+const m = document.getElementById("m");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H = {apikey: CLAVE, Authorization: "Bearer " + CLAVE};
+function estado(txt){ m.innerHTML = `<div class="estado">${txt}</div>`; }
+
+(async () => {
+  if(!/^[a-f0-9]{48}$/.test(t)) return estado("Este enlace no es válido. Pide que te lo vuelvan a enviar.");
+  let d;
+  try{
+    const r = await fetch(`${FN}?t=${t}`, {headers: H});
+    d = await r.json();
+    if(r.status === 410) return estado("Este enlace ha caducado. Pide que te lo vuelvan a enviar.");
+    if(!r.ok) return estado("Este enlace no es válido o el vídeo ya no está disponible.");
+  }catch(e){ return estado("No se ha podido cargar el vídeo. Comprueba la conexión y vuelve a intentarlo."); }
+  document.title = `${d.titulo} · Grupo Arestora`;
+  m.innerHTML = `
+    ${d.coleccion ? `<p class="kicker">${esc(d.coleccion)}</p>` : `<p class="kicker">Comunicación interna</p>`}
+    <h1>${esc(d.titulo)}</h1>
+    ${d.nombre ? `<p class="hola">Hola, ${esc(d.nombre)}. Este vídeo es para ti.</p>` : ""}
+    <div class="marco"><video id="v" controls playsinline preload="metadata" crossorigin="anonymous" src="${esc(d.url)}">
+      ${d.vtt ? `<track kind="subtitles" srclang="es" label="Español" src="${esc(d.vtt)}">` : ""}</video></div>
+    <div class="fin" id="fin"><b>Gracias por verlo.</b> Si tienes cualquier duda, coméntalo con tu responsable o con dirección.</div>
+    ${d.descripcion ? `<p class="desc">${esc(d.descripcion)}</p>` : ""}`;
+  const v = document.getElementById("v");
+  if(d.visto_s > 20 && !d.completado) v.addEventListener("loadedmetadata", () => { if(d.visto_s < v.duration - 10) v.currentTime = d.visto_s; }, {once:true});
+  if(d.completado) document.getElementById("fin").style.display = "block";
+  let maxVisto = d.visto_s || 0, ultimoEnvio = 0, enviando = false;
+  const avisar = async (fin) => {
+    if(enviando) return; enviando = true;
+    try{ await fetch(FN, {method:"POST", headers:{...H, "Content-Type":"application/json"}, body: JSON.stringify({t, s: Math.round(maxVisto), fin: !!fin}), keepalive: true}); }catch(e){}
+    enviando = false; ultimoEnvio = Date.now();
+  };
+  v.addEventListener("timeupdate", () => {
+    if(!v.seeking && v.currentTime > maxVisto && v.currentTime - maxVisto < 5) maxVisto = v.currentTime;
+    if(Date.now() - ultimoEnvio > 15000 && !v.paused) avisar(false);
+  });
+  v.addEventListener("pause", () => avisar(false));
+  v.addEventListener("ended", () => { maxVisto = Math.max(maxVisto, v.duration || 0); avisar(true); document.getElementById("fin").style.display = "block"; });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") avisar(false); });
+})();
+</script>
+</body>
+</html>

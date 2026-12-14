@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunicación interna y equipo · Arestora Hub</title>
+<meta name="theme-color" content="#0E192F">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Comunicación interna y equipo · mismo sistema que el resto del Hub (paleta azul Arestora). */
+:root{color-scheme:light;
+--bg:#EAEEF5;--bg2:#DCE2EF;--card:#FFFFFF;--ink:#0E192F;--mute:#5B6478;--line:#DCE2EF;--acc:#254D9D;--acc2:#3969C6;
+--night:#0E192F;--night2:#142443;--nacc:#8FB8EC;--nline:#24365C;
+--rojo:#D23B3B;--ambar:#E0A21B;--verde:#2E9E6A;--gris:#9AA3B5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto}
+header{background:var(--night);color:#fff;padding:22px max(5vw,16px) 0}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.volver,.salir{color:var(--nacc);font-size:14px;font-weight:500;text-decoration:none;background:none;border:0;cursor:pointer;padding:6px 0;min-height:32px}
+.volver:hover,.salir:hover{text-decoration:underline}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--nacc);margin:0 0 6px}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:700}
+.sub{color:#C9D6EE;font-size:14px;margin:0}
+.cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.cifra{background:var(--night2);border-radius:14px;padding:12px 12px 12px 14px}
+.cifra b{display:block;font-size:clamp(24px,7vw,38px);line-height:1.05;font-weight:700}
+.cifra span{display:block;font-size:12.5px;color:#C9D6EE;margin-top:4px;line-height:1.3}
+nav.pest{display:flex;gap:4px;margin-top:18px;overflow-x:auto;scrollbar-width:none}
+nav.pest button{background:none;border:0;color:#C9D6EE;padding:12px 14px;border-radius:12px 12px 0 0;cursor:pointer;font-weight:500;white-space:nowrap;min-height:44px}
+nav.pest button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+main{padding:18px max(5vw,16px) 40px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.entre{justify-content:space-between}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:13.5px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;min-height:42px;background:var(--acc);color:#fff;white-space:nowrap}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:var(--card);color:var(--acc);border:1px solid var(--line)}
+.btn.peq{padding:6px 13px;min-height:34px;font-size:13.5px}
+.btn:disabled{opacity:.5;cursor:default}
+h2{font-size:19px;margin:26px 0 10px;font-weight:700}
+h2:first-child{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tarjeta{background:var(--card);border-radius:14px;padding:16px}
+.tarjeta.oscura{background:var(--night);color:#fff}
+.tarjeta h3{margin:0 0 4px;font-size:16.5px;line-height:1.3}
+.meta{font-size:13px;color:var(--mute)}
+.tarjeta.oscura .meta{color:#C9D6EE}
+.etq{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:#EEF2FA;color:var(--acc);margin:6px 4px 0 0}
+.stats{display:flex;gap:14px;margin:12px 0;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:20px;color:var(--ink);line-height:1.1}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.vacio{background:var(--card);border-radius:14px;padding:22px;color:var(--mute);text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;color:var(--mute);font-weight:500}
+.tabla{background:var(--card);border-radius:14px;padding:4px 12px;overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:#EEF0F4;color:var(--mute);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gris)}
+.pill.verde{background:#DFF3E9;color:#1D6B47}.pill.verde::before{background:var(--verde)}
+.pill.ambar{background:#FBEFD3;color:#8A5E00}.pill.ambar::before{background:var(--ambar)}
+.pill.rojo{background:#FBE1E1;color:#9E2323}.pill.rojo::before{background:var(--rojo)}
+.barra-p{height:8px;border-radius:99px;background:#EEF0F4;overflow:hidden;min-width:60px}
+.barra-p i{display:block;height:100%;background:var(--acc)}
+.persona{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ind{border-top:1px solid var(--line);padding:12px 0}
+.ind:first-of-type{border-top:0}
+.ind .nom{font-weight:600}
+.ind .val{font-size:22px;font-weight:700;line-height:1.1}
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);color:var(--ink)}
+dialog::backdrop{background:rgba(14,25,47,.55)}
+.dlg{padding:20px 20px 18px}
+.dlg h3{margin:0 0 12px;font-size:19px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input[type=text],input[type=email],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.marcas{display:flex;flex-wrap:wrap;gap:8px}
+.marcas label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.lista-p{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.lista-p label{display:flex;gap:10px;align-items:center;margin:0;padding:8px 0;color:var(--ink);font-size:14.5px;border-bottom:1px solid var(--line)}
+.lista-p label:last-child{border-bottom:0}
+.lista-p .ya{font-size:12px;color:var(--mute);margin-left:auto}
+.pie-dlg{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.aviso{background:#FBEFD3;color:#6B4A00;border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 14px}
+.ok-msg{background:#DFF3E9;color:#1D6B47;border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+.err{background:#FBE1E1;color:#9E2323;border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+video{width:100%;border-radius:12px;background:#000}
+.oculto{display:none!important}
+@media (max-width:640px){.cifras{grid-template-columns:repeat(2,minmax(0,1fr))}.ocultar-m{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="barra"><a class="volver" href="hub.html">← Arestora Hub</a><button class="salir" id="salir">Salir</button></div>
+  <p class="kicker">Dirigir y administrar</p>
+  <h1>Comunicación interna y equipo</h1>
+  <p class="sub">Vídeos de organización agrupados, envíos con enlace personal e indicadores de cada persona.</p>
+  <div class="cifras" id="cifras"></div>
+  <nav class="pest" role="tablist">
+    <button role="tab" data-p="videos" aria-selected="true">Vídeos</button>
+    <button role="tab" data-p="envios" aria-selected="false">Envíos</button>
+    <button role="tab" data-p="personas" aria-selected="false">Personas</button>
+    <button role="tab" data-p="indicadores" aria-selected="false">Indicadores</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <div id="aviso-correo"></div>
+  <section id="p-videos"></section>
+  <section id="p-envios" class="oculto"></section>
+  <section id="p-personas" class="oculto"></section>
+  <section id="p-indicadores" class="oculto"></section>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlg-c"></div></dialog>
+
+<script src="sesion.js"></script>
+<script>
+const GRUPOS_BASE = ["Equipo", "Consultores homologados", "Delegados"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fecha = iso => iso ? new Date(iso).toLocaleDateString("es-ES",{day:"numeric",month:"short"}) : "—";
+const fechaHora = iso => iso ? new Date(iso).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
+const mins = s => !s ? "" : (s < 60 ? `${s} s` : `${Math.round(s/60)} min`);
+let sb, D = {personas:[], colecciones:[], videos:[], envios:[], indicadores:[], mediciones:[]};
+let filtroCol = "todas", filtroGrupo = "todos", filtroEnvio = "todos";
+
+function grupos(){
+  const s = new Set(GRUPOS_BASE);
+  D.personas.forEach(p => (p.grupos||[]).forEach(g => s.add(g)));
+  D.videos.forEach(v => (v.grupos||[]).forEach(g => s.add(g)));
+  return [...s];
+}
+function dlg(html){ $("#dlg-c").innerHTML = html; const d = $("#dlg"); if(!d.open) d.showModal(); return d; }
+function cerrar(){ const d = $("#dlg"); const v = d.querySelector("video"); if(v) v.pause(); d.close(); }
+$("#dlg").addEventListener("click", e => { if(e.target.id === "dlg") cerrar(); });
+
+async function cargar(){
+  const q = t => sb.from(t).select("*");
+  const [p,c,v,e,i,m] = await Promise.all([
+    q("ci_personas").order("nombre"), q("ci_colecciones").order("orden"), q("ci_videos").order("orden").order("creado",{ascending:false}),
+    q("ci_envios").order("creado",{ascending:false}), q("ci_indicadores").order("orden").order("creado"), q("ci_mediciones").order("fecha",{ascending:false})]);
+  for(const r of [p,c,v,e,i,m]) if(r.error) throw r.error;
+  D = {personas:p.data, colecciones:c.data, videos:v.data, envios:e.data, indicadores:i.data, mediciones:m.data};
+  pintar();
+}
+function pintar(){ pintarCifras(); pintarVideos(); pintarEnvios(); pintarPersonas(); pintarIndicadores(); pintarAviso(); }
+
+function statsVideo(id){
+  const es = D.envios.filter(e => e.video_id === id);
+  return {env: es.filter(e => e.estado === "enviado").length, abiertos: es.filter(e => e.abierto_at).length, completos: es.filter(e => e.completado_at).length, total: es.length};
+}
+function pintarCifras(){
+  const enviados = D.envios.filter(e => e.estado === "enviado");
+  const sinVer = enviados.filter(e => !e.abierto_at).length;
+  const comp = enviados.length ? Math.round(100 * enviados.filter(e => e.completado_at).length / enviados.length) : 0;
+  $("#cifras").innerHTML = [
+    [D.videos.length, "vídeos en la biblioteca"], [enviados.length, "envíos hechos"],
+    [sinVer, "enviados sin abrir"], [enviados.length ? comp + " %" : "—", "vistos hasta el final"]
+  ].map(([n,t]) => `<div class="cifra"><b>${n}</b><span>${t}</span></div>`).join("");
+}
+function pintarAviso(){
+  const pend = D.envios.filter(e => e.estado === "pendiente" && /Resend/.test(e.error||""));
+  $("#aviso-correo").innerHTML = pend.length ? `<p class="aviso"><b>Hay ${pend.length} envío(s) esperando a que se conecte el correo.</b> En cuanto esté la clave de Resend, ábrelos en «Envíos» y pulsa «Reenviar».</p>` : "";
+}
+
+/* ---------- Vídeos ---------- */
+function pintarVideos(){
+  const cols = D.colecciones;
+  const chipsCol = [`<button class="chip" data-col="todas" aria-pressed="${filtroCol==="todas"}">Todas</button>`]
+    .concat(cols.map(c => `<button class="chip" data-col="${c.id}" aria-pressed="${filtroCol===c.id}">${esc(c.nombre)}</button>`)).join("");
+  const chipsGr = [`<button class="chip" data-gr="todos" aria-pressed="${filtroGrupo==="todos"}">Para todos</button>`]
+    .concat(grupos().map(g => `<button class="chip" data-gr="${esc(g)}" aria-pressed="${filtroGrupo===g}">${esc(g)}</button>`)).join("");
+  const vs = D.videos.filter(v => (filtroCol==="todas" || v.coleccion_id===filtroCol) && (filtroGrupo==="todos" || (v.grupos||[]).includes(filtroGrupo)));
+  const porCol = cols.map(c => ({c, vs: vs.filter(v => v.coleccion_id === c.id)})).filter(x => x.vs.length);
+  const sinCol = vs.filter(v => !v.coleccion_id);
+  if(sinCol.length) porCol.push({c:{nombre:"Sin colección"}, vs:sinCol});
+  const tarjeta = v => { const s = statsVideo(v.id); return `<article class="tarjeta">
+      <h3>${esc(v.titulo)}</h3>
+      <div class="meta">${[mins(v.duracion_s), v.archivo ? "" : "sin archivo"].filter(Boolean).join(" · ")}</div>
+      <div>${(v.grupos||[]).map(g => `<span class="etq">${esc(g)}</span>`).join("")}</div>
+      <div class="stats"><div><b>${s.env}</b>enviados</div><div><b>${s.abiertos}</b>abiertos</div><div><b>${s.completos}</b>completos</div></div>
+      <div class="acciones">
+        <button class="btn peq" data-enviar="${v.id}" ${v.archivo?"":"disabled"}>Enviar</button>
+        <button class="btn sec peq" data-ver="${v.id}" ${v.archivo?"":"disabled"}>Ver</button>
+        <button class="btn sec peq" data-seg="${v.id}">Seguimiento</button>
+        <button class="btn sec peq" data-editv="${v.id}">Editar</button>
+      </div></article>`; };
+  $("#p-videos").innerHTML = `
+    <div class="fila entre"><div class="fila">${chipsCol}</div><div class="fila"><button class="btn sec peq" id="nueva-col">+ Colección</button><button class="btn peq" id="nuevo-video">+ Vídeo</button></div></div>
+    <div class="fila" style="margin-top:10px">${chipsGr}</div>
+    ${porCol.length ? porCol.map(x => `<h2>${esc(x.c.nombre)}</h2><div class="grid">${x.vs.map(tarjeta).join("")}</div>`).join("")
+      : `<div class="vacio" style="margin-top:16px">No hay vídeos con este filtro.</div>`}`;
+}
+$("#p-videos").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.col){ filtroCol = b.dataset.col; pintarVideos(); }
+  else if(b.dataset.gr){ filtroGrupo = b.dataset.gr; pintarVideos(); }
+  else if(b.dataset.enviar) abrirEnviar(b.dataset.enviar);
+  else if(b.dataset.ver) verVideo(b.dataset.ver);
+  else if(b.dataset.seg){ filtroEnvio = b.dataset.seg; irA("envios"); }
+  else if(b.dataset.editv) editarVideo(b.dataset.editv);
+  else if(b.id === "nuevo-video") editarVideo(null);
+  else if(b.id === "nueva-col") nuevaColeccion();
+});
+
+async function verVideo(id){
+  const v = D.videos.find(x => x.id === id);
+  const {data, error} = await sb.storage.from("ci-videos").createSignedUrl(v.archivo, 3600);
+  if(error) return alert("No se ha podido abrir el vídeo.");
+  let pista = "";
+  if(v.subtitulos){ const s = await sb.storage.from("ci-videos").createSignedUrl(v.subtitulos, 3600); if(s.data) pista = `<track kind="subtitles" srclang="es" label="Español" src="${s.data.signedUrl}">`; }
+  dlg(`<h3>${esc(v.titulo)}</h3><video controls playsinline preload="metadata" src="${data.signedUrl}" crossorigin="anonymous">${pista}</video>
+    <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cerrar</button></div>`);
+}
+
+function nuevaColeccion(){
+  dlg(`<h3>Nueva colección</h3><label for="cn">Nombre</label><input type="text" id="cn" placeholder="p. ej. Navidad 2027">
+    <label for="cd">Para qué es (opcional)</label><input type="text" id="cd">
+    <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="cg">Guardar</button></div><div id="cm"></div>`);
+  $("#cg").onclick = async () => {
+    const nombre = $("#cn").value.trim(); if(!nombre) return;
+    const {error} = await sb.from("ci_colecciones").insert({nombre, descripcion: $("#cd").value.trim() || null, orden: 100});
+    if(error) return $("#cm").innerHTML = `<p class="err">${esc(error.message)}</p>`;
+    cerrar(); cargar();
+  };
+}
+
+function marcasGrupos(sel, nombre){
+  return `<div class="marcas">${grupos().map(g => `<label><input type="checkbox" name="${nombre}" value="${esc(g)}" ${sel.includes(g)?"checked":""}>${esc(g)}</label>`).join("")}</div>
+    <input type="text" id="${nombre}-otro" placeholder="Otro grupo (opcional)" style="margin-top:8px">`;
+}
+function leerGrupos(nombre){
+  const g = [...document.querySelectorAll(`input[name="${nombre}"]:checked`)].map(x => x.value);
+  const otro = ($(`#${nombre}-otro`)?.value || "").trim(); if(otro) g.push(otro);
+  return [...new Set(g)];
+}
+function duracionDe(file){
+  return new Promise(ok => { const v = document.createElement("video"); v.preload = "metadata";
+    v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); ok(Math.round(v.duration) || null); }; v.onerror = () => ok(null);
+    v.src = URL.createObjectURL(file); });
+}
+async function subir(file){
+  const {data, error} = await sb.functions.invoke("ci-subida", {body:{nombre: file.name}});
+  if(error || !data?.ruta) throw new Error("No se pudo preparar la subida");
+  const r = await sb.storage.from("ci-videos").uploadToSignedUrl(data.ruta, data.token, file, {contentType: file.type || undefined});
+  if(r.error) throw r.error;
+  return data.ruta;
+}
+function editarVideo(id){
+  const v = id ? D.videos.find(x => x.id === id) : {titulo:"", descripcion:"", grupos:["Equipo"], coleccion_id: filtroCol !== "todas" ? filtroCol : (D.colecciones[0]?.id || null)};
+  dlg(`<h3>${id ? "Editar vídeo" : "Nuevo vídeo"}</h3>
+    <label for="vt">Título</label><input type="text" id="vt" value="${esc(v.titulo)}">
+    <label for="vc">Colección</label><select id="vc"><option value="">Sin colección</option>${D.colecciones.map(c => `<option value="${c.id}" ${c.id===v.coleccion_id?"selected":""}>${esc(c.nombre)}</option>`).join("")}</select>
+    <label>Para quién es</label>${marcasGrupos(v.grupos||[], "vg")}
+    <label for="vd">Descripción (sale en el visor)</label><textarea id="vd">${esc(v.descripcion||"")}</textarea>
+    <label for="vf">${id ? "Cambiar el archivo de vídeo (opcional)" : "Archivo de vídeo (MP4)"}</label><input type="file" id="vf" accept="video/mp4,video/webm,video/quicktime">
+    <label for="vs">Subtítulos .vtt (opcional)</label><input type="file" id="vs" accept=".vtt,text/vtt">
+    <div class="pie-dlg">${id ? `<button class="btn sec" id="vb">Quitar de la biblioteca</button>` : ""}<button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="vg">Guardar</button></div><div id="vm"></div>`);
+  if(id) $("#vb").onclick = async () => {
+    if(!confirm("¿Quitar este vídeo de la biblioteca? Los enlaces ya enviados dejarán de funcionar.")) return;
+    const {error} = await sb.from("ci_videos").delete().eq("id", id);
+    if(error) return $("#vm").innerHTML = `<p class="err">${esc(error.message)}</p>`;
+    cerrar(); cargar();
+  };
+  $("#vg").onclick = async () => {
+    const b = $("#vg"), titulo = $("#vt").value.trim(); if(!titulo) return $("#vt").focus();
+    const fila = {titulo, coleccion_id: $("#vc").value || null, grupos: leerGrupos("vg"), descripcion: $("#vd").value.trim() || null};
+    b.disabled = true;
+    try{
+      const f = $("#vf").files[0], s = $("#vs").files[0];
+      if(!id && !f) throw new Error("Falta el archivo de vídeo");
+      if(f){ $("#vm").innerHTML = `<p class="ok-msg">Subiendo el vídeo… (puede tardar unos minutos si es largo; no cierres esta ventana)</p>`;
+        fila.duracion_s = await duracionDe(f); fila.archivo = await subir(f); }
+      if(s){ fila.subtitulos = await subir(s); }
+      const r = id ? await sb.from("ci_videos").update(fila).eq("id", id) : await sb.from("ci_videos").insert(fila);
+      if(r.error) throw r.error;
+      cerrar(); cargar();
+    }catch(err){ $("#vm").innerHTML = `<p class="err">${esc(err.message || err)}</p>`; b.disabled = false; }
+  };
+}
+
+function abrirEnviar(id){
+  const v = D.videos.find(x => x.id === id);
+  const yaVisto = new Map(D.envios.filter(e => e.video_id === id).map(e => [e.persona_id, e]));
+  const activas = D.personas.filter(p => p.activo);
+  dlg(`<h3>Enviar «${esc(v.titulo)}»</h3>
+    <p class="meta" style="margin:0 0 10px">Cada persona recibe un correo con su enlace personal. Verás quién lo abre y quién lo ve entero.</p>
+    <div class="fila">${grupos().map(g => `<button class="chip" data-sg="${esc(g)}">+ ${esc(g)}</button>`).join("")}<button class="chip" data-sg="">Ninguno</button></div>
+    <div class="lista-p" style="margin-top:10px">${activas.map(p => { const e = yaVisto.get(p.id);
+      return `<label><input type="checkbox" name="dest" value="${p.id}" data-gr="${esc((p.grupos||[]).join("|"))}" ${p.correo?"":"disabled"}>
+        <span>${esc(p.nombre)}<br><span class="meta">${p.correo ? esc(p.correo) : "sin correo"}</span></span>
+        <span class="ya">${e ? (e.completado_at ? "ya lo vio" : e.abierto_at ? "lo abrió" : "ya enviado") : ""}</span></label>`; }).join("") || `<p class="meta">No hay personas dadas de alta.</p>`}</div>
+    <label for="em">Mensaje personal (opcional)</label><textarea id="em" placeholder="Unas líneas que salen antes del botón del vídeo"></textarea>
+    <label for="ea">Asunto</label><input type="text" id="ea" value="${esc("Vídeo: " + v.titulo)}">
+    <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="eg">Enviar</button></div><div id="emsg"></div>`);
+  document.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => {
+    const g = b.dataset.sg;
+    document.querySelectorAll('input[name="dest"]').forEach(x => { if(x.disabled) return; x.checked = g === "" ? false : (x.checked || x.dataset.gr.split("|").includes(g)); });
+  });
+  $("#eg").onclick = async () => {
+    const ids = [...document.querySelectorAll('input[name="dest"]:checked')].map(x => x.value);
+    if(!ids.length) return $("#emsg").innerHTML = `<p class="err">Marca al menos a una persona.</p>`;
+    if(!confirm(`¿Enviar el vídeo a ${ids.length} persona(s)?`)) return;
+    $("#eg").disabled = true; $("#emsg").innerHTML = `<p class="ok-msg">Enviando…</p>`;
+    const {data, error} = await sb.functions.invoke("ci-enviar", {body:{video_id:id, persona_ids:ids, mensaje: $("#em").value.trim() || null, asunto: $("#ea").value.trim() || null}});
+    if(error || !data?.ok){ $("#emsg").innerHTML = `<p class="err">No se ha podido enviar. ${esc(error?.message || "")}</p>`; $("#eg").disabled = false; return; }
+    const ok = data.resultado.filter(r => r.estado === "enviado").length, mal = data.resultado.filter(r => r.estado !== "enviado");
+    $("#emsg").innerHTML = (ok ? `<p class="ok-msg">Enviado a ${ok} persona(s).</p>` : "") +
+      (mal.length ? `<p class="err">${mal.map(r => `${esc(r.nombre)}: ${esc(r.error || r.estado)}`).join("<br>")}</p>` : "");
+    $("#eg").textContent = "Hecho"; $("#eg").disabled = false; $("#eg").onclick = () => { cerrar(); cargar(); };
+  };
+}
+
+/* ---------- Envíos ---------- */
+function estadoEnvio(e){
+  if(e.estado === "error") return `<span class="pill rojo" title="${esc(e.error||"")}">Error</span>`;
+  if(e.estado === "pendiente") return `<span class="pill ambar" title="${esc(e.error||"")}">Pendiente</span>`;
+  if(e.completado_at) return `<span class="pill verde">Visto entero</span>`;
+  if(e.abierto_at) return `<span class="pill ambar">Abierto</span>`;
+  return `<span class="pill">Sin abrir</span>`;
+}
+function pintarEnvios(){
+  const vid = new Map(D.videos.map(v => [v.id, v])), per = new Map(D.personas.map(p => [p.id, p]));
+  const es = D.envios.filter(e => filtroEnvio === "todos" || e.video_id === filtroEnvio);
+  $("#p-envios").innerHTML = `
+    <div class="fila entre"><h2 style="margin:6px 0">Seguimiento de envíos</h2>
+      <select id="fe" style="max-width:340px"><option value="todos">Todos los vídeos</option>${D.videos.map(v => `<option value="${v.id}" ${v.id===filtroEnvio?"selected":""}>${esc(v.titulo)}</option>`).join("")}</select></div>
+    ${es.length ? `<div class="tabla"><table><thead><tr><th>Persona</th><th>Vídeo</th><th class="ocultar-m">Enviado</th><th>Estado</th><th class="ocultar-m">Visto</th><th></th></tr></thead><tbody>
+      ${es.map(e => { const v = vid.get(e.video_id), p = per.get(e.persona_id); const pct = v?.duracion_s ? Math.min(100, Math.round(100*e.visto_s/v.duracion_s)) : 0;
+        return `<tr><td>${esc(p?.nombre || "—")}</td><td>${esc(v?.titulo || "—")}</td><td class="ocultar-m">${fecha(e.enviado_at || e.creado)}</td>
+          <td>${estadoEnvio(e)}${e.aperturas>1?` <span class="meta">${e.aperturas} veces</span>`:""}</td>
+          <td class="ocultar-m"><div class="barra-p" title="${pct} %"><i style="width:${pct}%"></i></div></td>
+          <td style="white-space:nowrap"><button class="btn sec peq" data-copiar="${e.token}">Copiar enlace</button> <button class="btn sec peq" data-reenviar="${e.id}">Reenviar</button></td></tr>`; }).join("")}
+    </tbody></table></div>` : `<div class="vacio">Todavía no hay envíos${filtroEnvio!=="todos"?" de este vídeo":""}.</div>`}`;
+  $("#fe").onchange = ev => { filtroEnvio = ev.target.value; pintarEnvios(); };
+}
+$("#p-envios").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.copiar){
+    const url = `${location.origin}/ver.html?t=${b.dataset.copiar}`;
+    try{ await navigator.clipboard.writeText(url); b.textContent = "Copiado"; }catch(_){ prompt("Copia el enlace:", url); }
+  }
+  if(b.dataset.reenviar){
+    if(!confirm("¿Volver a enviar el correo con el mismo enlace?")) return;
+    b.disabled = true;
+    const {data, error} = await sb.functions.invoke("ci-enviar", {body:{reenviar: b.dataset.reenviar}});
+    const r = data?.resultado?.[0];
+    alert(error ? "No se ha podido reenviar." : r?.estado === "enviado" ? "Enviado." : `No enviado: ${r?.error || r?.estado}`);
+    cargar();
+  }
+});
+
+/* ---------- Personas ---------- */
+function pintarPersonas(){
+  const gs = grupos();
+  const bloques = gs.map(g => ({g, ps: D.personas.filter(p => (p.grupos||[]).includes(g))})).filter(x => x.ps.length);
+  const sinGrupo = D.personas.filter(p => !(p.grupos||[]).length);
+  if(sinGrupo.length) bloques.push({g:"Sin grupo", ps:sinGrupo});
+  const fila = p => { const es = D.envios.filter(e => e.persona_id === p.id && e.estado === "enviado");
+    return `<tr><td><b>${esc(p.nombre)}</b>${p.activo?"":" <span class=\"pill\">De baja</span>"}<br><span class="meta">${esc(p.puesto||"")}</span></td>
+      <td class="ocultar-m">${p.correo ? esc(p.correo) : `<span class="pill ambar">Falta correo</span>`}</td>
+      <td class="ocultar-m">${es.filter(e => e.completado_at).length}/${es.length} vistos</td>
+      <td><button class="btn sec peq" data-editp="${p.id}">Editar</button></td></tr>`; };
+  $("#p-personas").innerHTML = `
+    <div class="fila entre"><h2 style="margin:6px 0">Personas y grupos</h2><button class="btn peq" id="nueva-p">+ Persona</button></div>
+    ${bloques.length ? bloques.map(x => `<h2>${esc(x.g)} <span class="meta">· ${x.ps.length}</span></h2><div class="tabla"><table><tbody>${x.ps.map(fila).join("")}</tbody></table></div>`).join("")
+      : `<div class="vacio">Da de alta a las personas del equipo, los consultores y los delegados.</div>`}`;
+}
+$("#p-personas").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.id === "nueva-p") editarPersona(null);
+  if(b.dataset.editp) editarPersona(b.dataset.editp);
+});
+function editarPersona(id){
+  const p = id ? D.personas.find(x => x.id === id) : {nombre:"", correo:"", puesto:"", grupos:[], activo:true};
+  dlg(`<h3>${id ? "Editar persona" : "Nueva persona"}</h3>
+    <label for="pn">Nombre y apellidos</label><input type="text" id="pn" value="${esc(p.nombre)}">
+    <label for="pc">Correo</label><input type="email" id="pc" value="${esc(p.correo||"")}" placeholder="nombre@grupoarestora.com">
+    <label for="pp">Puesto o área</label><input type="text" id="pp" value="${esc(p.puesto||"")}">
+    <label>Grupos</label>${marcasGrupos(p.grupos||[], "pg")}
+    <label class="fila" style="color:var(--ink);font-size:14px;margin-top:14px"><input type="checkbox" id="pa" ${p.activo?"checked":""}> Activa (desmárcalo si ya no está; no se borra su historial)</label>
+    <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="pgd">Guardar</button></div><div id="pm"></div>`);
+  $("#pgd").onclick = async () => {
+    const nombre = $("#pn").value.trim(), correo = $("#pc").value.trim().toLowerCase();
+    if(!nombre) return $("#pn").focus();
+    if(correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return $("#pm").innerHTML = `<p class="err">El correo no parece válido.</p>`;
+    const fila = {nombre, correo: correo || null, puesto: $("#pp").value.trim() || null, grupos: leerGrupos("pg"), activo: $("#pa").checked};
+    const r = id ? await sb.from("ci_personas").update(fila).eq("id", id) : await sb.from("ci_personas").insert(fila);
+    if(r.error) return $("#pm").innerHTML = `<p class="err">${esc(r.error.message)}</p>`;
+    cerrar(); cargar();
+  };
+}
+
+/* ---------- Indicadores ---------- */
+function ultimo(indId){ return D.mediciones.find(m => m.indicador_id === indId) || null; }
+function semaforo(ind, val){
+  if(val == null || ind.meta == null || Number(ind.meta) === 0) return `<span class="pill">Sin dato</span>`;
+  const r = ind.sentido === "bajar" ? Number(ind.meta) / Math.max(Number(val), 1e-9) : Number(val) / Number(ind.meta);
+  return r >= 1 ? `<span class="pill verde">En meta</span>` : r >= 0.8 ? `<span class="pill ambar">Cerca</span>` : `<span class="pill rojo">Lejos</span>`;
+}
+const num = (n, u) => n == null ? "—" : `${Number(n).toLocaleString("es-ES")}${u ? " " + esc(u) : ""}`;
+function bloqueIndicadores(titulo, sub, personaId, oscura){
+  const inds = D.indicadores.filter(i => (i.persona_id || null) === personaId && i.activo);
+  return `<article class="tarjeta ${oscura?"oscura":""}"><div class="persona"><div><h3>${esc(titulo)}</h3><div class="meta">${esc(sub||"")}</div></div>
+      <button class="btn ${oscura?"":"sec"} peq" data-nind="${personaId||""}">+ Indicador</button></div>
+    ${inds.length ? inds.map(i => { const u = ultimo(i.id);
+      return `<div class="ind"><div class="fila entre"><span class="nom">${esc(i.nombre)}</span>${semaforo(i, u?.valor)}</div>
+        <div class="fila entre" style="margin-top:4px"><span class="val">${num(u?.valor, i.unidad)}</span><span class="meta">Meta ${i.periodo}: ${i.sentido==="bajar"?"≤":"≥"} ${num(i.meta, i.unidad)}</span></div>
+        <div class="meta">${u ? `Último dato: ${fecha(u.fecha)}${u.nota ? " · " + esc(u.nota) : ""}` : "Aún sin datos"}</div>
+        <div class="acciones" style="margin-top:8px"><button class="btn peq" data-anotar="${i.id}">Anotar valor</button><button class="btn sec peq" data-hist="${i.id}">Historial</button><button class="btn sec peq" data-editi="${i.id}">Editar</button></div></div>`; }).join("")
+      : `<p class="meta" style="margin:12px 0 4px">Sin indicadores todavía.</p>`}
+  </article>`;
+}
+function pintarIndicadores(){
+  const equipo = D.personas.filter(p => p.activo && (p.grupos||[]).includes("Equipo"));
+  $("#p-indicadores").innerHTML = `
+    <h2>Los tuyos</h2><div class="grid">${bloqueIndicadores("Dirección", "Juancho Armental · Director General y Técnico", null, true)}</div>
+    <h2>Equipo</h2><div class="grid">${equipo.map(p => bloqueIndicadores(p.nombre, p.puesto, p.id, false)).join("") || `<div class="vacio">Marca a las personas del grupo «Equipo» en «Personas».</div>`}</div>`;
+}
+$("#p-indicadores").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.nind !== undefined) editarIndicador(null, b.dataset.nind || null);
+  if(b.dataset.editi) editarIndicador(b.dataset.editi);
+  if(b.dataset.anotar) anotar(b.dataset.anotar);
+  if(b.dataset.hist) historial(b.dataset.hist);
+});
+function editarIndicador(id, personaId){
+  const i = id ? D.indicadores.find(x => x.id === id) : {nombre:"", descripcion:"", unidad:"", meta:"", sentido:"subir", periodo:"2027", persona_id: personaId};
+  const quien = i.persona_id ? (D.personas.find(p => p.id === i.persona_id)?.nombre || "") : "Dirección";
+  dlg(`<h3>${id ? "Editar indicador" : "Nuevo indicador"} · ${esc(quien)}</h3>
+    <label for="in">Qué se mide</label><input type="text" id="in" value="${esc(i.nombre)}" placeholder="p. ej. Proyectos que avanzan sin intervención de dirección">
+    <label for="ide">Cómo se mide (opcional)</label><textarea id="ide">${esc(i.descripcion||"")}</textarea>
+    <div class="fila" style="gap:10px"><div style="flex:1"><label for="im">Meta</label><input type="number" step="any" id="im" value="${i.meta ?? ""}"></div>
+      <div style="flex:1"><label for="iu">Unidad</label><input type="text" id="iu" value="${esc(i.unidad||"")}" placeholder="%, nº, días…"></div></div>
+    <div class="fila" style="gap:10px"><div style="flex:1"><label for="is">Mejor si…</label><select id="is"><option value="subir" ${i.sentido==="subir"?"selected":""}>sube</option><option value="bajar" ${i.sentido==="bajar"?"selected":""}>baja</option></select></div>
+      <div style="flex:1"><label for="ip">Periodo</label><input type="text" id="ip" value="${esc(i.periodo||"2027")}"></div></div>
+    <div class="pie-dlg">${id?`<button class="btn sec" id="ib">Archivar</button>`:""}<button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="ig">Guardar</button></div><div id="imsg"></div>`);
+  if(id) $("#ib").onclick = async () => { await sb.from("ci_indicadores").update({activo:false}).eq("id", id); cerrar(); cargar(); };
+  $("#ig").onclick = async () => {
+    const nombre = $("#in").value.trim(); if(!nombre) return $("#in").focus();
+    const meta = $("#im").value === "" ? null : Number($("#im").value);
+    const fila = {nombre, descripcion: $("#ide").value.trim() || null, meta, unidad: $("#iu").value.trim() || null, sentido: $("#is").value, periodo: $("#ip").value.trim() || "2027", persona_id: i.persona_id || null};
+    const r = id ? await sb.from("ci_indicadores").update(fila).eq("id", id) : await sb.from("ci_indicadores").insert(fila);
+    if(r.error) return $("#imsg").innerHTML = `<p class="err">${esc(r.error.message)}</p>`;
+    cerrar(); cargar();
+  };
+}
+function anotar(id){
+  const i = D.indicadores.find(x => x.id === id);
+  dlg(`<h3>Anotar valor · ${esc(i.nombre)}</h3>
+    <div class="fila" style="gap:10px"><div style="flex:1"><label for="av">Valor${i.unidad?` (${esc(i.unidad)})`:""}</label><input type="number" step="any" id="av"></div>
+      <div style="flex:1"><label for="af">Fecha</label><input type="date" id="af" value="${new Date().toISOString().slice(0,10)}"></div></div>
+    <label for="an">Nota (opcional)</label><input type="text" id="an">
+    <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="ag">Guardar</button></div><div id="amsg"></div>`);
+  $("#ag").onclick = async () => {
+    if($("#av").value === "") return $("#av").focus();
+    const {error} = await sb.from("ci_mediciones").insert({indicador_id:id, valor:Number($("#av").value), fecha:$("#af").value, nota:$("#an").value.trim() || null});
+    if(error) return $("#amsg").innerHTML = `<p class="err">${esc(error.message)}</p>`;
+    cerrar(); cargar();
+  };
+}
+function historial(id){
+  const i = D.indicadores.find(x => x.id === id), ms = D.mediciones.filter(m => m.indicador_id === id);
+  dlg(`<h3>${esc(i.nombre)}</h3>${ms.length ? `<div class="tabla"><table><thead><tr><th>Fecha</th><th>Valor</th><th>Nota</th><th></th></tr></thead><tbody>
+    ${ms.map(m => `<tr><td>${fecha(m.fecha)}</td><td>${num(m.valor, i.unidad)}</td><td>${esc(m.nota||"")}</td><td><button class="btn sec peq" data-bm="${m.id}">Borrar</button></td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="meta">Sin datos todavía.</p>`}<div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cerrar</button></div>`);
+  document.querySelectorAll("[data-bm]").forEach(b => b.onclick = async () => {
+    if(!confirm("¿Borrar este dato?")) return;
+    await sb.from("ci_mediciones").delete().eq("id", b.dataset.bm); cerrar(); cargar();
+  });
+}
+
+/* ---------- Pestañas y arranque ---------- */
+function irA(p){
+  document.querySelectorAll("nav.pest button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === p));
+  ["videos","envios","personas","indicadores"].forEach(x => $("#p-" + x).classList.toggle("oculto", x !== p));
+  if(p === "envios") pintarEnvios();
+  history.replaceState(null, "", "#" + p);
+}
+document.querySelectorAll("nav.pest button").forEach(b => b.onclick = () => irA(b.dataset.p));
+$("#salir").onclick = () => HubSesion.salir();
+
+(async () => {
+  sb = await HubSesion.exigir(); if(!sb) return;
+  try{ await cargar(); }
+  catch(err){ $("#p-videos").innerHTML = `<div class="vacio">No se han podido cargar los datos. Comprueba que entras con una cuenta de administración.</div>`; return; }
+  const h = location.hash.replace("#",""); if(["envios","personas","indicadores"].includes(h)) irA(h);
+})();
+</script>
+</body>
+</html>

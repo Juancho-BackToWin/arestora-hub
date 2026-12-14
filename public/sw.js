@@ -1,6 +1,6 @@
 // Service worker del Arestora Hub (v7, 01/12/2026: portada v5; v6 18/11/2026: no toca otros dominios ni datos privados). Estrategia: red primero, caché como respaldo.
 // Así el móvil siempre intenta traer la última versión, pero sigue funcionando sin cobertura.
-const CACHE = 'arestora-hub-v5-4';
+const CACHE = 'arestora-hub-v5-5';
 
 // Ficheros de datos: siempre a la red, con la caché solo como red de seguridad.
 // Nunca deben servirse de caché estando en línea, o el Hub mostraría un catálogo viejo.
@@ -27,6 +27,8 @@ self.addEventListener('fetch', e => {
   const ruta = url.pathname;
   // tareas.json ya no tiene datos (se movieron a Supabase): siempre a la red, sin caché.
   if (ruta.endsWith('tareas.json')) return;
+  // ver.html lleva en la dirección el enlace personal de quien ve un vídeo: nunca a la caché.
+  if (ruta.endsWith('ver.html')) return;
   if (DATOS.some(d => ruta.endsWith(d))) {
     e.respondWith(fetch(req).then(r => {
       const copia = r.clone();

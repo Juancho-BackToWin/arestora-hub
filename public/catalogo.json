@@ -468,6 +468,23 @@
       "logo": "direccion-arestora",
       "herramientas": [
         {
+          "id": "comunicacion-interna",
+          "nombre": "Comunicación interna y equipo",
+          "descripcion": "Vídeos de organización agrupados por colección y destinatarios (charlas, Navidad, RRHH), envío por correo con enlace personal y seguimiento de quién los ve, e indicadores tuyos y de cada persona del equipo.",
+          "sector": "Interno · dirección",
+          "estado": "activo",
+          "color": "#254D9D",
+          "emoji": "🎬",
+          "url": "comunicacion.html",
+          "stack": "Página del Hub + Supabase (captacion-arestora)",
+          "acceso": [
+            "admin"
+          ],
+          "privado": true,
+          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración). Los destinatarios ven cada vídeo con un enlace personal sin contraseña.",
+          "area": "dirigir"
+        },
+        {
           "id": "gestionestrategica",
           "nombre": "Gestión Estratégica",
           "descripcion": "Planificación y seguimiento estratégico de Grupo Arestora: objetivos, decisiones y su rastro documental.",
