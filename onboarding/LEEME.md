@@ -42,3 +42,6 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 
 ## Ver contraseña (app.js v19, 14/12/2026)
 - Botón «Ver/Ocultar» en todos los campos de contraseña (acceso, Tu cuenta y Panel). La sesión ya queda guardada en cada navegador (`persistSession`, clave `onb-auth`) hasta pulsar «Salir».
+
+## Subida en bloque (app.js y datos.js v20, 14/12/2026)
+- Panel → «Documentos para todo el personal» → «Subida en bloque»: se eligen varios archivos a la vez; `CN.mp4`/`CN.vtt` van a `videos/` y los PDF/DOCX a la ruta del documento general con ese nombre. El tipo de archivo se deduce por la extensión.

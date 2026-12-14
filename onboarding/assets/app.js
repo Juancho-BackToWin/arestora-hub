@@ -651,6 +651,8 @@
       ${top.length ? `<p class="kicker" style="margin-top:44px">Dónde cuesta más (todas las personas)</p><div style="overflow:auto"><table class="tabla"><tbody>${top.map(g => `<tr><td><b>${esc(g.c.id)}</b> ${esc(g.c.titulo)}</td><td>${g.n} fallo${g.n > 1 ? "s" : ""}</td><td>${g.personas} persona${g.personas > 1 ? "s" : ""}</td><td><a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/c/${esc(g.c.id)}">Ver cápsula</a></td></tr>`).join("")}</tbody></table></div>
         <p style="font-size:13px;color:var(--gris)">Cuenta las respuestas falladas en autoevaluaciones y tests. Si una cápsula se repite aquí, quizá haya que explicarla mejor.</p>` : ""}
       ${perfil.rol === "admin" ? `<p class="kicker" style="margin-top:48px">Documentos para todo el personal</p>
+      <div class="formu" style="grid-template-columns:1fr;margin-bottom:22px"><label>Subida en bloque: vídeos y subtítulos de las cápsulas (R1.mp4, R1.vtt…) y documentos con su nombre de archivo
+        <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" id="bloque" multiple accept=".mp4,.vtt,.pdf,.docx"><span id="bloque-ok" style="font-weight:600"></span></span></label><div id="bloque-lista" style="font-size:13px;color:var(--gris)"></div></div>
       <div class="formu" style="grid-template-columns:1fr">${GENERALES(true).map((d, i) => `<label>${esc(d.nombre)} <span style="font-weight:400">(${esc((d.tipo || "PDF").toUpperCase())}; si ya hay uno, se sustituye)</span>
         <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" data-subir="${i}" accept="${d.tipo === "DOCX" ? ".docx" : ".pdf"}"><span class="sub-ok" style="color:var(--ok);font-weight:600"></span></span></label>`).join("")}</div>` : ""}
       <p class="kicker" style="margin-top:48px">Alta de una persona</p>
@@ -669,6 +671,25 @@
       b.disabled = true;
       try { await D.registrarConversacion(b.dataset.desb, b.dataset.it); vistaPanel(); } catch (e) { alert("No se pudo desbloquear"); b.disabled = false; }
     });
+    // Subida en bloque: cada archivo va a su sitio por el nombre (CN.mp4 / CN.vtt → videos/; PDF o DOCX → la ruta del documento con ese nombre)
+    const bq = $("#bloque");
+    if (bq) bq.onchange = async () => {
+      const ok = $("#bloque-ok"), lista = $("#bloque-lista"), docs = GENERALES(true), ids = new Set(K.bloques.flatMap(b => b.capsulas.map(c => c.id)));
+      const plan = [...bq.files].map(f => {
+        const m = f.name.match(/^([A-Z]+\d+)\.(mp4|vtt)$/i);
+        if (m && ids.has(m[1].toUpperCase())) return { f, ruta: `videos/${m[1].toUpperCase()}.${m[2].toLowerCase()}` };
+        const d = docs.find(x => x.ruta.split("/").pop().toLowerCase() === f.name.toLowerCase());
+        return { f, ruta: d ? d.ruta : null };
+      });
+      lista.innerHTML = plan.map((x, i) => `<div id="bq${i}">${esc(x.f.name)} → ${x.ruta ? esc(x.ruta) : "<b>no sé dónde va (se salta)</b>"}</div>`).join("");
+      let hechos = 0, fallos = 0; ok.style.color = "var(--gris)";
+      for (const [i, x] of plan.entries()) {
+        if (!x.ruta) continue; ok.textContent = `Subiendo ${hechos + fallos + 1} de ${plan.filter(y => y.ruta).length}…`;
+        try { await D.subirDocumento(x.ruta, x.f); hechos++; $("#bq" + i).insertAdjacentHTML("beforeend", ` <span style="color:var(--ok)">✓</span>`); }
+        catch (e) { fallos++; $("#bq" + i).insertAdjacentHTML("beforeend", ` <span style="color:var(--aviso)">✗ ${esc(e.message || "error")}</span>`); }
+      }
+      ok.style.color = fallos ? "var(--aviso)" : "var(--ok)"; ok.textContent = `${hechos} subidos${fallos ? `, ${fallos} con error` : ""}.`;
+    };
     document.querySelectorAll("[data-subir]").forEach(inp => inp.onchange = async () => {
       const d = GENERALES(true)[Number(inp.dataset.subir)], fi = inp.files[0], msg = inp.nextElementSibling; if (!fi) return;
       msg.style.color = "var(--gris)"; msg.textContent = "Subiendo…";

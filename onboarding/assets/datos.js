@@ -198,7 +198,8 @@
       if (r.error) throw new Error(r.error.message.includes("different") ? "La nueva contraseña debe ser distinta" : "No se pudo cambiar la contraseña");
     },
     async subirDocumento(ruta, archivo) {
-      const r = await (await c()).storage.from("onboarding").upload(ruta, archivo, { upsert: true, contentType: archivo.type || "application/pdf" });
+      const ext = ruta.split(".").pop().toLowerCase(), tipos = { mp4: "video/mp4", vtt: "text/vtt", pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+      const r = await (await c()).storage.from("onboarding").upload(ruta, archivo, { upsert: true, contentType: tipos[ext] || archivo.type || "application/octet-stream" });
       if (r.error) throw new Error("No se pudo subir: solo un administrador puede hacerlo");
     },
     async asignarClave(id, clave) {
