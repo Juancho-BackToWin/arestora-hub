@@ -46,7 +46,7 @@ se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y 
 | Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. RLS: solo administradores activos (`es_admin()`) |
 | Cómo se escriben | Las tareas programadas llaman a `hub_publicar(clave, datos, origen)`; Red BTW y el Lab llaman a `hub_recibir(panel, ficha, datos)` con su ficha |
 | Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller` |
-| Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita» |
+| Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita». Al guardar, la base de datos quita de `esperan_ok` lo cerrado en `hub_avisos_cerrados` (botón «Ya está resuelto») y aparta en `esperan_ok_caducados` lo que tenga `desde` de hace más de 14 días |
 | Salud | La portada avisa si un panel lleva más horas sin actualizar que su límite (tareas 14 h, publicidad 26 h, red, lab y seller 1 h, geo 8 días) y lista las automatizaciones en rojo de `lab.datos.salud` |
 | Versión | `public/version.json` lleva una huella; si no coincide con la de `hub.html`, el botón «Actualizar» se enciende |
 

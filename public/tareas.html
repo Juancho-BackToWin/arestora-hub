@@ -49,6 +49,8 @@ header .rev.mal{color:#FF9C9C;font-weight:600}
 .ok li .d{display:block;font-size:13px;color:#A9B4CA;margin-top:7px}
 .ok .resp{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:10px;border-radius:999px;background:#8FB8EC;color:#0E192F;font:600 14px Poppins,sans-serif;text-decoration:none;border:0;cursor:pointer}
 .ok .resp:hover{background:#B4D0F3}
+.ok .resp.sec{background:transparent;color:#8FB8EC;border:1px solid #8FB8EC;margin-left:8px}
+.ok .resp.sec:hover{background:#22345A}
 .ok .resp:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ok .alt{display:block;font-size:13px;color:#C9D6EE;margin-top:10px;overflow-wrap:anywhere}
 .ok.nada{background:transparent;padding:14px 0 0;margin-top:18px}
@@ -118,6 +120,7 @@ footer{font-size:12px;color:var(--mute);padding:0 max(5vw,18px) 30px}
 <main id="lista"><div class="vacio">Cargando…</div></main>
 <footer>Lo actualiza la tarea «Vigilante · tareas programadas» dos veces al día (7:53 y 19:53). El vigilante solo diagnostica y avisa; para pausar, lanzar o arreglar una tarea, pulsa «Pedir a Claude» y pégalo en un chat del proyecto Marketing Arestora.</footer>
 </div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><p id="dlgT"></p><div class="acciones"><button class="btn" id="dlgOk" type="button">Sí, quitarlo</button><button class="btn sec" id="dlgNo" type="button">Cancelar</button></div></div></div>
 <script src="sesion.js"></script>
 <script src="banda.js"></script>
 <script>
@@ -125,7 +128,7 @@ footer{font-size:12px;color:var(--mute);padding:0 max(5vw,18px) 30px}
 const CATS=["Blog y web","LinkedIn · perfil de Juancho","LinkedIn · página Grupo Arestora y AMS","Perfil de Google","Innovation Lab","Prensa y visibilidad en IA","Publicidad (Meta Ads)","Comercial · Radar Arestora","Mantenimiento y vigilancia"];
 const ORD={rojo:0,ambar:1,gris:2,verde:3};
 const NOM={rojo:"Rojo",ambar:"Ámbar",verde:"Verde",gris:"Gris"};
-let fichas=[],estado={},filtro="todas",cat="",abierta=null,esperan=[];
+let fichas=[],estado={},filtro="todas",cat="",abierta=null,esperan=[],caducados=[];
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=iso=>{if(!iso)return"—";const d=new Date(iso);return isNaN(d)?esc(iso):d.toLocaleString("es-ES",{timeZone:"Europe/Madrid",weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})};
@@ -141,7 +144,7 @@ function pedir(f){const e=f;const s=sem(f);
    «javascript:» dentro no debe convertirse en un botón que se pueda pulsar. */
 function renderOK(){
  const el=$("#ok");const L=(esperan||[]).filter(p=>p&&(p.tarea||p.que));
- if(!L.length){el.className="ok nada";el.innerHTML="<p>Nada espera tu OK.</p>";return}
+ if(!L.length){el.className="ok nada";el.innerHTML="<p>Nada espera tu OK.</p>"+notaCaducados();return}
  el.className="ok";
  const plural=L.length===1?"propuesta espera tu OK":"propuestas esperan tu OK";
  el.innerHTML=`<div class="cab"><b>${L.length}</b><span>${plural}</span></div><ul>`+L.map(p=>{
@@ -159,9 +162,15 @@ function renderOK(){
    +(p.que?`<span class="q">${esc(p.que)}</span>`:"")
    +(p.por_que?`<span class="w">${esc(p.por_que)}</span>`:"")
    +`<span class="d">Espera ${d?esc(d):"desde fecha desconocida"}${p.origen?" · "+esc(p.origen):""}</span>`
-   +resp+`</li>`;
- }).join("")+"</ul>";
+   +resp
+   +`<button class="resp sec" type="button" data-cerrar="${esc(p.que||p.tarea)}">Ya está resuelto</button>`
+   +`</li>`;
+ }).join("")+"</ul>"+notaCaducados();
 }
+/* Lo que lleva más de 14 días sin respuesta caduca (regla del 17/11): la base de datos lo
+   aparta en esperan_ok_caducados para que no infle el globo, pero se dice que existe. */
+function notaCaducados(){const n=(caducados||[]).length;
+ return n?`<p class="alt">${n} ${n===1?"aviso caducado":"avisos caducados"} (más de 14 días sin respuesta) no se cuenta${n===1?"":"n"}: ${esc(caducados.map(c=>c.que||c.tarea).join(" · "))}</p>`:""}
 function render(){
  renderOK();
  const st=estado||{};const r=st.ultima_revision;const h=r?(Date.now()-new Date(r))/36e5:null;
@@ -191,6 +200,12 @@ ${row("Riesgos",esc((f.riesgos||[]).join(" · ")))}
 function confirmar(t){return new Promise(ok=>{$("#dlgT").textContent=t;$("#dlg").classList.add("on");$("#dlgOk").focus();
  const fin=v=>{$("#dlg").classList.remove("on");$("#dlgOk").onclick=$("#dlgNo").onclick=null;ok(v)};$("#dlgOk").onclick=()=>fin(true);$("#dlgNo").onclick=()=>fin(false)})}
 document.addEventListener("click",async ev=>{
+ const ce=ev.target.closest("[data-cerrar]");if(ce){const que=ce.dataset.cerrar;
+  if(!await confirmar(`¿Quitar «${que}» de «Esperan tu OK»? No volverá a salir aunque una tarea lo vuelva a mandar.`))return;
+  ce.disabled=true;ce.textContent="Quitando…";
+  try{const c=await HubSesion.cliente();const {error}=await c.rpc("hub_cerrar_aviso",{p_panel:"tareas",p_que:que,p_motivo:"Resuelto (botón del Hub)"});if(error)throw error;
+   esperan=esperan.filter(p=>(p.que||p.tarea)!==que);renderOK()}
+  catch(e){ce.disabled=false;ce.textContent="No se pudo quitar · reintentar"}return}
  const ch=ev.target.closest(".chip");if(ch){filtro=ch.dataset.f;document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b===ch));render();return}
  const pd=ev.target.closest("[data-pedir]");if(pd){const f=fichas.find(x=>(x.id||x.nombre)===pd.dataset.pedir);const t=pedir(f);const m=$("#msg");
   try{await navigator.clipboard.writeText(t);m.textContent="Copiado. Pégalo en un chat del proyecto Marketing Arestora."}catch(e){m.innerHTML=`Cópialo desde aquí:<textarea rows="4">${esc(t)}</textarea>`}return}
@@ -209,7 +224,7 @@ async function cargar(){
   d=p.datos||{};
   banda.fijar(p.actualizado||d.ultima_revision||d.actualizado,p.origen);
  }catch(e){banda.fallo();$("#lista").innerHTML='<div class="vacio">No se han podido cargar los datos. Comprueba la conexión y vuelve a intentarlo.</div>';return}
- estado={ultima_revision:d.ultima_revision,nota:d.nota};fichas=d.fichas||[];esperan=d.esperan_ok||[];
+ estado={ultima_revision:d.ultima_revision,nota:d.nota};fichas=d.fichas||[];esperan=d.esperan_ok||[];caducados=Array.isArray(d.esperan_ok_caducados)?d.esperan_ok_caducados:[];
  try{localStorage.removeItem("hub_tareas")}catch(e){}
  const cs=[...new Set(fichas.map(f=>f.categoria))];$("#cat").innerHTML='<option value="">Todas las categorías</option>'+CATS.filter(c=>cs.includes(c)).concat(cs.filter(c=>!CATS.includes(c))).map(c=>`<option>${esc(c)}</option>`).join("");$("#cat").value=cat;render();
  $("#nota").textContent=estado.nota||"";

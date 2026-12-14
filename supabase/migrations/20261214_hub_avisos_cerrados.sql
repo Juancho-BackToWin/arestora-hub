@@ -1,0 +1,2 @@
+-- Ver docs/ESTADO.md (14/12/2026). Aplicada en captacion-arestora.
+-- (mismo SQL que la migración hub_avisos_cerrados_y_caducidad)
