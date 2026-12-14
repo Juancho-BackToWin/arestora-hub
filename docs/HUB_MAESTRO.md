@@ -45,9 +45,9 @@ se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y 
 | Cuentas | Supabase `captacion-arestora` (las mismas cuentas que Radar). `public/sesion.js` |
 | Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. RLS: solo administradores activos (`es_admin()`) |
 | Cómo se escriben | Las tareas programadas llaman a `hub_publicar(clave, datos, origen)`; Red BTW y el Lab llaman a `hub_recibir(panel, ficha, datos)` con su ficha |
-| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo` |
+| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller` |
 | Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita» |
-| Salud | La portada avisa si un panel lleva más horas sin actualizar que su límite (tareas 14 h, publicidad 26 h, red y lab 1 h, geo 8 días) y lista las automatizaciones en rojo de `lab.datos.salud` |
+| Salud | La portada avisa si un panel lleva más horas sin actualizar que su límite (tareas 14 h, publicidad 26 h, red, lab y seller 1 h, geo 8 días) y lista las automatizaciones en rojo de `lab.datos.salud` |
 | Versión | `public/version.json` lleva una huella; si no coincide con la de `hub.html`, el botón «Actualizar» se enciende |
 
 **Para añadir una fuente nueva a «Te necesita» o a «Cómo va»** no se toca la lógica de cada
@@ -69,9 +69,10 @@ en `pintarCifras()`.
 5. **Cifras con fuente o no hay cifra.** Cada número de «Cómo va» dice de dónde sale; si falta, se
    muestra «pendiente de conectar».
 6. **Aresstore Seller Hub entra como sección propia** (área `seller`, espacio `aresstore-seller`).
-   El Hub enlaza sus pantallas; no copia sus datos ni lee sus tablas. Si algún día se quieren sus
-   avisos en «Te necesita», se hace como cualquier fuente: el seller publica un panel `seller` en
-   `hub_paneles` con solo el texto de lo pendiente (sin importes ni datos de compradores).
+   El Hub enlaza sus pantallas; no copia sus datos ni lee sus tablas. Sus avisos llegan como
+   cualquier fuente: `gestion-arestora` publica cada 15 min el panel `seller` con `hub_recibir` y su
+   ficha (huella en `hub_fichas`), con solo el número, el país y el texto de cada propuesta que
+   espera el OK de Juancho. Nunca importes, pedidos, stock ni datos de compradores.
 7. **Marca:** sin ®. Los cinco sellos de Arestora Seguro: Deporte Seguro, Fitness Seguro, Educa
    Seguro, Concello Seguro y Menores Seguros. El plan de esos sellos lo manda su propio maestro
    (`backtowin-chatbot/docs/arestora-seguro/`), no este.
@@ -101,7 +102,7 @@ en `pintarCifras()`.
 | F12 | Control de proyectos (PAMEE y formación) como herramienta propia, enlazada desde el Hub | Fase 5 · proyecto aparte |
 | F13 | Notificación al móvil cuando entra algo nuevo en «Te necesita» | Fase 4 |
 | F14 | Sección «Aresstore Seller Hub» con enlace directo a cada pantalla del Seller Hub y a Seller Central | Hecha (v5.3) |
-| F15 | Avisos del Seller en «Te necesita» (panel `seller`, solo texto de lo pendiente) | Próximamente |
+| F15 | Avisos del Seller en «Te necesita» (panel `seller`, solo texto de lo pendiente) | Hecha (v5.4) |
 
 ---
 

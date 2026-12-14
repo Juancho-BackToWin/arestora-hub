@@ -2,7 +2,7 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "5.3",
+    "version": "5.4",
     "actualizado": "2026-12-14",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
@@ -606,7 +606,7 @@
         {
           "id": "seller-panel",
           "nombre": "Panel del Seller Hub",
-          "descripcion": "Visión general del negocio en Amazon, carga de informes e histórico.",
+          "descripcion": "Visión general, «En vivo» con las decisiones de los agentes, carga de informes e histórico.",
           "sector": "Visión general",
           "estado": "activo",
           "color": "#E8760A",
@@ -614,6 +614,10 @@
           "url": "https://aresstore-seller-hub.vercel.app/#gestion/panel",
           "area": "seller",
           "enlaces": [
+            {
+              "t": "En vivo",
+              "url": "https://aresstore-seller-hub.vercel.app/#gestion/vivo"
+            },
             {
               "t": "Datos",
               "url": "https://aresstore-seller-hub.vercel.app/#gestion/datos"
@@ -626,7 +630,8 @@
               "t": "Todas las apps",
               "url": "https://aresstore-seller-hub.vercel.app/"
             }
-          ]
+          ],
+          "avisos": "seller"
         },
         {
           "id": "seller-dinero",
@@ -739,9 +744,9 @@
         {
           "id": "seller-avisos",
           "nombre": "Avisos del Seller en «Te necesita»",
-          "descripcion": "Que lo que los agentes del seller dejen pendiente de tu OK aparezca en la bandeja del Hub, sin traer datos del seller.",
+          "descripcion": "Hecho el 14/12/2026: las propuestas de los agentes que esperan tu OK salen en «Te necesita» y en la tarjeta del Panel del Seller Hub.",
           "sector": "Seller · Integración",
-          "estado": "proximamente",
+          "estado": "archivado",
           "color": "#E8760A",
           "emoji": "🔔",
           "url": "",

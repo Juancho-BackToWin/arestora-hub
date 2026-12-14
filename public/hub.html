@@ -164,7 +164,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v53-20261214";
+const HUELLA = "hub-v54-20261214";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -183,13 +183,19 @@ const PANELES = {
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
   geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
   ranking:    {nombre:"Ranking RRHH",        url:"ranking-rrhh.html",  limite_h:26},
-  odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26}
+  odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26},
+  seller:     {nombre:"Aresstore Seller Hub", url:"https://aresstore-seller-hub.vercel.app/#gestion/vivo", limite_h:1}
 };
 
 /* ---------- Te necesita: todo lo que espera a Juancho, de todos los paneles, en una lista ---------- */
 function pendientesDe(k, d){
   d = d || {};
   const enlaceRed = e => /^https:\/\/red\.grupoarestora\.com\//.test(e || "") ? e : "";
+  /* Seller: propuestas de los agentes que esperan tu OK (lo publica gestion-arestora cada 15 min). Solo texto. */
+  if(k === "seller"){
+    const ok = e => /^https:\/\/aresstore-seller-hub\.vercel\.app\//.test(e || "") ? e : "";
+    return (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href: ok(p.enlace) || PANELES.seller.url}));
+  }
   if(k === "red")  return (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href: enlaceRed(p.enlace) || PANELES.red.url}));
   if(k === "lab"){
     const l = (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href:PANELES.lab.url}));

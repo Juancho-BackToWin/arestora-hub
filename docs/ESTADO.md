@@ -10,8 +10,11 @@
 - En el repositorio `aresstore-seller-hub`: la dirección `#gestion/<vista>` abre esa pantalla y la recuerda al recargar; enlace «‹ Arestora Hub» en su portada.
 - Sin datos del seller en el Hub ni en este repositorio.
 
-### Siguiente en el Seller
-- **F15 · avisos del Seller en «Te necesita»:** que los agentes publiquen un panel `seller` (solo texto de lo pendiente) en `hub_paneles` de `captacion-arestora`. Cruza dos proyectos de Supabase, así que va en una tarea aparte.
+### Hecho el 14/12/2026 · v5.4 · Avisos del Seller en «Te necesita» (F15)
+- `gestion-arestora`: `amz_hub_avisos()` arma el panel (número, país y texto de cada `amz_recomendaciones` en estado `propuesta`, máx. 30); `amz_hub_publicar()` lo envía a `hub_recibir` de `captacion-arestora` con la ficha guardada en Vault (`hub_ficha_seller`). `pg_cron` `amz-hub-avisos` a los minutos 4, 19, 34 y 49. SQL en `aresstore-seller-hub/servidor/sql/009_avisos_arestora_hub.sql`.
+- `captacion-arestora`: huella de la ficha en `hub_fichas` (panel `seller`) y origen propio en `hub_recibir`. Ficha falsa → 401 «sin permiso» (comprobado).
+- Portada: `PANELES.seller` (límite 1 h), avisos en «Te necesita» con enlace a «En vivo» del Seller Hub (solo se aceptan enlaces de aresstore-seller-hub.vercel.app) y número en la tarjeta «Panel del Seller Hub». Enlace «En vivo» añadido a esa tarjeta.
+- Probado en 390 y 1280 px con sesión simulada: avisos, globos, enlace ajeno sustituido y aviso de panel parado.
 
 ### Hecho el 14/12/2026 · Comunicación interna y equipo
 - **Herramienta nueva** en «Dirigir y administrar» (espacio Dirección Arestora): `public/comunicacion.html`, solo administradores.
