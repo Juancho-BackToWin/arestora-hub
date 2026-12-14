@@ -87,6 +87,30 @@
     };
   }
 
+  /* ---------- Felicitación de Navidad 2026 (visible hasta el 04/01/2027 incluido) ---------- */
+  const NAVIDAD = {
+    hasta: new Date("2027-01-05T00:00:00+01:00"),
+    video: "https://grupoarestora.com/wp-content/uploads/2026/12/arestora-navidad-2026-4x5-1.mp4",
+    portada: "https://grupoarestora.com/wp-content/uploads/2026/12/arestora-navidad-2026-portada.jpg"
+  };
+  function bloqueNavidad() {
+    if (new Date() >= NAVIDAD.hasta) return "";
+    return `
+      <section class="seccion" style="padding-bottom:0"><div class="envoltura">
+        <div style="background:#fff;border-radius:var(--r);padding:clamp(22px,4vw,44px);display:flex;flex-wrap:wrap;gap:clamp(24px,4vw,56px);align-items:center;position:relative;overflow:hidden">
+          ${FLOR("claro-flor", "width:700px;right:-240px;top:-200px")}
+          <div style="flex:1 1 300px;position:relative">
+            <p class="kicker">Navidad 2026</p>
+            <h2>Feliz Navidad. <span class="acento">Bo Nadal.</span></h2>
+            <p style="color:var(--gris);max-width:460px;margin:0">Es la felicitación que Grupo Arestora envía este año a clientes, delegados y colaboradores: frases reales de las opiniones que nos dejan en Google que, copo a copo, forman nuestra flor. Detrás de cada una, una persona.</p>
+          </div>
+          <div style="flex:0 1 320px;width:100%;max-width:320px;margin:0 auto;position:relative">
+            <video controls playsinline preload="none" poster="${esc(NAVIDAD.portada)}" style="width:100%;aspect-ratio:4/5;display:block;border-radius:14px;background:var(--noche)"><source src="${esc(NAVIDAD.video)}" type="video/mp4"></video>
+          </div>
+        </div>
+      </div></section>`;
+  }
+
   /* ---------- Inicio ---------- */
   function vistaInicio() {
     const a = avance(), sig = siguiente(), nombre = (perfil.nombre || "").split(" ")[0];
@@ -109,6 +133,7 @@
           <div class="hero-foto aparece" style="animation-delay:.15s"><img src="assets/img/ARW-12.webp" alt=""></div>
         </div>
       </section>
+      ${bloqueNavidad()}
       <section class="seccion"><div class="envoltura">
         <p class="kicker">Tu recorrido</p><h2>De lo general a lo <span class="acento">concreto.</span></h2>
         <div class="rejilla" style="margin-top:26px">
