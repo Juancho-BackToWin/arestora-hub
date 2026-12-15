@@ -119,3 +119,4 @@
 - Tareas programadas: desactivada `trig_01VZLGiX5dG8mgDyZq8msC7M` (invitaciones del Ranking duplicada). `trig_01NSGXFJZjvnd8yS3uT1T1VZ` es el informe anual de la pregunta del mes del Lab (noviembre de 2027): se deja activa.
 - Borrador del Seller: resuelto (el correo salió a admon@ el 15/12 a las 13:41).
 - Siguiente canal para el panel `leads`: formularios de la web (hoy van directos a Odoo; habría que contarlos en origen, en WordPress).
+- 15/12 (18:20): PR #10 de `arestora-meta-leads` fusionada con el OK de Juancho. Primer recuento publicado en `leads` (diciembre: 10 leads de Meta, 10 posibles empresas). v5.7.5: el coste por posible empresa solo se calcula si la inversión de `publicidad` tiene menos de 48 h; si no, la casilla dice de qué día es el dato.
