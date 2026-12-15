@@ -2,7 +2,10 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 14/12/2026
+## Última actualización: 15/12/2026
+
+### Hecho el 15/12/2026 · v5.7.1 · El Hub abre en la pantalla de entrar
+- Sin sesión, `hub.html` manda a `entrar.html` antes de pintar nada (ya no se ven herramientas ni la «J» sin entrar). Con sesión guardada, el contenido no se enseña hasta comprobar que es válida; si ha caducado, también va a entrar. `entrar.html` ya no tiene «Volver al Hub».
 
 ### Hecho el 14/12/2026 · Avisos resueltos que no se quitaban
 - **Problema:** «Esperan tu OK» mostraba avisos ya resueltos por otra vía (p. ej. «Pausar ABS-1», aprobado el 01/12 por «Esperan tu OK» y ejecutado, seguía saliendo 14 días después porque el vigilante lo volvía a copiar).
