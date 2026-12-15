@@ -1,0 +1,216 @@
+{
+ "id": "R8",
+ "nombre": "R8",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R8",
+  "titulo": "Las sesiones grupales"
+ },
+ "escenas": [
+  {
+   "id": "r8a",
+   "modo": "D",
+   "kicker": "Qué recibes",
+   "texto": "Para cada programa, Arestora te da el itinerario: los títulos de las sesiones y su enfoque, a partir del diagnóstico. Tú preparas tu presentación desde tus contenidos habituales, ajustada a esas premisas.",
+   "claves": {
+    "itinerario:": "p",
+    "enfoque,": "p",
+    "presentación": "p",
+    "premisas.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Itinerario",
+       "sub": "Títulos y enfoque",
+       "en": "el itinerario"
+      },
+      {
+       "texto": "Tu presentación",
+       "sub": "Desde tus contenidos",
+       "en": "Tú preparas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r8b",
+   "modo": "L",
+   "kicker": "El esqueleto",
+   "texto": "Toda sesión sigue el esqueleto MATO. Medir: qué tensiones hay en el grupo. Analizar: qué depende del mando y qué del sistema. Transformar: qué criterio o habilidad se entrena. Optimizar: qué se probará hasta la próxima sesión.",
+   "claves": {
+    "MATO.": "p",
+    "Medir:": "p",
+    "Analizar:": "p",
+    "Transformar:": "p",
+    "Optimizar:": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Medir",
+       "sub": "Qué tensiones hay",
+       "en": "Medir:"
+      },
+      {
+       "texto": "Analizar",
+       "sub": "Mando o sistema",
+       "en": "Analizar:"
+      },
+      {
+       "texto": "Transformar",
+       "sub": "Qué se entrena",
+       "en": "Transformar:"
+      },
+      {
+       "texto": "Optimizar",
+       "sub": "Qué se probará",
+       "en": "Optimizar:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r8c",
+   "modo": "D",
+   "kicker": "Libertad de cátedra",
+   "texto": "Dentro de ese esqueleto tienes libertad de cátedra: la forma de explicar, los ejemplos, el ritmo y las dinámicas son tuyos. Lo que no cambia es el objetivo y el tema: si la sesión es de gestión de emociones, se trabaja gestión de emociones.",
+   "claves": {
+    "libertad": "p",
+    "ejemplos,": "p",
+    "ritmo": "p",
+    "dinámicas": "p",
+    "objetivo": "p",
+    "tema:": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Ejemplos",
+       "en": "los ejemplos"
+      },
+      {
+       "texto": "Ritmo",
+       "en": "el ritmo"
+      },
+      {
+       "texto": "Dinámicas",
+       "en": "las dinámicas"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Objetivo y tema: fijos",
+     "en": "Lo que no cambia",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r8d",
+   "modo": "L",
+   "kicker": "Una buena sesión",
+   "texto": "Una buena sesión se prepara antes, hace participar al grupo, usa ejemplos reales y se conecta con situaciones concretas de esos mandos. No se trata de explicar contenidos, sino de que puedan aplicarlos mañana.",
+   "claves": {
+    "prepara": "p",
+    "participar": "p",
+    "reales": "p",
+    "mañana.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Preparada",
+      "Participativa",
+      "Ejemplos reales",
+      "Aplicable mañana"
+     ],
+     "cols": 2,
+     "en": "se prepara",
+     "destacada": 3
+    }
+   ]
+  },
+  {
+   "id": "r8e",
+   "modo": "D",
+   "kicker": "Identidad y QR",
+   "texto": "En cada sesión aparecen la identidad del programa y el logotipo de Arestora, junto a tu nombre como colaborador o colaboradora homologada. Al final, el código QR de evaluación que te envía la matriz. Los resultados te llegan para que puedas ajustar.",
+   "claves": {
+    "identidad": "p",
+    "logotipo": "p",
+    "homologada.": "p",
+    "QR": "p",
+    "ajustar.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Identidad del programa",
+       "en": "la identidad"
+      },
+      {
+       "texto": "Logotipo de Arestora",
+       "en": "el logotipo"
+      },
+      {
+       "texto": "Tu nombre, como homologado/a",
+       "en": "tu nombre"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "QR de evaluación al final",
+     "en": "el código QR",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r8f",
+   "modo": "L",
+   "kicker": "Talleres",
+   "texto": "Los talleres son intervenciones diseñadas por Arestora para trabajar aspectos concretos del programa. Los aplicas respetando su diseño y adaptas solo la forma de dinamizarlos al grupo.",
+   "claves": {
+    "talleres": "p",
+    "diseñadas": "p",
+    "respetando": "p",
+    "dinamizarlos": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Arestora",
+       "titulo": "Diseña el taller",
+       "sub": "",
+       "en": "diseñadas por Arestora"
+      },
+      {
+       "kicker": "Tú",
+       "titulo": "Adaptas la dinamización",
+       "sub": "",
+       "en": "adaptas solo"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "id": "R2",
+ "nombre": "R2",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R2",
+  "titulo": "Qué es el PAMEE"
+ },
+ "escenas": [
+  {
+   "id": "r2a",
+   "modo": "D",
+   "kicker": "PAMEE",
+   "texto": "El PAMEE es el Programa Avanzado de Mejora de la Experiencia del Empleado, el Bienestar Laboral y la Reducción del Absentismo. No es un curso ni un conjunto de acciones sueltas: es un sistema de intervención en la organización.",
+   "claves": {
+    "PAMEE": "p",
+    "sistema": "p",
+    "organización.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Un curso",
+     "en": "No es un curso",
+     "estilo": "mute",
+     "tachar": "No es un curso"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Acciones sueltas",
+     "en": "acciones sueltas",
+     "estilo": "mute",
+     "tachar": "acciones sueltas"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Un sistema de intervención",
+     "en": "es un sistema",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r2b",
+   "modo": "L",
+   "kicker": "El principio",
+   "texto": "Su principio es claro: el absentismo y el malestar no son problemas de una persona, sino fenómenos de la organización. El dato de absentismo es el síntoma; la causa está en cómo se lidera, cómo se organiza el trabajo y qué se da por normal.",
+   "claves": {
+    "absentismo": "p",
+    "organización.": "p",
+    "síntoma;": "p",
+    "causa": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Síntoma",
+       "titulo": "El dato de absentismo",
+       "sub": "",
+       "en": "El dato"
+      },
+      {
+       "kicker": "Causa",
+       "titulo": "Cómo se lidera, se organiza y qué se normaliza",
+       "sub": "",
+       "en": "la causa"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "r2c",
+   "modo": "D",
+   "kicker": "Tres palancas",
+   "texto": "El programa mueve tres palancas a la vez. Uno: el entrenamiento continuado de los mandos intermedios. Dos: medidas en la organización, diseñadas por Arestora e implantadas por RRHH. Tres: un diagnóstico riguroso y un seguimiento con datos.",
+   "claves": {
+    "tres": "p",
+    "mandos": "p",
+    "RRHH.": "p",
+    "diagnóstico": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Entrenar a los mandos",
+       "sub": "Sesiones y mentorías",
+       "en": "Uno:"
+      },
+      {
+       "texto": "Medidas en la organización",
+       "sub": "Con RRHH",
+       "en": "Dos:"
+      },
+      {
+       "texto": "Diagnóstico y seguimiento",
+       "sub": "Con datos",
+       "en": "Tres:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r2d",
+   "modo": "L",
+   "kicker": "Por qué los mandos",
+   "texto": "Los mandos intermedios son el eje: traducen las decisiones de la empresa en lo que vive cada equipo. Pueden amplificar el malestar o amortiguarlo. Por eso los entrenamos de forma continuada, no con una charla.",
+   "claves": {
+    "eje:": "p",
+    "amplificar": "p",
+    "amortiguarlo.": "p",
+    "continuada,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Amplifican el malestar",
+       "en": "amplificar"
+      },
+      {
+       "texto": "O lo amortiguan",
+       "en": "amortiguarlo"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Entrenamiento continuado, no una charla",
+     "en": "Por eso",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r2e",
+   "modo": "D",
+   "kicker": "A quién encaja",
+   "texto": "Encaja sobre todo en organizaciones con una estructura de mandos definida, con fricciones en el día a día y donde el liderazgo pesa en el clima. Y necesita una dirección dispuesta a revisarse.",
+   "claves": {
+    "mandos": "p",
+    "fricciones": "p",
+    "liderazgo": "p",
+    "revisarse.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Estructura de mandos",
+      "Fricciones en el día a día",
+      "El liderazgo pesa en el clima",
+      "Dirección dispuesta a revisarse"
+     ],
+     "cols": 2,
+     "en": "Encaja",
+     "destacada": 3
+    }
+   ]
+  },
+  {
+   "id": "r2f",
+   "modo": "L",
+   "kicker": "El objetivo",
+   "texto": "El PAMEE no busca que la gente falte menos, sino que necesite faltar menos. La reducción del absentismo es un resultado, no el objetivo aislado.",
+   "claves": {
+    "necesite": "p",
+    "resultado,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "cita",
+     "texto": "Que las personas no necesiten faltar para protegerse.",
+     "en": "El PAMEE no busca"
+    }
+   ]
+  }
+ ]
+}

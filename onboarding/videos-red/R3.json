@@ -1,0 +1,216 @@
+{
+ "id": "R3",
+ "nombre": "R3",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R3",
+  "titulo": "El método MATO y el corazón invisible"
+ },
+ "escenas": [
+  {
+   "id": "r3a",
+   "modo": "D",
+   "kicker": "Método MATO",
+   "texto": "Todo el PAMEE se ordena con un método propio: MATO, el Método Arestora de Transformación Operativa. Son cuatro fases: medir, analizar, transformar y optimizar. Y no es una secuencia cerrada: es un ciclo.",
+   "claves": {
+    "MATO,": "p",
+    "medir,": "p",
+    "analizar,": "p",
+    "transformar": "p",
+    "optimizar.": "p",
+    "ciclo.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Medir",
+       "en": "medir"
+      },
+      {
+       "texto": "Analizar",
+       "en": "analizar"
+      },
+      {
+       "texto": "Transformar",
+       "en": "transformar"
+      },
+      {
+       "texto": "Optimizar",
+       "en": "optimizar"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Un ciclo, no una secuencia",
+     "en": "es un ciclo",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r3b",
+   "modo": "L",
+   "kicker": "Medir y analizar",
+   "texto": "Medir es leer la realidad sin buscar culpables: datos de absentismo, entrevistas y lo que de verdad pasa en el día a día. Analizar es convertir esos datos en criterio y decidir qué se prioriza, porque no todo se interviene a la vez.",
+   "claves": {
+    "Medir": "p",
+    "culpables:": "p",
+    "Analizar": "p",
+    "criterio": "p",
+    "prioriza,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Medir",
+       "titulo": "Leer la realidad",
+       "sub": "Sin buscar culpables",
+       "en": "Medir es"
+      },
+      {
+       "kicker": "Analizar",
+       "titulo": "Del dato al criterio",
+       "sub": "Qué se prioriza",
+       "en": "Analizar es"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r3c",
+   "modo": "D",
+   "kicker": "Transformar y optimizar",
+   "texto": "Transformar es entrenar a los mandos y cambiar lo que genera malestar en la organización. Optimizar es consolidar los cambios, comparar el antes y el después y ajustar, para que el cambio se quede.",
+   "claves": {
+    "Transformar": "p",
+    "malestar": "p",
+    "Optimizar": "p",
+    "quede.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Transformar",
+       "titulo": "Entrenar y cambiar",
+       "sub": "Mandos y organización",
+       "en": "Transformar es"
+      },
+      {
+       "kicker": "Optimizar",
+       "titulo": "Consolidar",
+       "sub": "Antes y después",
+       "en": "Optimizar es"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "r3d",
+   "modo": "L",
+   "kicker": "El corazón invisible",
+   "texto": "La parte que el cliente casi no ve la llamamos el corazón invisible: las medidas que cambian cómo funciona la empresa. No son campañas ni formaciones, y son las que hacen que el cambio dure.",
+   "claves": {
+    "corazón": "p",
+    "invisible:": "p",
+    "dure.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Campañas",
+     "en": "No son campañas",
+     "estilo": "mute",
+     "tachar": "No son campañas"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Medidas en la organización",
+     "en": "las medidas",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r3e",
+   "modo": "D",
+   "kicker": "Cada mes",
+   "texto": "Funciona en un ciclo mensual con RRHH: se detecta una fuente de malestar, se prioriza una medida, Arestora la recomienda, RRHH la implanta y se observa el efecto. Por ejemplo, un protocolo para la vuelta tras una baja o criterios comunes para permisos y excepciones.",
+   "claves": {
+    "mensual": "p",
+    "detecta": "p",
+    "recomienda,": "p",
+    "implanta": "p",
+    "efecto.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Detectar",
+       "en": "se detecta"
+      },
+      {
+       "texto": "Priorizar",
+       "en": "se prioriza"
+      },
+      {
+       "texto": "Arestora recomienda",
+       "en": "Arestora la recomienda"
+      },
+      {
+       "texto": "RRHH implanta",
+       "en": "RRHH la implanta"
+      },
+      {
+       "texto": "Observar",
+       "en": "se observa"
+      }
+     ]
+    },
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Vuelta tras una baja",
+       "en": "la vuelta"
+      },
+      {
+       "texto": "Permisos y excepciones",
+       "en": "permisos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r3f",
+   "modo": "L",
+   "kicker": "Por qué importa",
+   "texto": "¿Por qué es tan importante? Porque si la organización sigue generando las mismas tensiones, cualquier mejora en los mandos dura poco. Personas y sistema, siempre a la vez.",
+   "claves": {
+    "tensiones,": "p",
+    "poco.": "p",
+    "sistema,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "cita",
+     "texto": "Personas y sistema, siempre a la vez.",
+     "en": "Personas y sistema"
+    }
+   ]
+  }
+ ]
+}

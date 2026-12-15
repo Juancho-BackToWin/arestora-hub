@@ -1,0 +1,198 @@
+{
+ "id": "R12",
+ "nombre": "R12",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R12",
+  "titulo": "Tu homologación"
+ },
+ "escenas": [
+  {
+   "id": "r12a",
+   "modo": "D",
+   "kicker": "Homologación",
+   "texto": "La homologación no es un trámite: es una acreditación basada en la confianza. Ponemos en tus manos nuestro método y la representación del programa ante nuestros clientes.",
+   "claves": {
+    "trámite:": "p",
+    "confianza.": "p",
+    "método": "p",
+    "clientes.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Un trámite",
+     "en": "no es un trámite",
+     "estilo": "mute",
+     "tachar": "es una acreditación"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Acreditación basada en la confianza",
+     "en": "es una acreditación",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r12b",
+   "modo": "L",
+   "kicker": "Cómo te homologas",
+   "texto": "Ves todas las cápsulas, apruebas el test con un ochenta por ciento y firmas aquí el compromiso de colaboración. Con eso recibes tu certificado de homologación.",
+   "claves": {
+    "cápsulas,": "p",
+    "test": "p",
+    "ochenta": "p",
+    "compromiso": "p",
+    "certificado": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Cápsulas",
+       "en": "Ves todas"
+      },
+      {
+       "texto": "Test",
+       "sub": "80 %",
+       "en": "apruebas el test"
+      },
+      {
+       "texto": "Compromiso",
+       "en": "firmas aquí"
+      },
+      {
+       "texto": "Certificado",
+       "en": "recibes tu certificado"
+      }
+     ]
+    }
+   ],
+   "mostrar": {
+    "ochenta por ciento": "80 %"
+   }
+  },
+  {
+   "id": "r12c",
+   "modo": "D",
+   "kicker": "El compromiso",
+   "texto": "Te comprometes a trabajar con ética, honestidad y lealtad al programa, con respeto por el método de Arestora; a custodiar los materiales; y a canalizar siempre a través de Arestora cualquier propuesta al cliente.",
+   "claves": {
+    "ética,": "p",
+    "lealtad": "p",
+    "custodiar": "p",
+    "canalizar": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Ética y honestidad",
+       "en": "ética"
+      },
+      {
+       "texto": "Lealtad al programa",
+       "en": "lealtad"
+      },
+      {
+       "texto": "Custodia de materiales",
+       "en": "custodiar"
+      },
+      {
+       "texto": "Propuestas, vía Arestora",
+       "en": "canalizar"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r12d",
+   "modo": "L",
+   "kicker": "Úsalo",
+   "texto": "Puedes indicarlo en LinkedIn, en tu currículum y en tus propuestas: consultor o consultora colaboradora homologada del programa PAMEE de Grupo Arestora. Te posiciona en un ámbito con cada vez más demanda.",
+   "claves": {
+    "LinkedIn,": "p",
+    "homologada": "p",
+    "PAMEE": "p",
+    "demanda.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "cita",
+     "texto": "Consultor/a colaborador/a homologado/a del programa PAMEE – Grupo Arestora",
+     "en": "consultor o consultora"
+    }
+   ]
+  },
+  {
+   "id": "r12e",
+   "modo": "D",
+   "kicker": "Por las dos partes",
+   "texto": "Nosotros te damos el marco, las herramientas, acompañamiento y oportunidades reales de colaborar. Tú aportas compromiso, rigor y esa forma de trabajar que marca la diferencia.",
+   "claves": {
+    "marco,": "p",
+    "oportunidades": "p",
+    "compromiso,": "p",
+    "rigor": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Arestora",
+       "titulo": "Marco, herramientas y oportunidades",
+       "sub": "",
+       "en": "Nosotros te damos"
+      },
+      {
+       "kicker": "Tú",
+       "titulo": "Compromiso y rigor",
+       "sub": "",
+       "en": "Tú aportas"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "r12f",
+   "modo": "L",
+   "kicker": "Continuidad",
+   "texto": "La continuidad en la red depende de dos cosas: el encaje con nuestra forma de trabajar y la valoración de los clientes. Ahora empieza lo importante: intervenir, aportar y construir.",
+   "claves": {
+    "continuidad": "p",
+    "encaje": "p",
+    "valoración": "p",
+    "construir.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Encaje con nuestra forma de trabajar",
+       "en": "el encaje"
+      },
+      {
+       "texto": "Valoración de los clientes",
+       "en": "la valoración"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Intervenir, aportar y construir",
+     "en": "Ahora empieza",
+     "estilo": "solid"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+{
+ "id": "R10",
+ "nombre": "R10",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R10",
+  "titulo": "El reporting"
+ },
+ "escenas": [
+  {
+   "id": "r10a",
+   "modo": "D",
+   "kicker": "Para qué sirve",
+   "texto": "El reporting no es para controlarte. Sirve para que cualquier intervención se entienda, se retome y evolucione, aunque cambie la persona que la lleva, y para que la coordinación vea el programa completo.",
+   "claves": {
+    "controlarte.": "p",
+    "entienda,": "p",
+    "retome": "p",
+    "evolucione,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Controlarte",
+     "en": "no es para controlarte",
+     "estilo": "mute",
+     "tachar": "Sirve para"
+    },
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Se entiende",
+       "en": "se entienda"
+      },
+      {
+       "texto": "Se retoma",
+       "en": "se retome"
+      },
+      {
+       "texto": "Evoluciona",
+       "en": "evolucione"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r10b",
+   "modo": "L",
+   "kicker": "Cuándo",
+   "texto": "Se reporta tras cada sesión o mentoría y se consolida cada mes. Hacerlo en plazo es parte del trabajo, no un extra.",
+   "claves": {
+    "tras": "p",
+    "mes.": "p",
+    "plazo": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Tras cada intervención",
+       "en": "tras cada sesión"
+      },
+      {
+       "texto": "Consolidado mensual",
+       "en": "cada mes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r10c",
+   "modo": "D",
+   "kicker": "Dos tipos",
+   "texto": "Las sesiones grupales se reportan de forma agregada: interesa el grupo. Las mentorías, con nombre: interesa la evolución de cada mando. Esta diferencia permite ajustar el entrenamiento de cada persona sin perder la visión del conjunto.",
+   "claves": {
+    "agregada:": "p",
+    "nombre:": "p",
+    "evolución": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Sesiones grupales",
+       "titulo": "Agregadas",
+       "sub": "Interesa el grupo",
+       "en": "Las sesiones grupales"
+      },
+      {
+       "kicker": "Mentorías",
+       "titulo": "Con nombre",
+       "sub": "Interesa cada mando",
+       "en": "Las mentorías"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "r10d",
+   "modo": "L",
+   "kicker": "Qué se cuenta",
+   "texto": "El reporte sigue el MATO: qué has observado, qué patrones aparecen, qué se ha trabajado y qué evolución ves. Y siempre incluye las tensiones principales, los riesgos para el bienestar, las señales de mejora y los límites del sistema.",
+   "claves": {
+    "MATO:": "p",
+    "observado,": "p",
+    "patrones": "p",
+    "tensiones": "p",
+    "riesgos": "p",
+    "límites": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Observado",
+       "en": "qué has observado"
+      },
+      {
+       "texto": "Patrones",
+       "en": "qué patrones"
+      },
+      {
+       "texto": "Trabajado",
+       "en": "qué se ha trabajado"
+      },
+      {
+       "texto": "Evolución",
+       "en": "qué evolución"
+      }
+     ]
+    },
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Tensiones",
+       "en": "las tensiones"
+      },
+      {
+       "texto": "Riesgos",
+       "en": "los riesgos"
+      },
+      {
+       "texto": "Señales de mejora",
+       "en": "las señales"
+      },
+      {
+       "texto": "Límites del sistema",
+       "en": "los límites"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r10e",
+   "modo": "D",
+   "kicker": "Con IA y con RGPD",
+   "texto": "Para hacerlo rápido, te damos herramientas con inteligencia artificial y una estructura común. Los reportes de mentoría solo los ven la coordinación y la dirección técnica, siempre dentro del RGPD.",
+   "claves": {
+    "inteligencia": "p",
+    "común.": "p",
+    "RGPD.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Herramientas con IA",
+       "en": "herramientas"
+      },
+      {
+       "texto": "Estructura común",
+       "en": "estructura común"
+      },
+      {
+       "texto": "Dentro del RGPD",
+       "en": "RGPD"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r10f",
+   "modo": "L",
+   "kicker": "Lo que te pedimos",
+   "texto": "Te pedimos regularidad, honestidad y no maquillar nada. La coordinación lee los reportes, detecta tendencias y te devuelve su lectura. Así el programa aprende y mejora.",
+   "claves": {
+    "regularidad,": "p",
+    "honestidad": "p",
+    "maquillar": "p",
+    "aprende": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Regularidad",
+       "en": "regularidad"
+      },
+      {
+       "texto": "Honestidad",
+       "en": "honestidad"
+      },
+      {
+       "texto": "Sin maquillar",
+       "en": "no maquillar"
+      }
+     ]
+    },
+    {
+     "tipo": "cita",
+     "texto": "El reporte mejora el sistema; no controla al consultor.",
+     "en": "La coordinación"
+    }
+   ]
+  }
+ ]
+}

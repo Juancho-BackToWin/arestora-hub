@@ -1,0 +1,181 @@
+{
+ "id": "R11",
+ "nombre": "R11",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R11",
+  "titulo": "Ética y protección de datos"
+ },
+ "escenas": [
+  {
+   "id": "r11a",
+   "modo": "D",
+   "kicker": "Límites que no se negocian",
+   "texto": "El PAMEE tiene un marco ético estricto. Mejorar el bienestar o reducir el absentismo nunca puede hacerse a costa de los derechos, la confidencialidad o la dignidad de nadie.",
+   "claves": {
+    "ético": "p",
+    "derechos,": "p",
+    "dignidad": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Derechos",
+       "en": "derechos"
+      },
+      {
+       "texto": "Confidencialidad",
+       "en": "confidencialidad"
+      },
+      {
+       "texto": "Dignidad",
+       "en": "dignidad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r11b",
+   "modo": "L",
+   "kicker": "No patologizar",
+   "texto": "No patologizamos a nadie: no hacemos diagnósticos clínicos ni interpretaciones médicas o psicológicas de las personas. Miramos cómo funciona la organización, no las condiciones personales de nadie.",
+   "claves": {
+    "patologizamos": "p",
+    "clínicos": "p",
+    "organización,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Diagnósticos clínicos",
+     "en": "no hacemos diagnósticos",
+     "estilo": "mute",
+     "tachar": "clínicos"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Miramos la organización",
+     "en": "Miramos",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r11c",
+   "modo": "D",
+   "kicker": "No culpabilizar",
+   "texto": "No culpabilizamos: nunca se señala a una persona como el problema, no hay rankings individuales de absentismo y los datos nunca se usan para sancionar.",
+   "claves": {
+    "culpabilizamos:": "p",
+    "problema,": "p",
+    "rankings": "p",
+    "sancionar.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Señalar culpables",
+      "Rankings individuales",
+      "Usar datos para sancionar"
+     ],
+     "cols": 3,
+     "en": "nunca se señala"
+    }
+   ]
+  },
+  {
+   "id": "r11d",
+   "modo": "L",
+   "kicker": "Confidencialidad",
+   "texto": "Lo que se cuenta en entrevistas y mentorías es confidencial y no se traslada a terceros. Los informes al cliente van siempre agregados o anonimizados.",
+   "claves": {
+    "confidencial": "p",
+    "terceros.": "p",
+    "agregados": "p",
+    "anonimizados.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Entrevistas y mentorías",
+       "titulo": "Confidencial",
+       "sub": "",
+       "en": "Lo que se cuenta"
+      },
+      {
+       "kicker": "Informes al cliente",
+       "titulo": "Agregados o anónimos",
+       "sub": "",
+       "en": "Los informes"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "r11e",
+   "modo": "D",
+   "kicker": "Protección de datos",
+   "texto": "Solo se tratan los datos necesarios, nunca datos médicos, y solo para el diagnóstico, el seguimiento y la medición del programa. Los datos completos los tienen el analítico y la dirección técnica; tú recibes lo que necesitas para intervenir.",
+   "claves": {
+    "necesarios,": "p",
+    "médicos,": "p",
+    "diagnóstico,": "p",
+    "necesitas": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Datos médicos",
+     "en": "nunca datos médicos",
+     "estilo": "mute",
+     "tachar": "nunca datos médicos"
+    },
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Diagnóstico",
+       "en": "el diagnóstico"
+      },
+      {
+       "texto": "Seguimiento",
+       "en": "el seguimiento"
+      },
+      {
+       "texto": "Medición",
+       "en": "la medición"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r11f",
+   "modo": "L",
+   "kicker": "Los materiales",
+   "texto": "La documentación, las herramientas y los contenidos del programa quedan bajo tu custodia y solo se usan dentro del programa. Saltarse cualquiera de estos límites daña al cliente, al programa y a la reputación de Arestora.",
+   "claves": {
+    "custodia": "p",
+    "dentro": "p",
+    "límites": "p",
+    "reputación": "p"
+   },
+   "visual": [
+    {
+     "tipo": "cita",
+     "texto": "Los materiales del programa, solo dentro del programa.",
+     "en": "La documentación"
+    }
+   ]
+  }
+ ]
+}

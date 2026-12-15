@@ -1,0 +1,215 @@
+{
+ "id": "R5",
+ "nombre": "R5",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R5",
+  "titulo": "Quién hace qué en un proyecto"
+ },
+ "escenas": [
+  {
+   "id": "r5a",
+   "modo": "D",
+   "kicker": "Tres perfiles",
+   "texto": "En el PAMEE trabajan tres perfiles de consultor. Separarlos no es una cuestión de organigrama: es parte del método.",
+   "claves": {
+    "tres": "p",
+    "método.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Matriz",
+       "titulo": "Analítico",
+       "sub": "Mide y diagnostica",
+       "en": "tres perfiles"
+      },
+      {
+       "kicker": "Con RRHH",
+       "titulo": "Sistémico",
+       "sub": "Cambia el sistema",
+       "en": "tres perfiles"
+      },
+      {
+       "kicker": "Con los mandos",
+       "titulo": "Transformación",
+       "sub": "Entrena a los mandos",
+       "en": "tres perfiles"
+      }
+     ],
+     "resalta": 2
+    }
+   ]
+  },
+  {
+   "id": "r5b",
+   "modo": "L",
+   "kicker": "El analítico",
+   "texto": "El consultor analítico es de la matriz. Calcula el índice de absentismo y su evolución, hace entrevistas, aplica los checklists del programa, elabora el informe diagnóstico y el IAM. No forma, no hace mentorías y no implanta.",
+   "claves": {
+    "analítico": "p",
+    "diagnóstico": "p",
+    "IAM.": "p",
+    "forma,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Índice de absentismo",
+       "en": "Calcula"
+      },
+      {
+       "texto": "Entrevistas",
+       "en": "entrevistas"
+      },
+      {
+       "texto": "Informe diagnóstico",
+       "en": "el informe"
+      },
+      {
+       "texto": "IAM",
+       "en": "IAM"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r5c",
+   "modo": "D",
+   "kicker": "El sistémico",
+   "texto": "El consultor sistémico trabaja codo a codo con RRHH en las medidas de la organización: protocolos, criterios comunes, indicadores y alertas tempranas. No da formaciones grupales ni mentorías.",
+   "claves": {
+    "sistémico": "p",
+    "RRHH": "p",
+    "protocolos,": "p",
+    "alertas": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Protocolos",
+       "en": "protocolos"
+      },
+      {
+       "texto": "Criterios comunes",
+       "en": "criterios comunes"
+      },
+      {
+       "texto": "Indicadores y alertas",
+       "en": "indicadores"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r5d",
+   "modo": "L",
+   "kicker": "El de transformación",
+   "texto": "El consultor de transformación trabaja directamente con los mandos: sesiones grupales, mentorías individuales, mentorías en el puesto y talleres. No diseña procedimientos ni sustituye a RRHH.",
+   "claves": {
+    "transformación": "p",
+    "mandos:": "p",
+    "sesiones": "p",
+    "mentorías": "p",
+    "talleres.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Sesiones grupales",
+      "Mentorías individuales",
+      "Mentorías en el puesto",
+      "Talleres Arestora"
+     ],
+     "cols": 2,
+     "en": "sesiones grupales",
+     "destacada": 0
+    }
+   ]
+  },
+  {
+   "id": "r5e",
+   "modo": "D",
+   "kicker": "La coordinación",
+   "texto": "Y alrededor, la coordinación de la matriz, la persona gestora del programa. Controla el calendario, traduce el diagnóstico en un plan, vigila que no haya desviaciones del método, revisa informes y reportes y coordina el seguimiento mensual. Es tu interlocutora.",
+   "claves": {
+    "coordinación": "p",
+    "calendario,": "p",
+    "método,": "p",
+    "interlocutora.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Calendario",
+       "en": "Controla el calendario"
+      },
+      {
+       "texto": "Plan desde el diagnóstico",
+       "en": "traduce el diagnóstico"
+      },
+      {
+       "texto": "Calidad del método",
+       "en": "vigila"
+      },
+      {
+       "texto": "Seguimiento mensual",
+       "en": "coordina el seguimiento"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Tu interlocutora",
+     "en": "Es tu interlocutora",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r5f",
+   "modo": "L",
+   "kicker": "La empresa y RRHH",
+   "texto": "La empresa facilita datos y acceso a entrevistas, estudia los cambios y participa en el seguimiento. RRHH colabora en el diagnóstico, da el visto bueno a las medidas, las integra y las sostiene cuando el programa termina. Sin su compromiso, el programa se debilita.",
+   "claves": {
+    "empresa": "p",
+    "datos": "p",
+    "RRHH": "p",
+    "sostiene": "p",
+    "compromiso,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "La empresa",
+       "titulo": "Datos, acceso y compromiso",
+       "sub": "",
+       "en": "La empresa"
+      },
+      {
+       "kicker": "RRHH",
+       "titulo": "Socio del programa",
+       "sub": "Sostiene las medidas",
+       "en": "RRHH colabora"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  }
+ ]
+}

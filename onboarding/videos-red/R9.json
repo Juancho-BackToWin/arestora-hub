@@ -1,0 +1,192 @@
+{
+ "id": "R9",
+ "nombre": "R9",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R9",
+  "titulo": "Las mentorías"
+ },
+ "escenas": [
+  {
+   "id": "r9a",
+   "modo": "D",
+   "kicker": "Para qué",
+   "texto": "Las mentorías pasan de lo general a lo concreto. Son un espacio breve y estructurado para que cada mando aplique lo trabajado en las sesiones a su propio equipo.",
+   "claves": {
+    "general": "p",
+    "concreto.": "p",
+    "breve": "p",
+    "equipo.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Sesión grupal",
+       "sub": "Lo general",
+       "en": "lo general"
+      },
+      {
+       "texto": "Mentoría",
+       "sub": "Lo concreto",
+       "en": "lo concreto"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r9b",
+   "modo": "L",
+   "kicker": "Qué haces",
+   "texto": "En la mentoría analizas situaciones reales que trae el mando, le ayudas a ordenar sus decisiones y acompañas el desarrollo de su criterio. Las necesidades son las del mando, no las del consultor.",
+   "claves": {
+    "reales": "p",
+    "decisiones": "p",
+    "criterio.": "p",
+    "mando,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Situaciones reales",
+       "en": "situaciones reales"
+      },
+      {
+       "texto": "Ordenar decisiones",
+       "en": "ordenar"
+      },
+      {
+       "texto": "Desarrollar su criterio",
+       "en": "su criterio"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r9c",
+   "modo": "D",
+   "kicker": "Con el MATO",
+   "texto": "También sigue el MATO. Medir: sus necesidades y las tensiones de su rol. Analizar: qué es personal, qué es del rol y qué del sistema. Transformar: entrenar habilidades concretas. Optimizar: seguir su evolución.",
+   "claves": {
+    "MATO.": "p",
+    "Medir:": "p",
+    "Analizar:": "p",
+    "Transformar:": "p",
+    "Optimizar:": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Medir",
+       "sub": "Sus necesidades",
+       "en": "Medir:"
+      },
+      {
+       "texto": "Analizar",
+       "sub": "Persona, rol o sistema",
+       "en": "Analizar:"
+      },
+      {
+       "texto": "Transformar",
+       "sub": "Habilidades concretas",
+       "en": "Transformar:"
+      },
+      {
+       "texto": "Optimizar",
+       "sub": "Su evolución",
+       "en": "Optimizar:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r9d",
+   "modo": "L",
+   "kicker": "En el puesto",
+   "texto": "Cuando se puede, la mentoría se hace en el puesto de trabajo. Ahí ves cómo gestiona el mando su día a día, contrastas lo que dice con lo que pasa y le das orientaciones mucho más precisas.",
+   "claves": {
+    "puesto": "p",
+    "contrastas": "p",
+    "precisas.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "En el puesto",
+       "titulo": "Lo que dice frente a lo que pasa",
+       "sub": "Orientaciones más precisas",
+       "en": "en el puesto"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r9e",
+   "modo": "D",
+   "kicker": "Lo que no es",
+   "texto": "La mentoría no es una clase ni una evaluación del desempeño. Tampoco entra en conflictos formales de la empresa ni en decisiones que le corresponden al cliente. Si aparece algo así, lo comunicas a la coordinación.",
+   "claves": {
+    "clase": "p",
+    "desempeño.": "p",
+    "conflictos": "p",
+    "coordinación.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Una clase",
+      "Evaluar el desempeño",
+      "Conflictos formales",
+      "Decisiones del cliente"
+     ],
+     "cols": 2,
+     "en": "no es una clase"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Fuera del marco: a la coordinación",
+     "en": "lo comunicas",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r9f",
+   "modo": "L",
+   "kicker": "Con nombre",
+   "texto": "Y a diferencia de las sesiones, la mentoría no es anónima: se reporta con nombre, porque su objetivo es seguir la evolución real de cada mando. Esos reportes solo los ven la coordinación y la dirección técnica.",
+   "claves": {
+    "anónima:": "p",
+    "nombre,": "p",
+    "evolución": "p",
+    "técnica.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Se reporta con nombre",
+     "en": "se reporta con nombre",
+     "estilo": "solid"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Solo coordinación y dirección técnica",
+     "en": "solo los ven"
+    }
+   ]
+  }
+ ]
+}

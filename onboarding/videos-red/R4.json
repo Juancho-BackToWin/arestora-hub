@@ -1,0 +1,174 @@
+{
+ "id": "R4",
+ "nombre": "R4",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R4",
+  "titulo": "Principios que no se negocian"
+ },
+ "escenas": [
+  {
+   "id": "r4a",
+   "modo": "D",
+   "kicker": "Principios",
+   "texto": "Hay principios del método Arestora que no se negocian, sea cual sea tu perfil. No son valores bonitos: son criterios de trabajo que protegen el programa.",
+   "claves": {
+    "negocian,": "p",
+    "criterios": "p",
+    "protegen": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Criterios de trabajo, no valores bonitos",
+     "en": "No son valores",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r4b",
+   "modo": "L",
+   "kicker": "Uno y dos",
+   "texto": "Uno: el absentismo es un fenómeno de la organización, nunca se culpabiliza a la persona. Dos: el diagnóstico va separado de la intervención. Quien diagnostica no interviene, y quien interviene no diagnostica.",
+   "claves": {
+    "Uno:": "p",
+    "culpabiliza": "p",
+    "Dos:": "p",
+    "separado": "p"
+   },
+   "visual": [
+    {
+     "tipo": "linea",
+     "items": [
+      {
+       "anio": "1",
+       "texto": "Nunca se culpabiliza a la persona",
+       "sub": "",
+       "en": "Uno:"
+      },
+      {
+       "anio": "2",
+       "texto": "Diagnóstico separado de la intervención",
+       "sub": "",
+       "en": "Dos:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r4c",
+   "modo": "D",
+   "kicker": "Tres y cuatro",
+   "texto": "Tres: sin sistema no hay cambio sostenible, así que siempre hay medidas en la organización. Cuatro: los mandos intermedios son el eje, y se trabaja con ellos de forma continuada.",
+   "claves": {
+    "Tres:": "p",
+    "sostenible,": "p",
+    "Cuatro:": "p",
+    "continuada.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "linea",
+     "items": [
+      {
+       "anio": "3",
+       "texto": "Sin sistema no hay cambio sostenible",
+       "sub": "",
+       "en": "Tres:"
+      },
+      {
+       "anio": "4",
+       "texto": "Los mandos, de forma continuada",
+       "sub": "",
+       "en": "Cuatro:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r4d",
+   "modo": "L",
+   "kicker": "Cinco y seis",
+   "texto": "Cinco: continuidad frente a acciones puntuales; una charla suelta no es el PAMEE. Seis: coherencia entre lo que la empresa dice y lo que hace, porque la incoherencia es una de las grandes fuentes de malestar.",
+   "claves": {
+    "Cinco:": "p",
+    "puntuales;": "p",
+    "Seis:": "p",
+    "coherencia": "p"
+   },
+   "visual": [
+    {
+     "tipo": "linea",
+     "items": [
+      {
+       "anio": "5",
+       "texto": "Continuidad, no acciones puntuales",
+       "sub": "",
+       "en": "Cinco:"
+      },
+      {
+       "anio": "6",
+       "texto": "Coherencia entre lo que se dice y se hace",
+       "sub": "",
+       "en": "Seis:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r4e",
+   "modo": "D",
+   "kicker": "Siete y ocho",
+   "texto": "Siete: RRHH es protagonista del cambio, no espectador. Ocho: el método no se adapta para agradar. Si una organización no está preparada, no se rebaja el método para encajar.",
+   "claves": {
+    "Siete:": "p",
+    "protagonista": "p",
+    "Ocho:": "p",
+    "agradar.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "linea",
+     "items": [
+      {
+       "anio": "7",
+       "texto": "RRHH, protagonista del cambio",
+       "sub": "",
+       "en": "Siete:"
+      },
+      {
+       "anio": "8",
+       "texto": "El método no se adapta para agradar",
+       "sub": "",
+       "en": "Ocho:"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r4f",
+   "modo": "L",
+   "kicker": "Nueve",
+   "texto": "Y nueve: el bienestar es una consecuencia, no una promesa. Aparece cuando la organización deja de generar malestar evitable. Saltarse estos principios daña los resultados, la experiencia del cliente y la reputación de Arestora.",
+   "claves": {
+    "nueve:": "p",
+    "consecuencia,": "p",
+    "promesa.": "p",
+    "reputación": "p"
+   },
+   "visual": [
+    {
+     "tipo": "cita",
+     "texto": "El bienestar es una consecuencia, no una promesa.",
+     "en": "el bienestar es"
+    }
+   ]
+  }
+ ]
+}

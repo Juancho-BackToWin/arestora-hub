@@ -1,0 +1,185 @@
+{
+ "id": "R6",
+ "nombre": "R6",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R6",
+  "titulo": "Tu rol de consultor/a de transformación"
+ },
+ "escenas": [
+  {
+   "id": "r6a",
+   "modo": "D",
+   "kicker": "Tu rol",
+   "texto": "Casi siempre, tu papel será el de consultor o consultora de transformación. El nombre es intencionado: no buscamos una formación más, sino que los mandos cambien su forma de liderar.",
+   "claves": {
+    "transformación.": "p",
+    "liderar.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Una formación más",
+     "en": "no buscamos",
+     "estilo": "mute",
+     "tachar": "una formación más"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Que cambien su forma de liderar",
+     "en": "sino que los mandos",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r6b",
+   "modo": "L",
+   "kicker": "Mentores, no coaches",
+   "texto": "Por eso queremos mentores, no coaches: entrenas habilidades hasta que se asimilan, con casos reales. Lo que buscamos es que el mando haga, no que sepa hacer. Y sin incorporar tests o herramientas que no estén validados.",
+   "claves": {
+    "mentores,": "p",
+    "asimilan,": "p",
+    "haga,": "p",
+    "validados.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Mentores",
+       "en": "mentores"
+      },
+      {
+       "texto": "No coaches",
+       "en": "no coaches"
+      }
+     ]
+    },
+    {
+     "tipo": "cita",
+     "texto": "Que el mando haga, no que sepa hacer.",
+     "en": "Lo que buscamos"
+    }
+   ]
+  },
+  {
+   "id": "r6c",
+   "modo": "D",
+   "kicker": "En qué te centras",
+   "texto": "Te centras en las microconductas de liderazgo que influyen en el clima y en el absentismo, en las conversaciones difíciles que no se están teniendo, en el desgaste emocional del propio mando y en prevenir el absentismo que se contagia en un equipo.",
+   "claves": {
+    "microconductas": "p",
+    "conversaciones": "p",
+    "desgaste": "p",
+    "contagia": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Microconductas de liderazgo",
+      "Conversaciones difíciles",
+      "Desgaste del mando",
+      "Absentismo que se contagia"
+     ],
+     "cols": 2,
+     "en": "microconductas"
+    }
+   ]
+  },
+  {
+   "id": "r6d",
+   "modo": "L",
+   "kicker": "Quién decide qué",
+   "texto": "Arestora diseña el programa y define los temas a partir del diagnóstico. Tú los llevas a la práctica con tu experiencia, tu estilo y tus contenidos habituales, ajustados a nuestras premisas. Somos muy participativos: tus propuestas de mejora son bienvenidas, siempre a través de la coordinación.",
+   "claves": {
+    "diseña": "p",
+    "experiencia,": "p",
+    "premisas.": "p",
+    "participativos:": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Arestora diseña",
+       "sub": "Desde el diagnóstico",
+       "en": "Arestora diseña"
+      },
+      {
+       "texto": "Tú lo llevas a la práctica",
+       "sub": "Con tu estilo",
+       "en": "Tú los llevas"
+      },
+      {
+       "texto": "Propuestas de mejora",
+       "sub": "Vía coordinación",
+       "en": "tus propuestas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r6e",
+   "modo": "D",
+   "kicker": "Lo que no te toca",
+   "texto": "No te toca diagnosticar la organización, cambiar estructuras de la empresa, modificar los contenidos o materiales del programa ni actuar fuera del marco acordado. Si detectas algo de ese tipo, se lo cuentas a la coordinación.",
+   "claves": {
+    "diagnosticar": "p",
+    "estructuras": "p",
+    "modificar": "p",
+    "coordinación.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Diagnosticar la organización",
+      "Cambiar estructuras",
+      "Modificar materiales",
+      "Salir del marco"
+     ],
+     "cols": 2,
+     "en": "No te toca"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Se lo cuentas a la coordinación",
+     "en": "se lo cuentas",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r6f",
+   "modo": "L",
+   "kicker": "Escenarios habituales",
+   "texto": "Te encontrarás escenarios que se repiten: equipos con absentismo creciente y mandos desgastados; empresas con buen clima declarado pero absentismo persistente; absentismo que se dispara tras un cambio organizativo; o concentrado en un turno o un centro por sensación de trato desigual. El diagnóstico dice cuál es el tuyo.",
+   "claves": {
+    "creciente": "p",
+    "persistente;": "p",
+    "cambio": "p",
+    "desigual.": "p",
+    "diagnóstico": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Absentismo creciente · mandos desgastados",
+      "Buen clima declarado · absentismo persistente",
+      "Se dispara tras un cambio",
+      "Concentrado · trato desigual"
+     ],
+     "cols": 2,
+     "en": "absentismo creciente"
+    }
+   ]
+  }
+ ]
+}

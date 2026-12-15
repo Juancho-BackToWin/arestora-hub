@@ -1,0 +1,198 @@
+{
+ "id": "RD1",
+ "nombre": "RD1",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · RD1",
+  "titulo": "Cómo explicar el PAMEE a un cliente"
+ },
+ "escenas": [
+  {
+   "id": "rd1a",
+   "modo": "D",
+   "kicker": "Para delegados",
+   "texto": "Como delegado o delegada, abres la puerta del PAMEE en tu zona. Tu trabajo no es diseñarlo ni venderlo con un precio cerrado: es detectar a quién le encaja y pasarlo a la matriz, que lleva la propuesta.",
+   "claves": {
+    "delegada,": "p",
+    "encaja": "p",
+    "matriz,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Detectas",
+       "sub": "A quién le encaja",
+       "en": "detectar"
+      },
+      {
+       "texto": "Lo pasas a la matriz",
+       "en": "pasarlo a la matriz"
+      },
+      {
+       "texto": "La matriz lleva la propuesta",
+       "en": "lleva la propuesta"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rd1b",
+   "modo": "L",
+   "kicker": "A quién encaja",
+   "texto": "Encaja sobre todo en empresas con una estructura de mandos definida, con fricciones en el día a día y donde el liderazgo pesa en el clima. Y en direcciones dispuestas a revisarse: el programa no busca culpables.",
+   "claves": {
+    "mandos": "p",
+    "fricciones": "p",
+    "liderazgo": "p",
+    "revisarse:": "p"
+   },
+   "visual": [
+    {
+     "tipo": "rejilla",
+     "items": [
+      "Estructura de mandos",
+      "Fricciones en el día a día",
+      "El liderazgo pesa en el clima",
+      "Dirección dispuesta a revisarse"
+     ],
+     "cols": 2,
+     "en": "Encaja",
+     "destacada": 3
+    }
+   ]
+  },
+  {
+   "id": "rd1c",
+   "modo": "D",
+   "kicker": "Ya tenemos prevención",
+   "texto": "Objeción habitual: ya tenemos prevención. Respuesta: la prevención detecta riesgos; el PAMEE actúa sobre las dinámicas que desgastan a las personas. No la sustituye: llega a donde la prevención no llega.",
+   "claves": {
+    "prevención.": "p",
+    "dinámicas": "p",
+    "sustituye:": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Prevención",
+       "titulo": "Detecta riesgos",
+       "sub": "",
+       "en": "la prevención detecta"
+      },
+      {
+       "kicker": "PAMEE",
+       "titulo": "Actúa sobre las dinámicas",
+       "sub": "Llega a donde no llega la prevención",
+       "en": "el PAMEE actúa"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "rd1d",
+   "modo": "L",
+   "kicker": "Ya medimos el clima",
+   "texto": "Otra: ya hacemos encuestas de clima. Respuesta: el clima mide cómo se sienten las personas; el PAMEE cambia cómo funciona la organización.",
+   "claves": {
+    "clima.": "p",
+    "sienten": "p",
+    "funciona": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Clima",
+       "titulo": "Mide cómo se sienten",
+       "sub": "",
+       "en": "el clima mide"
+      },
+      {
+       "kicker": "PAMEE",
+       "titulo": "Cambia cómo funciona la organización",
+       "sub": "",
+       "en": "el PAMEE cambia"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "rd1e",
+   "modo": "D",
+   "kicker": "Es formación de mandos",
+   "texto": "Otra: esto es formación de liderazgo. Respuesta: el liderazgo es una palanca, pero el PAMEE une diagnóstico, medidas en la organización, seguimiento y entrenamiento. Una formación aislada no reduce el absentismo de forma sostenida.",
+   "claves": {
+    "liderazgo.": "p",
+    "palanca,": "p",
+    "aislada": "p",
+    "sostenida.": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Formación aislada",
+     "en": "Una formación aislada",
+     "estilo": "mute",
+     "tachar": "no reduce"
+    },
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Diagnóstico",
+       "en": "une diagnóstico"
+      },
+      {
+       "texto": "Medidas",
+       "en": "medidas"
+      },
+      {
+       "texto": "Seguimiento",
+       "en": "seguimiento"
+      },
+      {
+       "texto": "Entrenamiento",
+       "en": "entrenamiento"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rd1f",
+   "modo": "L",
+   "kicker": "Es un problema médico",
+   "texto": "Y otra: es un problema médico. Respuesta: la mayoría de las bajas son por contingencia común, pero cómo se concentran y cuánto duran responde a dinámicas de la organización. No medicalizamos: interpretamos cómo funciona la empresa. Y recuerda: en la web hay un autodiagnóstico gratuito que puede ser la puerta de entrada.",
+   "claves": {
+    "médico.": "p",
+    "concentran": "p",
+    "medicalizamos:": "p",
+    "autodiagnóstico": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "No medicalizamos",
+     "en": "No medicalizamos",
+     "estilo": "solid"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Autodiagnóstico gratuito en la web",
+     "en": "autodiagnóstico gratuito"
+    }
+   ]
+  }
+ ]
+}

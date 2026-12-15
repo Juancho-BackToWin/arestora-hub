@@ -1,0 +1,208 @@
+{
+ "id": "R1",
+ "nombre": "R1",
+ "formato": "16:9",
+ "tema": "arestora",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R1",
+  "titulo": "Bienvenida y reglas de la colaboración"
+ },
+ "escenas": [
+  {
+   "id": "r1a",
+   "modo": "D",
+   "kicker": "Bienvenida",
+   "texto": "Bienvenido o bienvenida a la Red Arestora. Desde hoy formas parte de una red de profesionales que trabajan en toda España con una misma forma de entender las organizaciones: mejorarlas a través de las personas.",
+   "claves": {
+    "Red": "a",
+    "Arestora.": "a",
+    "España": "a",
+    "personas.": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "A través de las personas",
+     "en": "mejorarlas",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r1b",
+   "modo": "L",
+   "kicker": "Red Arestora",
+   "texto": "Grupo Arestora trabaja desde Boiro, pero llega a toda España gracias a su red. En esa red hay dos figuras distintas: delegados y consultores homologados.",
+   "claves": {
+    "Boiro,": "a",
+    "red.": "a",
+    "delegados": "a",
+    "homologados.": "a"
+   },
+   "visual": [
+    {
+     "tipo": "red",
+     "centro": "Grupo Arestora",
+     "items": [
+      {
+       "texto": "Delegados",
+       "en": "delegados"
+      },
+      {
+       "texto": "Consultores homologados",
+       "en": "consultores homologados"
+      },
+      {
+       "texto": "Desde Boiro",
+       "en": "desde Boiro"
+      },
+      {
+       "texto": "A toda España",
+       "en": "toda España"
+      }
+     ],
+     "ancho": 1100,
+     "alto": 360
+    }
+   ],
+   "ancho": true
+  },
+  {
+   "id": "r1c",
+   "modo": "D",
+   "kicker": "No somos lo mismo",
+   "texto": "Los delegados abren y cuidan la relación con las empresas de su zona. Los consultores homologados son profesionales independientes que intervienen en los proyectos y, delante del cliente, son nuestra imagen.",
+   "claves": {
+    "delegados": "a",
+    "zona.": "a",
+    "independientes": "a",
+    "imagen.": "a"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "Delegados",
+       "titulo": "Abren y cuidan clientes",
+       "sub": "En su zona",
+       "en": "Los delegados"
+      },
+      {
+       "kicker": "Consultores homologados",
+       "titulo": "Intervienen en los proyectos",
+       "sub": "Son nuestra imagen ante el cliente",
+       "en": "Los consultores"
+      }
+     ],
+     "resalta": 1
+    }
+   ]
+  },
+  {
+   "id": "r1d",
+   "modo": "L",
+   "kicker": "Las reglas",
+   "texto": "Arestora lidera la relación con el cliente y define los servicios que se le proponen. Si un cliente te pide algo más, se canaliza siempre a través de Arestora, nunca por tu cuenta.",
+   "claves": {
+    "lidera": "a",
+    "define": "a",
+    "siempre": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Arestora lidera la relación",
+       "en": "lidera"
+      },
+      {
+       "texto": "Arestora define los servicios",
+       "en": "define los servicios"
+      },
+      {
+       "texto": "Lo demás, siempre vía Arestora",
+       "en": "se canaliza"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Propuestas por tu cuenta",
+     "en": "nunca por tu cuenta",
+     "estilo": "mute",
+     "tachar": "nunca por tu cuenta"
+    }
+   ]
+  },
+  {
+   "id": "r1e",
+   "modo": "D",
+   "kicker": "El mismo idioma",
+   "texto": "¿Por qué tanto cuidado? Porque si Arestora y su red hablan idiomas distintos delante del cliente, el proyecto fracasa. En los proyectos te presentas como colaborador o colaboradora de Grupo Arestora, y el teléfono de contacto es siempre el de la oficina de Boiro.",
+   "claves": {
+    "idiomas": "a",
+    "fracasa.": "a",
+    "colaboradora": "a",
+    "Boiro.": "a"
+   },
+   "visual": [
+    {
+     "tipo": "cita",
+     "texto": "Si hablamos idiomas distintos ante el cliente, el proyecto fracasa.",
+     "en": "Porque si"
+    },
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Colaborador/a de Grupo Arestora",
+       "en": "te presentas"
+      },
+      {
+       "texto": "Teléfono: oficina de Boiro",
+       "en": "el teléfono"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r1f",
+   "modo": "L",
+   "kicker": "Cómo nos comunicamos",
+   "texto": "Las comunicaciones de Arestora os llegan a través de María Varela, Cristina Ces y Ángela Davila, con mensajes distintos para delegados y consultores. Buscamos relaciones largas, de confianza y de respeto mutuo. Queremos que brilles con nosotros.",
+   "claves": {
+    "largas,": "a",
+    "confianza": "a",
+    "brilles": "a"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "María Varela",
+       "en": "María Varela"
+      },
+      {
+       "texto": "Cristina Ces",
+       "en": "Cristina Ces"
+      },
+      {
+       "texto": "Ángela Davila",
+       "en": "Ángela Davila"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Que brilles con nosotros",
+     "en": "Queremos que brilles",
+     "estilo": "solid"
+    }
+   ]
+  }
+ ]
+}

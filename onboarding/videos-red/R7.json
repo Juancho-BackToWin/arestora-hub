@@ -1,0 +1,228 @@
+{
+ "id": "R7",
+ "nombre": "R7",
+ "formato": "16:9",
+ "tema": "pamee",
+ "marca": {
+  "kicker": "Onboarding · Red Arestora · R7",
+  "titulo": "Tu proyecto, paso a paso"
+ },
+ "escenas": [
+  {
+   "id": "r7a",
+   "modo": "D",
+   "kicker": "Paso a paso",
+   "texto": "Así es un proyecto PAMEE desde tu lado. Es un calendario tipo: cada empresa tiene el suyo, y te lo enviamos al empezar.",
+   "claves": {
+    "calendario": "p",
+    "suyo,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Calendario tipo: cada empresa, el suyo",
+     "en": "calendario tipo",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r7b",
+   "modo": "L",
+   "kicker": "Antes de empezar",
+   "texto": "Antes de empezar, haces este onboarding y te homologas. Te pedimos tu currículum y una entrevista breve para preparar tu presentación al cliente, y anunciamos tu incorporación en nuestras redes. Además, recibes los logotipos del programa y de Arestora para tus presentaciones.",
+   "claves": {
+    "onboarding": "p",
+    "currículum": "p",
+    "presentación": "p",
+    "logotipos": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Onboarding y homologación",
+       "en": "haces este onboarding"
+      },
+      {
+       "texto": "Currículum y entrevista",
+       "en": "tu currículum"
+      },
+      {
+       "texto": "Presentación al cliente",
+       "en": "tu presentación"
+      },
+      {
+       "texto": "Logotipos",
+       "en": "los logotipos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r7c",
+   "modo": "D",
+   "kicker": "Primer mes",
+   "texto": "El primer mes es de diagnóstico, y lo hace el consultor analítico: pide los datos, entrevista a RRHH y elabora el informe. Cuando está listo, te llegan el diagnóstico, el itinerario de formaciones y el cronograma de tu fase.",
+   "claves": {
+    "diagnóstico,": "p",
+    "analítico:": "p",
+    "itinerario": "p",
+    "cronograma": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Diagnóstico",
+       "en": "te llegan el diagnóstico"
+      },
+      {
+       "texto": "Itinerario de formaciones",
+       "en": "el itinerario"
+      },
+      {
+       "texto": "Cronograma",
+       "en": "el cronograma"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r7d",
+   "modo": "L",
+   "kicker": "El IAM",
+   "texto": "A veces empiezas formando a los mandos en detección de necesidades y en el IAM, el Índice Arestora de Motivación: una herramienta con la que cada mando valora la motivación de su equipo. El analítico lo calcula y lo cruza con el absentismo.",
+   "claves": {
+    "IAM,": "p",
+    "Motivación:": "p",
+    "motivación": "p",
+    "cruza": "p"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "items": [
+      {
+       "kicker": "IAM",
+       "titulo": "Índice Arestora de Motivación",
+       "sub": "El mando valora la motivación de su equipo",
+       "en": "el IAM"
+      }
+     ]
+    },
+    {
+     "tipo": "chip",
+     "texto": "Se cruza con el absentismo",
+     "en": "lo cruza",
+     "estilo": "solid"
+    }
+   ]
+  },
+  {
+   "id": "r7e",
+   "modo": "D",
+   "kicker": "Meses dos y tres",
+   "texto": "Entre el segundo y el tercer mes llegan las sesiones grupales, más o menos cada quince días. Antes de cada sesión te enviamos el código QR de evaluación; después, las puntuaciones y los comentarios de los asistentes.",
+   "claves": {
+    "sesiones": "p",
+    "quince": "p",
+    "QR": "p",
+    "puntuaciones": "p"
+   },
+   "visual": [
+    {
+     "tipo": "linea",
+     "items": [
+      {
+       "anio": "Antes",
+       "texto": "Código QR de la sesión",
+       "sub": "",
+       "en": "Antes de cada sesión"
+      },
+      {
+       "anio": "Sesión",
+       "texto": "Grupal, cada 15 días aprox.",
+       "sub": "",
+       "en": "las sesiones grupales"
+      },
+      {
+       "anio": "Después",
+       "texto": "Puntuaciones y comentarios",
+       "sub": "",
+       "en": "después,"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r7f",
+   "modo": "L",
+   "kicker": "Desde el tercer mes",
+   "texto": "Desde el tercer mes empiezan las mentorías individuales, también cada quince días, y cuando se puede, en el puesto de trabajo. Antes recibes la estructura de mentorías. Mientras, el consultor sistémico implanta con RRHH las medidas de la organización.",
+   "claves": {
+    "mentorías": "p",
+    "puesto": "p",
+    "estructura": "p",
+    "sistémico": "p"
+   },
+   "visual": [
+    {
+     "tipo": "proceso",
+     "items": [
+      {
+       "texto": "Estructura de mentorías",
+       "en": "la estructura de mentorías"
+      },
+      {
+       "texto": "Mentorías individuales",
+       "sub": "Cada 15 días aprox.",
+       "en": "las mentorías individuales"
+      },
+      {
+       "texto": "En el puesto",
+       "sub": "Cuando se puede",
+       "en": "en el puesto"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r7g",
+   "modo": "D",
+   "kicker": "Al cerrar la fase",
+   "texto": "Al cerrar la fase, en torno al sexto mes, se valora el programa. Recibes las puntuaciones de tu trabajo y nuestro agradecimiento, y si hay siguiente fase, la información de las formaciones que vienen.",
+   "claves": {
+    "sexto": "p",
+    "valora": "p",
+    "puntuaciones": "p",
+    "agradecimiento,": "p"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "items": [
+      {
+       "texto": "Valoración del programa",
+       "en": "se valora"
+      },
+      {
+       "texto": "Tus puntuaciones",
+       "en": "las puntuaciones"
+      },
+      {
+       "texto": "Siguiente fase",
+       "en": "siguiente fase"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
