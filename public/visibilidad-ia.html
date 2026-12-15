@@ -117,11 +117,11 @@ const banda = HubBanda.montar({limite: 8 * 24 + 2, quien: "La medición semanal 
 async function cargar(){
   if(!HubBanda.puedeConsultar(freno)) return;
   try{
-    const c = await HubSesion.exigir(); if(!c) return;
+    const c = await HubSesion.exigirApp("visibilidad-ia", "Visibilidad IA"); if(!c) return;
     const p = await HubSesion.leerPanel("geo");
     if(!p){
       banda.fallo(); $("#act").textContent = "Aún no hay datos.";
-      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. La primera medición completa llega el lunes. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel: solo lo ven las cuentas de administración.</div>`;
+      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. La primera medición completa llega el lunes. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel.</div>`;
       return;
     }
     pintar(p);

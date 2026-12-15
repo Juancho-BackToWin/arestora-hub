@@ -1,8 +1,8 @@
-// ci-enviar · solo administradores del Hub.
+// ci-enviar · cuentas del Hub con permiso de «envios» en Comunicación interna.
 // POST {video_id, persona_ids: [], mensaje?, asunto?}  → crea un envío por persona y manda el correo con su enlace personal.
 // POST {reenviar: envio_id}                            → vuelve a mandar un envío ya creado (mismo enlace).
 // Correo por Resend (secreto RESEND_API_KEY). Remitente en hub_interno.ci_remitente.
-import { CORS, json, servicio, esAdmin } from "./_ci_comun.ts";
+import { CORS, json, servicio, puede } from "./_ci_comun.ts";
 
 const VISOR = "https://arestora-hub.vercel.app/ver.html?t=";
 
@@ -49,7 +49,7 @@ ${msg}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "metodo" }, 405);
-  if (!(await esAdmin(req))) return json({ error: "solo_administradores" }, 403);
+  if (!(await puede(req, "envios"))) return json({ error: "sin_permiso" }, 403);
   const sb = servicio();
   const b = await req.json().catch(() => ({}));
   const clave = Deno.env.get("RESEND_API_KEY") || "";
