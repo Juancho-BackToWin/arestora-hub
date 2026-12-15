@@ -11,7 +11,7 @@
 //  - Cambios del 15/12/2026 (16:15):
 //      · Oportunidades abiertas: todas las que no están ganadas ni perdidas, sin importar la fecha
 //        (se mantiene además la cifra de nuevas del mes).
-//      · Presupuestos abiertos: todos los que están en borrador, sin importar la fecha.
+//      · Presupuestos abiertos: los que esperan el OK del cliente (borrador y enviados), sin importar la fecha (cambio del 15/12 tarde, Juancho).
 //      · Presupuestos aceptados: los que pasaron a pedido (confirmados) en el mes en curso, aparte.
 //  - Presupuestos y oportunidades se cuentan por separado (un presupuesto puede no tener oportunidad
 //    y una oportunidad puede tener varios presupuestos): no se suman ni se cruzan.
@@ -68,7 +68,7 @@ async function leerOdoo() {
   const opAbiertasDom = [["type", "=", "opportunity"], ["active", "=", true], ["stage_id.is_won", "=", false]];
   const [fMes, fAnt, prop, vencidas, opMes, opMedios, sinAsignar, acept, opAbiertas, opAbMedios] = await Promise.all([
     facturas(desde, hasta), facturas(desdeAnt, desde),
-    kw("sale.order", "read_group", [[["state", "=", "draft"], emp], ["amount_untaxed:sum"], []], { lazy: false }),
+    kw("sale.order", "read_group", [[["state", "in", ["draft", "sent"]], emp], ["amount_untaxed:sum"], []], { lazy: false }),
     kw("account.move", "read_group", [[["move_type", "=", "out_invoice"], ["state", "=", "posted"], ["invoice_date", ">=", PAGOS_DESDE], ["payment_state", "in", ["not_paid", "partial"]], ["invoice_date_due", "<", hoy], emp], ["amount_residual_signed:sum"], []], { lazy: false }),
     kw("crm.lead", "search_count", [[["create_date", ">=", opDesdeMes], ["type", "=", "opportunity"]]]),
     kw("crm.lead", "read_group", [[["create_date", ">=", opDesdeMes]], ["medium_id"], ["medium_id"]], { lazy: false }),
@@ -88,7 +88,7 @@ async function leerOdoo() {
     mes: `${MESES[h.m - 1]} ${h.y}`, dia: h.d, dias_mes: new Date(Date.UTC(ys, ms - 1, 0)).getUTCDate(),
     facturado_mes: suma(fMes, "amount_untaxed_signed"), facturado_mes_detalle: porEmpresa(fMes),
     facturado_mes_anterior: suma(fAnt, "amount_untaxed_signed"), mes_anterior: `${MESES[ma - 1]} ${ya}`,
-    propuestas_abiertas: { n: (prop as any[])[0]?.__count || 0, importe: suma(prop as any[], "amount_untaxed"), criterio: "borrador" },
+    propuestas_abiertas: { n: (prop as any[])[0]?.__count || 0, importe: suma(prop as any[], "amount_untaxed"), criterio: "borrador_y_enviado" },
     presupuestos_aceptados_mes: { n: (acept as any[])[0]?.__count || 0, importe: suma(acept as any[], "amount_untaxed") },
     oportunidades_abiertas: { total: opAbiertas, ...porMedio(opAbMedios as any[]) },
     vencido_por_cobrar: { n: (vencidas as any[])[0]?.__count || 0, importe: suma(vencidas as any[], "amount_residual_signed"), desde: PAGOS_DESDE },

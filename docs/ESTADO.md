@@ -109,3 +109,13 @@
 - Los importes y cifras de cuatro dígitos salían sin punto («5000 €»): `es-ES` no agrupa por debajo de 10.000. Añadido `useGrouping: "always"` en `eur0` de `hub.html`, en `eur`/`eur0` de `publicidad.html`, en `fmtNum` de `lab.html` y en `num` de `comunicacion.html`. Ahora: «5.000 €».
 - Huella `hub-v573-20261215`, caché `arestora-hub-v5-13`.
 - Sigue pendiente (espera a una persona): presupuestos «enviados» en «Presupuestos abiertos» (María José), borrador del Seller en el Gmail de Juancho, desactivar las dos tareas programadas antiguas del Ranking, rellenar «Leads de Meta · de empresa» con las oportunidades de Odoo de medio Meta (propuesta a Juancho). El 16/12, después de las 9:13, comprobar que el panel `publicidad` se actualizó.
+
+## 15/12/2026 (noche) · Hub v5.7.4 · presupuestos enviados y leads sin Odoo
+- **Presupuestos abiertos** = los que esperan el OK del cliente: borrador **y enviados** (decisión de Juancho). `hub-odoo` v7 desplegada (`state in [draft, sent]`); texto de la casilla actualizado en la portada.
+- **Leads (decisión de Juancho):** el lead no sale de Odoo, sino de la posible oportunidad que entra por Meta (u otro canal); la cualificación se aclara después. Nuevo panel `leads` publicado por la app Arestora Leads (`/api/hub-resumen`, PR #10 de `arestora-meta-leads`): recuentos del mes (posibles empresas, candidatos, basura), de hoy y de los 7 últimos días. Sin nombres.
+  - Lo lanza pg_cron en Supabase (`hub-leads-resumen`, 6:20 y 13:20 UTC) con `hub_llamar_leads()`. La ficha se generó dentro de la base (`hub_interno.ficha_leads`, huella en `hub_fichas`); la app la comprueba con `hub_ficha_valida` antes de consultar Meta. Sin secretos nuevos en Vercel.
+  - Portada: casilla «Posibles empresas por Meta este mes» y coste por posible empresa con la inversión del panel `publicidad` (indica la fecha del dato). Mientras no exista el panel `leads`, se ve lo de antes. Vigilancia: aviso si `leads` pasa 14 h sin actualizarse.
+  - **Pendiente:** fusionar la PR #10 de `arestora-meta-leads` (el modo automático pidió el OK de Juancho por ser la app de producción de leads). Después, `select public.hub_llamar_leads();` y comprobar `hub_paneles` clave `leads`.
+- Tareas programadas: desactivada `trig_01VZLGiX5dG8mgDyZq8msC7M` (invitaciones del Ranking duplicada). `trig_01NSGXFJZjvnd8yS3uT1T1VZ` es el informe anual de la pregunta del mes del Lab (noviembre de 2027): se deja activa.
+- Borrador del Seller: resuelto (el correo salió a admon@ el 15/12 a las 13:41).
+- Siguiente canal para el panel `leads`: formularios de la web (hoy van directos a Odoo; habría que contarlos en origen, en WordPress).
