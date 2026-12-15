@@ -98,4 +98,7 @@
   2. ¿Las entradas del mes incluyen iniciativas sin convertir y oportunidades perdidas?
   3. Presupuestos abiertos: ¿borrador + enviados o solo enviados?, ¿ventana de 90 días?
   4. ¿Añadir gastos (facturas de proveedor) para ver margen? Exige ampliar la lectura.
+  5. (Pregunta de María José) Presupuestos abiertos: hoy cuenta solo los emitidos sin cerrar (borrador y enviados), sin los ganados (pedido confirmado) ni los perdidos (cancelados). ¿Quiere Juancho incluir también ganados y perdidos?
+  6. Las casillas abren la lista correcta en Odoo (v5.6), pero sin los filtros de la cifra: Odoo no admite pasarlos por el enlace. Para verlos igual habría que crear filtros guardados en Odoo, y eso es un cambio en Odoo que María José ha pedido no hacer. ¿Se crean o se deja así?
+- Formación: confirmado por María José que no emitió facturas en diciembre (la cifra es correcta).
 - Comprobar con María José si Arestora Formación ha emitido facturas en diciembre (hoy solo sale Consultores) o si App Control no ve esa empresa.
