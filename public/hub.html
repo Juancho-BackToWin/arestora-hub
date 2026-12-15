@@ -176,7 +176,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v571-20261215";
+const HUELLA = "hub-v572-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -286,9 +286,13 @@ function pintarCifras(){
     O.push({b: eur0(fac), et: obj ? `Facturado en ${o.mes} · ${pctObj} % de ${eur0(obj)}` : `Facturado en ${o.mes}`,
       sub: (ritmo !== null ? (fac >= ritmo ? "Por delante del ritmo del objetivo" : `Por detrás del ritmo: a día ${o.dia} tocaría ${eur0(ritmo)}`) + " · " : "") + `${o.mes_anterior}: ${eur0(ant)}`, href:null});
     const pr = o.propuestas_abiertas || {};
-    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · creados en los últimos ${pr.ventana_dias || 90} días`, href:null});
+    const ac = o.presupuestos_aceptados_mes || {};
+    O.push({b: ac.n ?? "—", et:`Presupuestos aceptados en ${o.mes}`, sub:`${eur0(num(ac.importe)) ?? "—"} sin IVA · pasados a pedido este mes`, href:null});
+    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · todos los que están en borrador`, href:null});
     const op = o.oportunidades_mes || {};
-    O.push({b: op.total ?? "—", et:"Oportunidades nuevas este mes", sub:`Web ${op.web ?? 0} · Meta ${op.meta ?? 0} · otras ${op.otros ?? 0}`, href:null});
+    const oa = o.oportunidades_abiertas;
+    if(oa) O.push({b: oa.total ?? "—", et:"Oportunidades abiertas", sub:`Web ${oa.web ?? 0} · Meta ${oa.meta ?? 0} · otras ${oa.otros ?? 0} · ${op.total ?? 0} nuevas este mes`, href:null});
+    else O.push({b: op.total ?? "—", et:"Oportunidades nuevas este mes", sub:`Web ${op.web ?? 0} · Meta ${op.meta ?? 0} · otras ${op.otros ?? 0}`, href:null});
     const v = o.vencido_por_cobrar || {};
     O.push({b: eur0(num(v.importe)) ?? "—", et:"Vencido por cobrar", sub:`${v.n ?? 0} ${v.n === 1 ? "factura" : "facturas"} pasadas de su vencimiento`, href:null});
   }

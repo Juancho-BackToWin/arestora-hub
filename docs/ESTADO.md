@@ -98,11 +98,9 @@
 - Criterios de María José ya aplicados en `hub-odoo` (v3): facturas solo emitidas; vencido por cobrar solo desde 2025; oportunidades solo desde 2026; presupuestos y oportunidades se cuentan por separado.
 - Las cifras de Odoo no enlazan a Odoo (v5.7).
 - Pendiente también de Juancho: borrador en su Gmail a admon@ sobre el Seller (forma de pago DE/BE e IVA): ¿enviar o borrar?
-- **Decide Juancho:**
-  1. Reparto web/Meta/otras: hoy no filtra por tipo (podría contar iniciativas); el total sí cuenta solo oportunidades. ¿Se corrige para que cuente solo oportunidades?
-  2. ¿Las entradas del mes incluyen iniciativas sin convertir y oportunidades perdidas?
-  3. Presupuestos abiertos: ¿borrador + enviados o solo enviados?, ¿ventana de 90 días?
-  4. (Cerrado por María José) Gastos y margen no se meten en el Hub: es más complejo y se queda fuera.
-  5. (Pregunta de María José) Presupuestos abiertos: hoy cuenta solo los emitidos sin cerrar (borrador y enviados), sin los ganados (pedido confirmado) ni los perdidos (cancelados). ¿Quiere Juancho incluir también ganados y perdidos?
-  6. (Resuelto) Las cifras de Odoo ya no enlazan a Odoo (v5.7, a petición de María José): no se podía abrir la lista con los filtros de la cifra sin tocar Odoo.
+- **Decidido el 15/12 (16:15), aplicado en `hub-odoo` y Hub v5.7.2:**
+  - Oportunidades abiertas: todas las que no están ganadas ni perdidas, sin importar la fecha (reparto web/Meta/otras); se mantiene la cifra de nuevas del mes.
+  - Presupuestos abiertos: todos los que están en borrador, sin importar la fecha.
+  - Presupuestos aceptados: los pasados a pedido en el mes en curso, en casilla aparte.
+  - Gastos y margen no entran en el Hub. Las cifras de Odoo no enlazan a Odoo.
 - Formación: confirmado por María José que no emitió facturas en diciembre (la cifra es correcta).
