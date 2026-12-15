@@ -468,6 +468,22 @@
       "logo": "direccion-arestora",
       "herramientas": [
         {
+          "id": "control-direccion",
+          "nombre": "Control de Dirección",
+          "descripcion": "Cuadro de mando privado multiempresa de Grupo Arestora.",
+          "sector": "Interno · dirección",
+          "estado": "activo",
+          "color": "#163B63",
+          "emoji": "🧭",
+          "url": "https://control.grupoarestora.com/",
+          "stack": "Aplicación propia (acceso con su cuenta)",
+          "acceso": [
+            "admin"
+          ],
+          "notas": "Se abre fuera del Hub; dentro se entra con la cuenta de Control de Dirección.",
+          "area": "dirigir"
+        },
+        {
           "id": "comunicacion-interna",
           "nombre": "Comunicación interna y equipo",
           "descripcion": "Vídeos de organización agrupados por colección y destinatarios (charlas, Navidad, RRHH), envío por correo con enlace personal y seguimiento de quién los ve, e indicadores tuyos y de cada persona del equipo.",
