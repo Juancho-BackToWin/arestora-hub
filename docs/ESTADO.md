@@ -128,3 +128,10 @@
 - Para añadir o quitar una web: fila en `hub_webs` (campo `activa`).
 - Queda de F11: copias de seguridad y formularios que dejan de llegar a Odoo (necesitan acceso a WordPress/cPanel).
 - Leads de la web en el panel `leads`: **bloqueado**. Hay que tocar el plugin en el servidor de WordPress y los navegadores de Claude tienen grupoarestora.com bloqueado (la web tampoco está conectada a WordPress.com). Necesita una sesión de Juancho en wp-admin.
+
+## 15/12/2026 (noche) · Hub v5.7.7 · leads de la web en origen (sin Odoo)
+- WordPress (grupoarestora.com): fragmento de Code Snippets nº 124 «Arestora · recuento de leads de la web para el Hub (solo lectura)». Ruta `GET /wp-json/arestora/v1/hub-leads-web`: lee la cola del plugin «Leads a Odoo» (`arestora_odoo_cola`, `creado` en UTC) y devuelve solo recuentos por clase (lead/candidato/spam) y canal; kits y packs aparte como descargas. Sin secretos en WordPress: comprueba la cabecera `x-hub-ficha` con `hub_ficha_valida('leads_web', …)` de Supabase. Sin ficha → 401.
+- Supabase: ficha en `hub_interno.ficha_leads_web`; `hub_pedir_leads_web()` (pg_cron 6:25 y 13:25 UTC) y `hub_guardar_leads_web()` (6:27 y 13:27) → panel `leads_web`.
+- Portada: «Posibles empresas este mes (Meta y web)» = suma de las dos fuentes, con desglose; el coste por posible empresa sigue siendo solo de Meta. Aviso si `leads_web` pasa 14 h sin actualizarse.
+- Primer recuento (15/12): diciembre 3 consultas de empresa + 2 descargas; noviembre 18 + 2 candidatos + 16 descargas.
+- Para desactivarlo: desactivar el fragmento 124 en Code Snippets (la web sigue igual) y `select cron.unschedule('hub-leads-web-pedir'); select cron.unschedule('hub-leads-web-guardar');`.

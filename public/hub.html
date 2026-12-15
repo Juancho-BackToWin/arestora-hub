@@ -176,7 +176,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v576-20261215";
+const HUELLA = "hub-v577-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -192,6 +192,7 @@ const PANELES = {
   tareas:     {nombre:"Tareas programadas", url:"tareas.html",        limite_h:14},
   publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
   leads:      {nombre:"Leads de Meta",       url:"publicidad.html",    limite_h:14},
+  leads_web:  {nombre:"Leads de la web",     url:"publicidad.html",    limite_h:14},
   webs:       {nombre:"Estado de las webs",  url:"hub.html",           limite_h:3},
   red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
@@ -271,12 +272,19 @@ function pintarCifras(){
   const gasto = num(m.gasto), fPub = P.publicidad && P.publicidad.actualizado ? new Date(P.publicidad.actualizado) : null;
   const pubDelMes = fPub && (Date.now() - fPub.getTime()) <= 48 * 36e5; // coste solo con inversión de las últimas 48 h
   const delDia = d => d.toLocaleDateString("es-ES",{day:"numeric",month:"numeric"});
+  const LW = P.leads_web && P.leads_web.datos, wm = LW && LW.total_mes;
   if(lm){
-    const emp = num(lm.empresas) ?? 0, hoyE = num(L.hoy && L.hoy.empresas) ?? 0;
-    T.push({b: emp, et:"Posibles empresas por Meta este mes",
-      sub:`${num(lm.total) ?? 0} leads en total · ${(c => `${c} ${c === 1 ? "candidato" : "candidatos"}`)(num(lm.candidatos) ?? 0)} · ${num(lm.basura) ?? 0} basura${hoyE ? ` · ${hoyE} hoy` : ""}`, href:"publicidad.html"});
+    const emp = num(lm.empresas) ?? 0, webE = wm ? (num(wm.empresas) ?? 0) : null;
+    const hoyE = (num(L.hoy && L.hoy.empresas) ?? 0) + (LW ? (num(LW.hoy && LW.hoy.empresas) ?? 0) : 0);
+    const cand = (num(lm.candidatos) ?? 0) + (wm ? (num(wm.candidatos) ?? 0) : 0);
+    const kits = wm ? (num(wm.descargas_kit) ?? 0) : 0;
+    const partes = [`Meta ${emp}`, webE === null ? "web sin dato" : `web ${webE}`];
+    if(kits) partes.push(`${kits} ${kits === 1 ? "descarga" : "descargas"} de kits aparte`);
+    partes.push(`${cand} ${cand === 1 ? "candidato" : "candidatos"}`);
+    if(hoyE) partes.push(`${hoyE} hoy`);
+    T.push({b: emp + (webE ?? 0), et:"Posibles empresas este mes (Meta y web)", sub: partes.join(" · "), href:"publicidad.html"});
     T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes",
-      sub: gasto === null ? "Sin dato de Meta este mes" : !pubDelMes ? `Dato de inversión del ${fPub ? delDia(fPub) : "—"}, sin actualizar: coste por posible empresa en espera` : `${emp ? `${eur0(gasto / emp)} por posible empresa` : "Sin posibles empresas aún"} · dato del ${delDia(fPub)}`, href:"publicidad.html"});
+      sub: gasto === null ? "Sin dato de Meta este mes" : !pubDelMes ? `Dato de inversión del ${fPub ? delDia(fPub) : "—"}, sin actualizar: coste por posible empresa en espera` : `${emp ? `${eur0(gasto / emp)} por posible empresa de Meta` : "Sin posibles empresas de Meta aún"} · dato del ${delDia(fPub)}`, href:"publicidad.html"});
   } else {
     const leads = num(m.leads), le = num(m.leads_empresa);
     T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "Posibles empresas: esperando el recuento diario" : `${le} de empresa`, href:"publicidad.html"});
