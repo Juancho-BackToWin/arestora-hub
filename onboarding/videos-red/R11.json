@@ -92,10 +92,11 @@
    "id": "r11d",
    "modo": "L",
    "kicker": "Confidencialidad",
-   "texto": "Lo que se cuenta en entrevistas y mentorías es confidencial y no se traslada a terceros. Los informes al cliente van siempre agregados o anonimizados.",
+   "texto": "Lo que se cuenta en entrevistas y mentorías es confidencial y no se traslada a terceros. La única excepción es una situación de acoso: se comunica a la dirección técnica de Arestora. Los informes al cliente van siempre agregados o anonimizados.",
    "claves": {
     "confidencial": "p",
     "terceros.": "p",
+    "acoso:": "p",
     "agregados": "p",
     "anonimizados.": "p"
    },

@@ -18,7 +18,7 @@
   // Un bloque puede servir a varios itinerarios (itinerarios: [...]) y una cápsula puede reutilizar otra ({ ref: "C16" }).
   (function resolverReferencias() {
     const orig = {}; K.bloques.forEach(b => b.capsulas.forEach(c => { if (!c.ref) orig[c.id] = c; }));
-    K.bloques.forEach(b => { b.capsulas = b.capsulas.map(c => c.ref ? orig[c.ref] : c).filter(Boolean); });
+    K.bloques.forEach(b => { b.capsulas = b.capsulas.map(c => { if (!c.ref) return c; if (!orig[c.ref]) return null; const { ref, ...propio } = c; return { ...orig[c.ref], ...propio }; }).filter(Boolean); }); // la referencia puede cambiar resumen, claves o preguntas para ese itinerario
   })();
   const itsDeBloque = b => b.itinerarios || [b.itinerario];
   const bloquesDeIt = it => K.bloques.filter(b => itsDeBloque(b).includes(it));
