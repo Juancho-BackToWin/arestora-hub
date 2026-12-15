@@ -176,7 +176,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v574-20261215";
+const HUELLA = "hub-v575-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -268,14 +268,14 @@ function pintarCifras(){
      Si ese panel aún no existe, se usa lo que publicó la tarea de Meta. */
   const L = P.leads && P.leads.datos, lm = L && L.total_mes;
   const gasto = num(m.gasto), fPub = P.publicidad && P.publicidad.actualizado ? new Date(P.publicidad.actualizado) : null;
-  const pubDelMes = fPub && fPub.getMonth() === new Date().getMonth() && fPub.getFullYear() === new Date().getFullYear();
+  const pubDelMes = fPub && (Date.now() - fPub.getTime()) <= 48 * 36e5; // coste solo con inversión de las últimas 48 h
   const delDia = d => d.toLocaleDateString("es-ES",{day:"numeric",month:"numeric"});
   if(lm){
     const emp = num(lm.empresas) ?? 0, hoyE = num(L.hoy && L.hoy.empresas) ?? 0;
     T.push({b: emp, et:"Posibles empresas por Meta este mes",
       sub:`${num(lm.total) ?? 0} leads en total · ${(c => `${c} ${c === 1 ? "candidato" : "candidatos"}`)(num(lm.candidatos) ?? 0)} · ${num(lm.basura) ?? 0} basura${hoyE ? ` · ${hoyE} hoy` : ""}`, href:"publicidad.html"});
     T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes",
-      sub: gasto === null || !pubDelMes ? "Sin dato de Meta este mes" : `${emp ? `${eur0(gasto / emp)} por posible empresa` : "Sin posibles empresas aún"} · dato del ${delDia(fPub)}`, href:"publicidad.html"});
+      sub: gasto === null ? "Sin dato de Meta este mes" : !pubDelMes ? `Dato de inversión del ${fPub ? delDia(fPub) : "—"}, sin actualizar: coste por posible empresa en espera` : `${emp ? `${eur0(gasto / emp)} por posible empresa` : "Sin posibles empresas aún"} · dato del ${delDia(fPub)}`, href:"publicidad.html"});
   } else {
     const leads = num(m.leads), le = num(m.leads_empresa);
     T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "Posibles empresas: esperando el recuento diario" : `${le} de empresa`, href:"publicidad.html"});
