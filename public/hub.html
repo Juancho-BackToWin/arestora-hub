@@ -61,6 +61,12 @@
   .pestanas{display:flex;gap:6px;flex:none}
   .pest{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;padding:9px 15px;border-radius:999px;font:600 14px inherit;cursor:pointer}
   .pest[aria-pressed="true"]{background:#fff;color:var(--tinta);border-color:#fff}
+  .menu-cuenta{position:absolute;right:16px;top:58px;z-index:30;background:#fff;color:var(--texto);border:1px solid var(--borde);border-radius:14px;box-shadow:0 12px 32px rgba(14,25,47,.18);min-width:230px;padding:8px 0}
+  .menu-cuenta .yo{padding:8px 16px 10px;border-bottom:1px solid var(--borde);font-size:13px;color:var(--suave)}
+  .menu-cuenta .yo b{display:block;color:var(--texto);font-size:15px}
+  .menu-cuenta a,.menu-cuenta button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 16px;font-family:inherit;font-size:15px;font-weight:500;color:var(--texto);text-decoration:none;cursor:pointer;min-height:44px}
+  .menu-cuenta a:hover,.menu-cuenta button:hover{background:#EEF3FA}
+  .top-row{position:relative}
   .pest:focus-visible,.cuenta:focus-visible,.actu:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
   .globo{position:absolute;top:-9px;right:-9px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#D93025;color:#fff;font:800 12.5px/24px "Segoe UI",system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px var(--tinta);font-variant-numeric:tabular-nums}
@@ -143,7 +149,8 @@
     <div class="top-row">
       <div class="marca" id="marca">ARESTORA HUB</div>
       <button id="btnAct" class="actu" data-estado="comprobando" disabled title="Comprobando si hay una versión más reciente"><span class="punto"></span><span id="actTxt">Comprobando</span></button>
-      <button class="cuenta" id="cuenta" type="button" title="Cuenta">JA</button>
+      <button class="cuenta" id="cuenta" type="button" title="Cuenta" aria-haspopup="true" aria-expanded="false"></button>
+      <div class="menu-cuenta" id="menuCuenta" hidden></div>
     </div>
     <div class="fila2">
       <div class="buscador"><span class="lupa" aria-hidden="true">&#128269;</span>
@@ -176,7 +183,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v571-20261215";
+const HUELLA = "hub-v58-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -185,6 +192,8 @@ const eur0 = v => v === null ? null : new Intl.NumberFormat("es-ES",{style:"curr
 let CAT = null, vista = "inicio", texto = "";
 let P = {};            // paneles leídos de Supabase: {clave: {datos, actualizado}}
 let conSesion = false;
+let PERM = null;       // permisos de la cuenta (hub_mis_permisos): {acceso, admin, nombre, apps}
+const puedeApp = app => !PERM || HubSesion.puedeCon(PERM, app);
 
 /* Paneles privados que alimentan la portada. limite_h: cuántas horas puede pasar sin
    actualizarse antes de avisar (los mismos límites que usa cada panel en su banda). */
@@ -242,6 +251,11 @@ function pintarNecesita(){
     c.innerHTML = `<div class="aviso-entrar"><span style="flex:1 1 220px">Entra con tu cuenta para ver lo que espera tu intervención y las cifras del negocio.</span><a class="btn pri" href="entrar.html?volver=hub.html">Entrar con tu cuenta</a></div>`;
     return;
   }
+  if(PERM && !PERM.acceso){
+    pintarGlobo(0);
+    c.innerHTML = `<div class="aviso-entrar"><span style="flex:1 1 220px">Has entrado como ${esc(PERM.email || "esta cuenta")}, que no está dada de alta en el Hub. Pídele acceso a Juancho o a María José.</span><button class="btn pri" type="button" onclick="HubSesion.salir()">Entrar con otra cuenta</button></div>`;
+    return;
+  }
   const L = listaNecesita().filter(x => !texto || (x.t + " " + x.de).toLowerCase().includes(texto));
   const n = L.length;
   pintarGlobo(n);
@@ -259,40 +273,47 @@ function pintarGlobo(n){
 /* ---------- Cómo va: cifras que ya existen en los paneles. Lo que falta conectar se dice, no se inventa ---------- */
 function pintarCifras(){
   const c = $("#cifras");
-  if(!conSesion){ $("#bCifras").hidden = true; return; }
+  if(!conSesion || (PERM && !PERM.acceso)){ $("#bCifras").hidden = true; return; }
   $("#bCifras").hidden = false;
   const T = [];
+  /* Cada cifra sale solo si la cuenta puede ver ese panel (y esa parte): hub_panel() quita lo demás. */
   const pub = P.publicidad && P.publicidad.datos, m = pub && pub.resultados && pub.resultados.mes_actual || {};
   const leads = num(m.leads), le = num(m.leads_empresa), gasto = num(m.gasto);
-  T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "De empresa: pendiente del dato de Odoo" : `${le} de empresa`, href:"publicidad.html"});
-  T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes", sub: le ? `${eur0(gasto / le)} por lead de empresa` : "Coste por lead de empresa: sin dato", href:"publicidad.html"});
+  if(pub && pub.resultados){
+    T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "De empresa: pendiente del dato de Odoo" : `${le} de empresa`, href:"publicidad.html"});
+    T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes", sub: le ? `${eur0(gasto / le)} por lead de empresa` : "Coste por lead de empresa: sin dato", href:"publicidad.html"});
+  }
   const pr = P.geo && P.geo.datos && P.geo.datos.presencia;
   const pct = pr ? num(pr.pct) : null;
-  T.push({b: pct === null ? "—" : `${Math.round(pct)} %`, et:"Presencia en respuestas de IA", sub: pr ? `${pr.aparece ?? 0} de ${pr.medidas ?? 0} respuestas medidas` : "Sin medición", href:"visibilidad-ia.html"});
+  if(P.geo) T.push({b: pct === null ? "—" : `${Math.round(pct)} %`, et:"Presencia en respuestas de IA", sub: pr ? `${pr.aparece ?? 0} de ${pr.medidas ?? 0} respuestas medidas` : "Sin medición", href:"visibilidad-ia.html"});
   const rk = P.ranking && P.ranking.datos;
   if(rk){ const d = num(rk.dias_para_publicar), r = rk.resumen || {};
     T.push({b: d === null ? "—" : d > 0 ? `${d} días` : "Publicado", et:"Ranking de Direcciones de RRHH", sub:`${r.hechos ?? 0}/${r.total ?? 0} pasos hechos${r.retrasados ? ` · ${r.retrasados} retrasados` : ""}`, href:"ranking-rrhh.html"}); }
   const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
   const rojas = sal.filter(s => s && s.estado === "rojo").length, verdes = sal.filter(s => s && s.estado === "verde").length;
-  T.push({b: sal.length ? `${verdes}/${sal.length}` : "—", et:"Automatizaciones en verde", sub: rojas ? `${rojas} en rojo: mira «Te necesita»` : "Ninguna en rojo", href:"innovation.html"});
+  if(P.lab) T.push({b: sal.length ? `${verdes}/${sal.length}` : "—", et:"Automatizaciones en verde", sub: rojas ? `${rojas} en rojo: mira «Te necesita»` : "Ninguna en rojo", href:"innovation.html"});
   /* Odoo (panel «odoo», lo publica la función hub-odoo a las 7:15 y 14:15). Va primero: es lo que más pesa. */
   const o = P.odoo && P.odoo.datos, ODOO = "https://odoo.grupoarestora.com/";
   /* Las cifras de Odoo no llevan enlace (decisión de María José, 15/12/2026): Odoo no admite abrir la lista con los filtros de la cifra. */
   const O = [];
-  if(o && o.estado === "ok"){
+  if(o && o.estado === "ok" && "facturado_mes" in o){
     const fac = num(o.facturado_mes), obj = num(o.objetivo_mes), ant = num(o.facturado_mes_anterior);
     const pctObj = obj ? Math.round(fac / obj * 100) : null;
     const ritmo = obj && o.dia && o.dias_mes ? Math.round(obj * o.dia / o.dias_mes) : null;
     O.push({b: eur0(fac), et: obj ? `Facturado en ${o.mes} · ${pctObj} % de ${eur0(obj)}` : `Facturado en ${o.mes}`,
       sub: (ritmo !== null ? (fac >= ritmo ? "Por delante del ritmo del objetivo" : `Por detrás del ritmo: a día ${o.dia} tocaría ${eur0(ritmo)}`) + " · " : "") + `${o.mes_anterior}: ${eur0(ant)}`, href:null});
+  }
+  if(o && o.estado === "ok" && "propuestas_abiertas" in o){
     const pr = o.propuestas_abiertas || {};
     O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · creados en los últimos ${pr.ventana_dias || 90} días`, href:null});
     const op = o.oportunidades_mes || {};
     O.push({b: op.total ?? "—", et:"Oportunidades nuevas este mes", sub:`Web ${op.web ?? 0} · Meta ${op.meta ?? 0} · otras ${op.otros ?? 0}`, href:null});
+  }
+  if(o && o.estado === "ok" && "vencido_por_cobrar" in o){
     const v = o.vencido_por_cobrar || {};
     O.push({b: eur0(num(v.importe)) ?? "—", et:"Vencido por cobrar", sub:`${v.n ?? 0} ${v.n === 1 ? "factura" : "facturas"} pasadas de su vencimiento`, href:null});
   }
-  const pendOdoo = o && o.estado === "ok" ? "" :
+  const pendOdoo = (o && o.estado === "ok") || !(PERM && PERM.admin) ? "" :
     `<div class="cifra pend"><b>Facturación del mes</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Objetivo: ${eur0(num(o && o.objetivo_mes)) ?? "—"} al mes</span></div>`
     + `<div class="cifra pend"><b>Presupuestos abiertos</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Se rellena solo en cuanto Odoo responda</span></div>`;
   const tile = t => t.href ? `<a class="cifra" href="${t.href}"${/^https?:/.test(t.href) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`
@@ -321,7 +342,7 @@ function tarjeta(h){
   </article>`;
 }
 function pintarHerramientas(){
-  const act = todas().filter(h => h.estado === "activo" && h.url && coincide(h));
+  const act = todas().filter(h => h.estado === "activo" && h.url && coincide(h) && (!conSesion || puedeApp(h.id)) && (!h.solo_admin || (PERM && PERM.admin)));
   const html = CAT.areas.map(a => {
     const hs = act.filter(h => h.area === a.id);
     if(!hs.length) return "";
@@ -365,10 +386,22 @@ document.querySelectorAll(".pest").forEach(b => b.onclick = () => {
   $("#vInicio").hidden = vista !== "inicio"; $("#vRuta").hidden = vista !== "ruta";
 });
 $("#q").oninput = e => { texto = e.target.value.trim().toLowerCase(); pintarTodo(); };
-$("#cuenta").onclick = () => {
+$("#cuenta").onclick = e => {
   if(!conSesion){ location.href = "entrar.html?volver=hub.html"; return; }
-  if(confirm("¿Cerrar la sesión en este dispositivo?")) HubSesion.salir();
+  e.stopPropagation();
+  const m = $("#menuCuenta"), abrir = m.hidden;
+  if(abrir){
+    m.innerHTML = `<div class="yo"><b>${esc(PERM && PERM.nombre || "Tu cuenta")}</b>${esc(PERM && PERM.email || "")}${PERM && PERM.admin ? " · administración" : ""}</div>`
+      + (PERM && PERM.admin ? `<a href="usuarios.html">Usuarios y accesos</a>` : "")
+      + (PERM && PERM.acceso ? `<a href="usuarios.html#mi-cuenta">Cambiar mi contraseña</a>` : "")
+      + `<button type="button" id="mcSalir">Cerrar sesión</button>`;
+    $("#mcSalir").onclick = () => { if(confirm("¿Cerrar la sesión en este dispositivo?")) HubSesion.salir(); };
+  }
+  m.hidden = !abrir; $("#cuenta").setAttribute("aria-expanded", abrir);
 };
+document.addEventListener("click", e => { const m = $("#menuCuenta"); if(!m.hidden && !m.contains(e.target)){ m.hidden = true; $("#cuenta").setAttribute("aria-expanded", "false"); } });
+document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#menuCuenta").hidden = true; $("#cuenta").setAttribute("aria-expanded", "false"); } });
+function iniciales(n){ const w = String(n || "").trim().split(/\s+/).filter(Boolean); return ((w[0]||"?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
 
 /* ---------- datos ---------- */
 function fusionar(cat, logos){
@@ -397,9 +430,11 @@ async function cargarPaneles(){
     const s = await HubSesion.sesion();
     conSesion = !!s;
     if(!conSesion){ HubSesion.irAEntrar(); return; }
+    $("#cuenta").title = "Tu cuenta";
+    try{ PERM = await HubSesion.permisos(); }catch(e){ PERM = null; }
+    if(PERM && PERM.nombre) $("#cuenta").textContent = iniciales(PERM.nombre);
     document.documentElement.classList.remove("comprobando");
-    $("#cuenta").title = conSesion ? "Cerrar sesión" : "Entrar";
-    if(!conSesion){ pintarTodo(); return; }
+    if(PERM && !PERM.acceso){ P = {}; pintarTodo(); return; }
     const nuevo = {};
     await Promise.all(Object.keys(PANELES).map(async k => { try{ const p = await HubSesion.leerPanel(k); if(p) nuevo[k] = p; }catch(e){} }));
     P = nuevo; pintarTodo();

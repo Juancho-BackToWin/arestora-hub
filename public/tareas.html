@@ -219,8 +219,8 @@ async function cargar(){
  /* Desde el 18/11 los datos viven en Supabase (hub_paneles, clave «tareas») y solo los
     ven las cuentas de administración. Ya no se guarda copia en el navegador: son privados. */
  let d=null;
- try{const c=await HubSesion.exigir();if(!c)return;const p=await HubSesion.leerPanel("tareas");
-  if(!p){banda.fallo();$("#rev").textContent="Aún no hay datos para tu cuenta.";$("#lista").innerHTML='<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso: solo lo ven las cuentas de administración.</div>';return}
+ try{const c=await HubSesion.exigirApp("tareas-programadas","las tareas programadas");if(!c)return;const p=await HubSesion.leerPanel("tareas");
+  if(!p){banda.fallo();$("#rev").textContent="Aún no hay datos para tu cuenta.";$("#lista").innerHTML='<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso.</div>';return}
   d=p.datos||{};
   banda.fijar(p.actualizado||d.ultima_revision||d.actualizado,p.origen);
  }catch(e){banda.fallo();$("#lista").innerHTML='<div class="vacio">No se han podido cargar los datos. Comprueba la conexión y vuelve a intentarlo.</div>';return}

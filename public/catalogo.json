@@ -2,8 +2,8 @@
   "meta": {
     "marca": "Arestora Hub",
     "organizacion": "Grupo Arestora",
-    "version": "5.4",
-    "actualizado": "2026-12-14",
+    "version": "5.8",
+    "actualizado": "2026-12-15",
     "roles": {
       "admin": "Dirección de Grupo Arestora",
       "gestor": "Equipo interno de Arestora",
@@ -13,8 +13,8 @@
       "candidato": "Persona candidata (AresJobs)",
       "empresa": "Empresa que publica ofertas (AresJobs)"
     },
-    "nota_permisos": "El campo 'acceso' es informativo. La autorización real la valida cada herramienta en su propio backend.",
-    "generado": "2026-12-14"
+    "nota_permisos": "El campo 'acceso' es informativo. Quién entra en el Hub y qué ve lo deciden hub_usuarios y hub_accesos en Supabase (pantalla «Usuarios y accesos»); las herramientas externas validan además su propia cuenta.",
+    "generado": "2026-12-15"
   },
   "estados": {
     "activo": {
@@ -482,6 +482,24 @@
           ],
           "privado": true,
           "notas": "Acceso con cuenta: datos privados en Supabase (solo administración). Los destinatarios ven cada vídeo con un enlace personal sin contraseña.",
+          "area": "dirigir"
+        },
+        {
+          "id": "usuarios-accesos",
+          "nombre": "Usuarios y accesos",
+          "descripcion": "Quién entra en el Hub y qué ve o puede hacer en cada herramienta, parte por parte. Altas, contraseñas y registro de cambios.",
+          "sector": "Interno · dirección",
+          "estado": "activo",
+          "color": "#0E192F",
+          "emoji": "🔐",
+          "url": "usuarios.html",
+          "stack": "Página del Hub + Supabase (captacion-arestora)",
+          "acceso": [
+            "admin"
+          ],
+          "privado": true,
+          "solo_admin": true,
+          "notas": "Solo administración (Juancho y María José Chouza). Cada cambio queda registrado.",
           "area": "dirigir"
         },
         {

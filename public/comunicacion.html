@@ -489,10 +489,16 @@ document.querySelectorAll("nav.pest button").forEach(b => b.onclick = () => irA(
 $("#salir").onclick = () => HubSesion.salir();
 
 (async () => {
-  sb = await HubSesion.exigir(); if(!sb) return;
+  sb = await HubSesion.exigirApp("comunicacion-interna", "Comunicación interna"); if(!sb) return;
+  // Pestañas según los permisos de la cuenta en el Hub (15/12/2026). La base de datos solo
+  // devuelve lo permitido; aquí se ocultan las pestañas que quedarían vacías.
+  const perm = await HubSesion.permisos();
+  const vale = ["videos","envios","personas","indicadores"].filter(x => HubSesion.puedeCon(perm, "comunicacion-interna", x));
+  document.querySelectorAll("nav.pest button").forEach(b => { b.hidden = !vale.includes(b.dataset.p); });
   try{ await cargar(); }
-  catch(err){ $("#p-videos").innerHTML = `<div class="vacio">No se han podido cargar los datos. Comprueba que entras con una cuenta de administración.</div>`; return; }
-  const h = location.hash.replace("#",""); if(["envios","personas","indicadores"].includes(h)) irA(h);
+  catch(err){ $("#p-videos").innerHTML = `<div class="vacio">No se han podido cargar los datos. Comprueba la conexión y vuelve a intentarlo.</div>`; return; }
+  const h = location.hash.replace("#","");
+  irA(vale.includes(h) ? h : (vale[0] || "videos"));
 })();
 </script>
 </body>

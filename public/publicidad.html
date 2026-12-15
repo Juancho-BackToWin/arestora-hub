@@ -190,6 +190,9 @@ const fechaHora = s => { const d = new Date(s); return isNaN(d) ? esc(s) : d.toL
 const hace = s => { const h = (Date.now() - new Date(s)) / 36e5; if(isNaN(h)) return "";
   return h < 1 ? `hace ${Math.max(1,Math.round(h*60))} min` : h < 48 ? `hace ${Math.round(h)} h` : `hace ${Math.round(h/24)} días`; };
 let D = null;
+// Permisos de la cuenta (15/12/2026): cada parte del panel se ve solo con su permiso en el Hub.
+let PERM = null;
+const PUEDE = s => HubSesion.puedeCon(PERM, "publicidad", s);
 
 /* ---------------- Glosario (texto fijo; los ejemplos usan las cifras del momento) ---------------- */
 const c1 = () => ((D && D.resultados && D.resultados.periodo_7d && D.resultados.periodo_7d.campanas) || []).find(c => /C1/.test(c.nombre||"")) || {};
@@ -247,12 +250,14 @@ function pintar(p){
   banda.fijar(p.actualizado || D.ultima_revision || D.actualizado, p.origen || D.por);
   $("#act").hidden = true;
   const cple = num(m.coste_lead_empresa), le = num(m.leads_empresa);
+  if(PUEDE("resultados")){
   $("#cifras").innerHTML =
     cifra(esc(eur0(m.gasto) ?? "—"), "Gasto del mes", "gasto", esc(m.etiqueta ? "Noviembre hasta hoy" : "")) +
     cifra(esc(ent(m.leads) ?? "—"), "Leads del mes", "lead", le === null ? "De empresa: pendiente" : `${esc(ent(le))} de empresa`) +
     (cple === null ? cifra("Pendiente de tu dato", "Coste por lead de empresa", "cple", "Odoo · lo das tú", true)
                    : cifra(esc(eur0(cple)), "Coste por lead de empresa", "cple", esc(m.fuente_leads_empresa || "")));
   $("#cifras").hidden = false;
+  }
   $("#resumen").textContent = D.resumen || "";
   const ok = Array.isArray(D.esperan_ok) ? D.esperan_ok.filter(x => x && (x.que || x.tarea)) : [];
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b>${ok.length === 1 ? "propuesta espera tu OK" : "propuestas esperan tu OK"}</h2><ul>${ok.map(x =>
@@ -262,17 +267,18 @@ function pintar(p){
 
   const e = D.estrategia || {};
   const camps = Array.isArray(e.campanas) ? e.campanas : [];
-  let html = `<section id="sec-vivo"><div class="vivo-cab"><h2>Campañas en directo</h2><small id="vivo-hora"></small></div><div id="vivo"><div class="tarjeta">Preguntando a Meta…</div></div></section>`;
-  html += `<section><h2>Qué estamos haciendo <span style="font-size:13px;font-weight:500;color:var(--mute)">· según el último informe</span></h2><div class="tarjeta"><p>${esc(e.texto || "Pendiente: la próxima tarea de publicidad lo resumirá.")}</p></div>
+  let html = "";
+  if(PUEDE("campanas")) html += `<section id="sec-vivo"><div class="vivo-cab"><h2>Campañas en directo</h2><small id="vivo-hora"></small></div><div id="vivo"><div class="tarjeta">Preguntando a Meta…</div></div></section>`;
+  if(PUEDE("plan")) html += `<section><h2>Qué estamos haciendo <span style="font-size:13px;font-weight:500;color:var(--mute)">· según el último informe</span></h2><div class="tarjeta"><p>${esc(e.texto || "Pendiente: la próxima tarea de publicidad lo resumirá.")}</p></div>
     <div class="camps">${camps.map(c => `<article class="camp"><h3>${esc(c.nombre)}</h3><span class="est ${/pausa/i.test(c.estado||"")?"pausa":""}">${esc(c.estado||"—")}</span><dl>
       ${c.objetivo?`<div><dt>A qué va</dt><dd>${esc(c.objetivo)}</dd></div>`:""}
       ${c.publico?`<div><dt>A quién ${q("advantage")}</dt><dd>${esc(c.publico)}</dd></div>`:""}
       ${num(c.presupuesto_dia)!==null?`<div><dt>Presupuesto ${q("presupuesto")}</dt><dd>${esc(eur0(c.presupuesto_dia))}/día</dd></div>`:""}
       ${c.nota?`<div><dt>Nota</dt><dd>${esc(c.nota)}</dd></div>`:""}</dl></article>`).join("")}</div></section>`;
 
-  html += `<section id="sec-leads"><h2>Leads de Meta</h2><div id="leads"><div class="tarjeta">Cargando los leads de Meta…</div></div></section>`;
+  if(PUEDE("leads")) html += `<section id="sec-leads"><h2>Leads de Meta</h2><div id="leads"><div class="tarjeta">Cargando los leads de Meta…</div></div></section>`;
 
-  html += `<section><h2>Resultados reales</h2><div class="tabs" role="group" aria-label="Periodo">
+  if(PUEDE("resultados")) html += `<section><h2>Resultados reales</h2><div class="tabs" role="group" aria-label="Periodo">
       <button class="tab" type="button" data-p="periodo_7d" aria-pressed="true">Últimos 7 días</button>
       <button class="tab" type="button" data-p="desde_inicio" aria-pressed="false">Desde el inicio</button></div>
       <div id="res"></div>
@@ -280,16 +286,16 @@ function pintar(p){
       ${tablaCmp(r.comparativa_externo)}</section>`;
 
   const hecho = Array.isArray(D.hecho) ? D.hecho.slice().sort((a,b) => String(b.fecha||"").localeCompare(String(a.fecha||""))).slice(0,30) : [];
-  html += `<section><h2>Qué se ha hecho</h2>${hecho.length ? `<ol class="linea">${hecho.map(x =>
+  if(PUEDE("plan")) html += `<section><h2>Qué se ha hecho</h2>${hecho.length ? `<ol class="linea">${hecho.map(x =>
       `<li><span class="f">${fecha(x.fecha)}</span><div><div class="t">${esc(x.que)}</div>${x.por_que?`<div class="w">Por qué: ${esc(x.por_que)}</div>`:""}${x.quien?`<div class="who">${esc(x.quien)}</div>`:""}</div></li>`).join("")}</ol>` : `<div class="tarjeta">Aún no hay cambios anotados.</div>`}</section>`;
 
   const plan = Array.isArray(D.plan) ? D.plan.slice().sort((a,b) => String(a.fecha||"").localeCompare(String(b.fecha||""))) : [];
-  html += `<section><h2>El plan</h2>${plan.length ? `<ol class="linea">${plan.map(x =>
+  if(PUEDE("plan")) html += `<section><h2>El plan</h2>${plan.length ? `<ol class="linea">${plan.map(x =>
       `<li><span class="f">${fecha(x.fecha)}</span><div><div class="t">${esc(x.que)}</div>${x.estado?`<span class="etq ${/tu |necesita|pendiente/i.test(x.estado)?"atn":""}">${esc(x.estado)}</span>`:""}</div></li>`).join("")}</ol>` : `<div class="tarjeta">Sin próximos pasos anotados.</div>`}</section>`;
 
   html += comoLeer();
   $("#main").innerHTML = html;
-  pintarRes("periodo_7d");
+  if(PUEDE("resultados")) pintarRes("periodo_7d");
   pintarVivo();
   cargarVivo();
   cargarLeads();
@@ -394,7 +400,7 @@ async function cargarLeads(){
     if(!s){ cont.innerHTML = `<div class="tarjeta">Inicia sesión para ver los leads.</div>`; return; }
     const [d, h] = rango(periodo);
     const r = await fetch(`${API_LEADS}?desde=${iso(d)}&hasta=${iso(h)}`, {headers: {Authorization: "Bearer " + s.access_token}, cache: "no-store"});
-    if(r.status === 401){ cont.innerHTML = `<div class="tarjeta">Tu cuenta no tiene acceso a los leads: solo las cuentas de administración.</div>`; return; }
+    if(r.status === 401){ cont.innerHTML = `<div class="tarjeta">Tu cuenta no tiene permiso para ver los leads de Meta.</div>`; return; }
     if(!r.ok) throw new Error(String(r.status));
     const j = await r.json(); L = Array.isArray(j.leads) ? j.leads : [];
     pintarLeads();
@@ -473,6 +479,7 @@ async function llamar(metodo, cuerpo){
   return j;
 }
 async function cargarVivo(){
+  if(!$("#vivo")) return;
   try{ V = await llamar("GET"); vivoErr = null; }
   catch(e){ vivoErr = String(e.message || e); }
   pintarVivo();
@@ -538,11 +545,12 @@ const banda = HubBanda.montar({limite: 26, quien: "La vigilancia diaria de Meta 
 async function cargar(){
   if(!HubBanda.puedeConsultar(freno)) return;   // como mucho una consulta a Supabase cada 5 min
   try{
-    const c = await HubSesion.exigir(); if(!c) return;
+    const c = await HubSesion.exigirApp("publicidad", "Publicidad"); if(!c) return;
+    PERM = await HubSesion.permisos();
     const p = await HubSesion.leerPanel("publicidad");
     if(!p){
       banda.fallo(); $("#act").textContent = "Aún no hay datos.";
-      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel: solo lo ven las cuentas de administración.</div>`;
+      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel.</div>`;
       return;
     }
     pintar(p);
