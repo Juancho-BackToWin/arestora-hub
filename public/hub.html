@@ -176,7 +176,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v573-20261215";
+const HUELLA = "hub-v574-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -191,6 +191,7 @@ let conSesion = false;
 const PANELES = {
   tareas:     {nombre:"Tareas programadas", url:"tareas.html",        limite_h:14},
   publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
+  leads:      {nombre:"Leads de Meta",       url:"publicidad.html",    limite_h:14},
   red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
   geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
@@ -263,9 +264,23 @@ function pintarCifras(){
   $("#bCifras").hidden = false;
   const T = [];
   const pub = P.publicidad && P.publicidad.datos, m = pub && pub.resultados && pub.resultados.mes_actual || {};
-  const leads = num(m.leads), le = num(m.leads_empresa), gasto = num(m.gasto);
-  T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "De empresa: pendiente del dato de Odoo" : `${le} de empresa`, href:"publicidad.html"});
-  T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes", sub: le ? `${eur0(gasto / le)} por lead de empresa` : "Coste por lead de empresa: sin dato", href:"publicidad.html"});
+  /* Leads: posibles oportunidades que entran por Meta, contadas por la app Arestora Leads (no salen de Odoo; decisión del 15/12).
+     Si ese panel aún no existe, se usa lo que publicó la tarea de Meta. */
+  const L = P.leads && P.leads.datos, lm = L && L.total_mes;
+  const gasto = num(m.gasto), fPub = P.publicidad && P.publicidad.actualizado ? new Date(P.publicidad.actualizado) : null;
+  const pubDelMes = fPub && fPub.getMonth() === new Date().getMonth() && fPub.getFullYear() === new Date().getFullYear();
+  const delDia = d => d.toLocaleDateString("es-ES",{day:"numeric",month:"numeric"});
+  if(lm){
+    const emp = num(lm.empresas) ?? 0, hoyE = num(L.hoy && L.hoy.empresas) ?? 0;
+    T.push({b: emp, et:"Posibles empresas por Meta este mes",
+      sub:`${num(lm.total) ?? 0} leads en total · ${(c => `${c} ${c === 1 ? "candidato" : "candidatos"}`)(num(lm.candidatos) ?? 0)} · ${num(lm.basura) ?? 0} basura${hoyE ? ` · ${hoyE} hoy` : ""}`, href:"publicidad.html"});
+    T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes",
+      sub: gasto === null || !pubDelMes ? "Sin dato de Meta este mes" : `${emp ? `${eur0(gasto / emp)} por posible empresa` : "Sin posibles empresas aún"} · dato del ${delDia(fPub)}`, href:"publicidad.html"});
+  } else {
+    const leads = num(m.leads), le = num(m.leads_empresa);
+    T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "Posibles empresas: esperando el recuento diario" : `${le} de empresa`, href:"publicidad.html"});
+    T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes", sub: le ? `${eur0(gasto / le)} por lead de empresa` : "Coste por lead de empresa: sin dato", href:"publicidad.html"});
+  }
   const pr = P.geo && P.geo.datos && P.geo.datos.presencia;
   const pct = pr ? num(pr.pct) : null;
   T.push({b: pct === null ? "—" : `${Math.round(pct)} %`, et:"Presencia en respuestas de IA", sub: pr ? `${pr.aparece ?? 0} de ${pr.medidas ?? 0} respuestas medidas` : "Sin medición", href:"visibilidad-ia.html"});
@@ -288,7 +303,7 @@ function pintarCifras(){
     const pr = o.propuestas_abiertas || {};
     const ac = o.presupuestos_aceptados_mes || {};
     O.push({b: ac.n ?? "—", et:`Presupuestos aceptados en ${o.mes}`, sub:`${eur0(num(ac.importe)) ?? "—"} sin IVA · pasados a pedido este mes`, href:null});
-    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · todos los que están en borrador`, href:null});
+    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · pendientes del OK del cliente (borrador y enviados)`, href:null});
     const op = o.oportunidades_mes || {};
     const oa = o.oportunidades_abiertas;
     if(oa) O.push({b: oa.total ?? "—", et:"Oportunidades abiertas", sub:`Web ${oa.web ?? 0} · Meta ${oa.meta ?? 0} · otras ${oa.otros ?? 0} · ${op.total ?? 0} nuevas este mes`, href:null});
