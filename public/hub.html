@@ -375,6 +375,7 @@ function tarjeta(h){
   </article>`;
 }
 function pintarHerramientas(){
+  if(PERM && !PERM.acceso){ $("#herramientas").innerHTML = ""; return; }
   const act = todas().filter(h => h.estado === "activo" && h.url && coincide(h) && (!conSesion || puedeApp(h.id)) && (!h.solo_admin || (PERM && PERM.admin)));
   const html = CAT.areas.map(a => {
     const hs = act.filter(h => h.area === a.id);
