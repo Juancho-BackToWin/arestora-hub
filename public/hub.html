@@ -164,7 +164,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v55-20261215";
+const HUELLA = "hub-v56-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -266,7 +266,9 @@ function pintarCifras(){
   /* Odoo (panel «odoo», lo publica la función hub-odoo a las 7:15 y 14:15). Va primero: es lo que más pesa. */
   const o = P.odoo && P.odoo.datos, ODOO = "https://odoo.grupoarestora.com/";
   /* Cada cifra abre su lista en Odoo (solo para mirar; los filtros de fecha de la cifra no se aplican en Odoo). */
-  const OD = {facturas: ODOO + "web#action=account.action_move_out_invoice_type", presupuestos: ODOO + "web#action=sale.action_quotations_with_onboarding", oportunidades: ODOO + "web#action=crm.crm_lead_action_pipeline"};
+  /* Se pasa por /web/login?redirect=…: así llega a la lista tanto con la sesión de Odoo abierta como si hay que entrar antes. */
+  const odooIr = a => ODOO + "web/login?redirect=" + encodeURIComponent("/web#action=" + a);
+  const OD = {facturas: odooIr("account.action_move_out_invoice_type"), presupuestos: odooIr("sale.action_quotations_with_onboarding"), oportunidades: odooIr("crm.crm_lead_action_pipeline")};
   const O = [];
   if(o && o.estado === "ok"){
     const fac = num(o.facturado_mes), obj = num(o.objetivo_mes), ant = num(o.facturado_mes_anterior);
