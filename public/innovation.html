@@ -231,7 +231,7 @@ const banda=HubBanda.montar({limite:1,quien:"El envío automático del Lab"}),fr
 async function cargar(forzar){
  if(!forzar&&!HubBanda.puedeConsultar(freno))return;
  try{
-  const c=await HubSesion.exigir();if(!c)return;
+  const c=await HubSesion.exigirApp("panel-lab","el panel del Innovation Lab");if(!c)return;
   const [p,t]=await Promise.all([HubSesion.leerPanel("lab"),HubSesion.leerPanel("tareas").catch(()=>null)]);
   if(!p){banda.fallo();$("#estado").innerHTML='<span class="dot d-gris"></span><span>Aún no hay datos del Lab para tu cuenta.</span>';$("#main").innerHTML='<div class="vacio" style="margin-top:20px">El primer envío llega en menos de 15 minutos. Si esperabas verlo ya, pulsa «Actualizar ahora».</div>';return}
   D=p.datos||{};T=t?t.datos:null;

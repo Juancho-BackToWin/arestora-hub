@@ -132,8 +132,9 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const { data: u } = await sb.auth.getUser(jwt);
     if (!u?.user) return json({ error: "Inicia sesión en el Hub." }, 401);
-    const { data: perfil } = await sb.from("perfiles").select("activo,rol").eq("id", u.user.id).maybeSingle();
-    if (!perfil?.activo || perfil.rol !== "admin") return json({ error: "Solo administración." }, 403);
+    // Relanzar a mano: solo administración del Hub (hub_usuarios, desde el 16/12/2026; antes, perfiles de Radar).
+    const { data: yo } = await sb.from("hub_usuarios").select("activo,rol").eq("id", u.user.id).maybeSingle();
+    if (!yo?.activo || yo.rol !== "admin") return json({ error: "Solo administración." }, 403);
     return json({ ok: true, estado: await publicar() });
   } catch (e) {
     return json({ error: (e as Error).message }, 502);

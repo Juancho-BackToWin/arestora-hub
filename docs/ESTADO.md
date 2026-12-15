@@ -4,6 +4,14 @@
 
 ## Última actualización: 15/12/2026
 
+### Hecho el 15/12/2026 · v5.8 · Usuarios y accesos (F16)
+- **Decisión de Juancho:** el Hub deja de ser solo suyo. Él y María José Chouza administran; dan acceso al Hub, a cada herramienta y, dentro de cada una, a las partes que decidan.
+- **Supabase `captacion-arestora`** (`supabase/migrations/20261215_hub_usuarios_accesos.sql`): tablas `hub_usuarios`, `hub_accesos`, `hub_secciones`, `hub_paneles_app`, `hub_registro`; funciones `hub_es_admin`, `hub_puede`, `hub_panel`, `hub_mis_permisos`, `hub_admin_listar`, `hub_admin_guardar_usuario`, `hub_admin_guardar_accesos`; nunca sin un administrador activo. Las políticas del Hub (`hub_paneles`, `hub_meta_*`, `hub_avisos_cerrados`, `ci_*`, bucket `ci-videos`) pasan de `es_admin()` (administración de Radar) a los permisos del Hub. Radar no cambia.
+- **Funciones:** `hub-usuarios` nueva (altas y contraseñas, solo administración); `hub-campanas` pide la parte «Manejar campañas» de Publicidad; `ci-subida` y `ci-enviar`, las partes «Vídeos» y «Envíos» de Comunicación interna. En `arestora-meta-leads`, `api/hub-leads` pide la parte «Leads de Meta».
+- **Páginas:** `usuarios.html` (cuentas, accesos por herramienta y parte, contraseñas, registro; «Mi cuenta» para todos); menú de cuenta en la portada; la portada solo enseña a cada cuenta sus herramientas, avisos y cifras; cada panel exige permiso de su herramienta y oculta las partes sin permiso; `entrar.html` habla de «cuenta del Hub».
+- Partes definidas: Publicidad (resultados, plan, decisiones, manejar campañas, leads), Odoo (facturación, comercial, cobros, avisos), Tareas (estado, decisiones), Visibilidad IA, Ranking, Red BTW, Lab y Seller (lo que espera decisión), Comunicación interna (vídeos, envíos, personas, indicadores). El resto de herramientas: todo o nada.
+- Las herramientas externas (Odoo, Radar, Deporte Seguro, Seller…) solo se muestran o no en el Hub de cada persona: dentro se entra con su propia cuenta. La Red BTW sigue decidiendo ella quién la administra.
+
 ### Hecho el 15/12/2026 · v5.7.1 · El Hub abre en la pantalla de entrar
 - Sin sesión, `hub.html` manda a `entrar.html` antes de pintar nada (ya no se ven herramientas ni la «J» sin entrar). Con sesión guardada, el contenido no se enseña hasta comprobar que es válida; si ha caducado, también va a entrar. `entrar.html` ya no tiene «Volver al Hub».
 
@@ -105,6 +113,9 @@
   - Gastos y margen no entran en el Hub. Las cifras de Odoo no enlazan a Odoo.
 - Formación: confirmado por María José que no emitió facturas en diciembre (la cifra es correcta).
 
+### Pendiente (usuarios y accesos)
+- María José ya está dada de alta como administración en el Hub, pero su cuenta nunca ha entrado: hace falta ponerle una contraseña desde «Usuarios y accesos» (Juancho).
+- Ángela Davila no tiene cuenta: se le da de alta desde la misma pantalla cuando Juancho decida qué ve.
 ## 15/12/2026 (tarde) · Hub v5.7.3 · importes con punto de miles
 - Los importes y cifras de cuatro dígitos salían sin punto («5000 €»): `es-ES` no agrupa por debajo de 10.000. Añadido `useGrouping: "always"` en `eur0` de `hub.html`, en `eur`/`eur0` de `publicidad.html`, en `fmtNum` de `lab.html` y en `num` de `comunicacion.html`. Ahora: «5.000 €».
 - Huella `hub-v573-20261215`, caché `arestora-hub-v5-13`.
