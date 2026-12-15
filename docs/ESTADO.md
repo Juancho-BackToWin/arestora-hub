@@ -89,3 +89,13 @@
 ### Hecho el 11/12/2026 · Onboarding
 - **Onboarding del personal nuevo** en `public/onboarding.html` (https://arestora-hub.vercel.app/onboarding.html). Solo la página de entrada vive aquí: la aplicación (JS y CSS) se sirve desde el almacenamiento público del proyecto de Supabase `onboarding-arestora`, y los datos, usuarios y vídeos están en ese proyecto, separado de `captacion-arestora`. Las cuentas del Hub y las del onboarding son distintas.
 - Herramienta «Onboarding» en el espacio Grupo Arestora (área dirigir), con enlace al panel de seguimiento.
+
+## 15/12/2026 · Odoo conectado al Hub (pendiente de decisiones de Juancho)
+- `ODOO_KEY` guardada por María José; la lectura funciona (panel `odoo`, estado ok). Solo lectura: no se toca nada en Odoo.
+- Criterios de María José ya aplicados en `hub-odoo` (v3): facturas solo emitidas; vencido por cobrar solo desde 2025; oportunidades solo desde 2026; presupuestos y oportunidades se cuentan por separado.
+- **Decide Juancho:**
+  1. Reparto web/Meta/otras: hoy no filtra por tipo (podría contar iniciativas); el total sí cuenta solo oportunidades. ¿Se corrige para que cuente solo oportunidades?
+  2. ¿Las entradas del mes incluyen iniciativas sin convertir y oportunidades perdidas?
+  3. Presupuestos abiertos: ¿borrador + enviados o solo enviados?, ¿ventana de 90 días?
+  4. ¿Añadir gastos (facturas de proveedor) para ver margen? Exige ampliar la lectura.
+- Comprobar con María José si Arestora Formación ha emitido facturas en diciembre (hoy solo sale Consultores) o si App Control no ve esa empresa.
