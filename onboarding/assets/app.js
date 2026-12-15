@@ -61,7 +61,10 @@
   const esConsultor = (p = perfil) => tipoDe(p) === "consultor" && !!K.homologacion;
   const testsAprobados = (p = perfil, pr = prog) => (p.itinerarios || ["comun"]).every(it => estadoTest(it, pr, p).aprobado);
   const compromisoOk = (p = perfil, pr = prog) => !esConsultor(p) || !!(pr.vistas.COMPROMISO || {}).completada;
-  const certificadoListo = () => testsAprobados() && compromisoOk();
+  // Homologación: los ya homologados (homologado_previo) tienen el certificado sin repetir nada; los nuevos lo reciben cuando Recursos Humanos lo valida.
+  const homologadoPrevio = (p = perfil) => esConsultor(p) && !!p.homologado_previo;
+  const pendienteValidar = (p = perfil, pr = prog) => esConsultor(p) && !p.homologado_previo && testsAprobados(p, pr) && compromisoOk(p, pr) && !p.homologacion_validada;
+  const certificadoListo = () => esConsultor() ? (homologadoPrevio() || (testsAprobados() && compromisoOk() && !!perfil.homologacion_validada)) : testsAprobados();
   const fecha = f => f ? new Date(f).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
   const mezclar = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
@@ -471,8 +474,8 @@
               <div class="pie">${e.disponible ? `<a class="btn btn-pri" href="#/test/${it}">Empezar el test</a>` : e.aprobado ? `<span class="estado hecha">Aprobado ✓</span>` : `<span class="estado ${e.bloqueado ? "repetir" : ""}">${e.bloqueado ? "Bloqueado" : "No disponible"}</span>`}</div></div>`;
           }).join("")}
           <div class="tarjeta"><span class="num">AUTOVALORACIÓN</span><h3>¿Cómo te ves?</h3><p style="margin:0;font-size:15px">${av ? `Enviada el ${fecha(av.fecha)}.` : "Aparte del test: cuéntanos qué tienes claro y qué no."}</p><div class="pie"><a class="btn btn-sec" href="#/autovaloracion">${av ? "Revisar" : "Hacerla"}</a></div></div>
-          ${esConsultor() ? `<div class="tarjeta ${testsAprobados() && !compromisoOk() ? "destacada" : ""}"><span class="num">COMPROMISO</span><h3>Tu compromiso con el PAMEE</h3><p style="margin:0;font-size:15px">${compromisoOk() ? `Firmado el ${fecha((prog.vistas.COMPROMISO || {}).actualizado)}.` : testsAprobados() ? "Último paso antes de tu homologación." : "Se desbloquea al aprobar el test."}</p><div class="pie">${compromisoOk() ? `<span class="estado hecha">Firmado ✓</span>` : testsAprobados() ? `<a class="btn btn-pri" href="#/compromiso">Leer y firmar</a>` : `<span class="estado">Pendiente</span>`}</div></div>` : ""}
-          <div class="tarjeta"><span class="num">CERTIFICADO</span><h3>${esConsultor() ? "Certificado de homologación" : "Onboarding completado"}</h3><p style="margin:0;font-size:15px">${certificadoListo() ? "Ya lo tienes." : esConsultor() ? "Se desbloquea al aprobar el test y firmar el compromiso." : "Se desbloquea al aprobar todos tus tests."}</p><div class="pie">${certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver certificado</a>` : `<span class="estado">Pendiente</span>`}</div></div>
+          ${esConsultor() && !homologadoPrevio() ? `<div class="tarjeta ${testsAprobados() && !compromisoOk() ? "destacada" : ""}"><span class="num">COMPROMISO</span><h3>Tu compromiso con el PAMEE</h3><p style="margin:0;font-size:15px">${compromisoOk() ? `Firmado el ${fecha((prog.vistas.COMPROMISO || {}).actualizado)}.` : testsAprobados() ? "Último paso antes de tu homologación." : "Se desbloquea al aprobar el test."}</p><div class="pie">${compromisoOk() ? `<span class="estado hecha">Firmado ✓</span>` : testsAprobados() ? `<a class="btn btn-pri" href="#/compromiso">Leer y firmar</a>` : `<span class="estado">Pendiente</span>`}</div></div>` : ""}
+          <div class="tarjeta"><span class="num">CERTIFICADO</span><h3>${esConsultor() ? "Certificado de homologación" : "Onboarding completado"}</h3><p style="margin:0;font-size:15px">${homologadoPrevio() ? "Ya estabas homologado/a: no repites la homologación. Los vídeos te quedan como consulta." : certificadoListo() ? "Ya lo tienes." : pendienteValidar() ? "Has firmado el compromiso. Recursos Humanos está validando tu homologación; te avisaremos." : esConsultor() ? "Se desbloquea al aprobar el test, firmar el compromiso y recibir el OK de Recursos Humanos." : "Se desbloquea al aprobar todos tus tests."}</p><div class="pie">${certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver certificado</a>` : `<span class="estado ${pendienteValidar() ? "nueva" : ""}">${pendienteValidar() ? "En validación" : "Pendiente"}</span>`}</div></div>
         </div>
       </div></section>`, "evaluacion");
   }
@@ -524,17 +527,18 @@
   }
 
   function vistaCompromiso() {
+    if (homologadoPrevio()) return vistaCertificado();
     if (!esConsultor() || !testsAprobados()) return vistaEvaluacion();
     const h = K.homologacion, hecho = compromisoOk();
     marco(`
       <section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/evaluacion">Evaluación</a></div><p class="kicker">Homologación · Último paso</p>
-        <h1 style="margin-bottom:8px">Tu compromiso con <span class="acento">el PAMEE.</span></h1><p style="max-width:640px">Has aprobado. Antes de recibir tu certificado de homologación, lee y firma el compromiso de colaboración.</p></div></section>
+        <h1 style="margin-bottom:8px">Tu compromiso con <span class="acento">el PAMEE.</span></h1><p style="max-width:640px">Has aprobado. Lee y firma el compromiso de colaboración. Después, Recursos Humanos valida tu homologación y recibes el certificado.</p></div></section>
       <section class="seccion"><div class="envoltura" style="max-width:820px"><div class="compromiso">
         <p class="kicker">Compromiso de colaboración</p>
         ${h.compromiso.map(t => `<blockquote>${esc(t)}</blockquote>`).join("")}
-        ${hecho ? `<p><span class="estado hecha">Firmado el ${fecha((prog.vistas.COMPROMISO || {}).actualizado)} ✓</span></p><a class="btn btn-pri" href="#/certificado">Ver mi certificado</a>`
+        ${hecho ? `<p><span class="estado hecha">Firmado el ${fecha((prog.vistas.COMPROMISO || {}).actualizado)} ✓</span></p>${certificadoListo() ? `<a class="btn btn-pri" href="#/certificado">Ver mi certificado</a>` : `<p style="margin:0">Recursos Humanos está validando tu homologación. Cuando dé el OK, tu certificado aparecerá en Evaluación.</p>`}`
           : `<label style="display:flex;gap:12px;align-items:flex-start;margin:20px 0;font-size:16px"><input type="checkbox" id="acepto" style="width:20px;height:20px;margin-top:3px"> <span>Yo, <b>${esc(perfil.nombre)}</b>, he leído el marco de trabajo del programa PAMEE y firmo este compromiso.</span></label>
-          <button class="btn btn-pri" id="firmar" disabled>Firmar y obtener mi certificado</button> <span id="fe" class="error" style="margin-left:12px"></span>`}
+          <button class="btn btn-pri" id="firmar" disabled>Firmar el compromiso</button> <span id="fe" class="error" style="margin-left:12px"></span>`}
       </div></div></section>`, "evaluacion");
     const ch = $("#acepto"), b = $("#firmar");
     if (!ch) return;
@@ -543,7 +547,7 @@
       b.disabled = true;
       try { await D.guardarVista("COMPROMISO", 100, true); } catch (e) { $("#fe").textContent = "No se pudo guardar. Revisa la conexión y reintenta."; b.disabled = false; return; }
       prog.vistas.COMPROMISO = { completada: true, porcentaje: 100, actualizado: new Date().toISOString() };
-      location.hash = "#/certificado";
+      vistaCompromiso();
     };
   }
 
@@ -564,7 +568,7 @@
   }
 
   function certificadoHomologacion() {
-    const h = K.homologacion, f = (prog.vistas.COMPROMISO || {}).actualizado;
+    const h = K.homologacion, f = perfil.homologacion_validada || (prog.vistas.COMPROMISO || {}).actualizado;
     marco(`
       <div class="envoltura"><div class="certificado">${FLOR("claro-flor", "width:560px;right:-180px;bottom:-140px;opacity:.07")}
         <img src="assets/img/logo-color.png" alt="Grupo Arestora" style="height:40px;margin-bottom:56px">
@@ -597,8 +601,10 @@
     let estado, clase = "", falta;
     const aprobados = ests.filter(x => x.e.aprobado), bloq = ests.filter(x => x.e.bloqueado);
     if (!p.activo) { estado = "Acceso desactivado"; falta = "Reactivar el acceso si debe continuar."; }
+    else if (homologadoPrevio(p)) { estado = "Homologado/a"; clase = "hecha"; falta = "Ya estaba homologado/a: no repite la homologación. Ve los vídeos como consulta. Pídele los datos de su ficha si aún no la ha enviado."; }
+    else if (pendienteValidar(p, pr)) { estado = "Pendiente de validar"; clase = "nueva"; falta = `Aprobó y firmó el compromiso el ${fecha((pr.vistas.COMPROMISO || {}).actualizado)}. Falta el OK de Recursos Humanos: «Validar homologación».`; }
     else if (ests.length && aprobados.length === ests.length && !compromisoOk(p, pr)) { estado = "Compromiso pendiente"; clase = "nueva"; falta = "Ha aprobado el test. Falta que firme el compromiso para homologarse."; }
-    else if (ests.length && aprobados.length === ests.length && esConsultor(p)) { estado = "Homologado/a"; clase = "hecha"; falta = `Nada. Firmó el compromiso el ${fecha((pr.vistas.COMPROMISO || {}).actualizado)}${pr.autovaloracion ? "" : " (sin autovaloración)"}.`; }
+    else if (ests.length && aprobados.length === ests.length && esConsultor(p)) { estado = "Homologado/a"; clase = "hecha"; falta = `Nada. Homologación validada el ${fecha(p.homologacion_validada || (pr.vistas.COMPROMISO || {}).actualizado)}${pr.autovaloracion ? "" : " (sin autovaloración)"}.`; }
     else if (ests.length && aprobados.length === ests.length) { estado = "Completado"; clase = "hecha"; const f = pr.intentos.filter(i => i.aprobado).map(i => i.fecha).sort().pop(); falta = `Nada. Terminó el ${fecha(f)}${pr.autovaloracion ? "" : " (sin autovaloración)"}.`; }
     else if (bloq.length) { estado = "Conversación pendiente"; clase = "repetir"; falta = `Ha suspendido dos veces el test de ${bloq.map(x => x.nombre).join(" y ")}. Hablad y desbloquéalo.`; }
     else if (!fechas.length) { estado = "Sin empezar"; falta = `Empezar por ${caps[0] ? caps[0].id + " · " + caps[0].titulo : "la primera cápsula"}.`; }
@@ -631,8 +637,8 @@
     let ps;
     try { ps = await D.personas(); } catch (e) { $("#pp").innerHTML = `<p class="error">No se pudo cargar el panel.</p>`; return; }
     const lista = ps.filter(x => x.perfil.id !== perfil.id).map(x => ({ ...x, s: seguimiento(x.perfil, x.progreso) }));
-    const orden = { "Conversación pendiente": 0, "Repasando tras suspender": 1, "Test pendiente": 2, "Viendo cápsulas": 3, "Sin empezar": 4, "Completado": 5, "Acceso desactivado": 6 };
-    lista.sort((a, b) => (orden[a.s.estado] - orden[b.s.estado]) || String(b.s.ultima || "").localeCompare(String(a.s.ultima || "")));
+    const orden = { "Pendiente de validar": 0, "Conversación pendiente": 0, "Compromiso pendiente": 1, "Repasando tras suspender": 1, "Test pendiente": 2, "Viendo cápsulas": 3, "Sin empezar": 4, "Completado": 5, "Homologado/a": 5, "Acceso desactivado": 6 };
+    lista.sort((a, b) => ((orden[a.s.estado] ?? 9) - (orden[b.s.estado] ?? 9)) || String(b.s.ultima || "").localeCompare(String(a.s.ultima || "")));
     const filas = lista.map(({ perfil: p, s }) => `<tr>
         <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(esRed(p) ? TIPOS[p.tipo] : p.rol)}</div></td>
         <td><div class="mini"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${s.vistas.length}/${s.caps.length} cápsulas</div></td>
@@ -640,7 +646,7 @@
         <td style="font-size:13px">${s.ests.map((x, i) => `${esc(x.nombre)}: ${x.e.aprobado ? "<b>aprobado</b>" : x.e.intentos.length ? `${x.e.intentos.length} intento${x.e.intentos.length > 1 ? "s" : ""}, mejor ${s.mejor[i]} %` : "sin hacer"}`).join("<br>")}</td>
         <td style="font-size:13px">${s.listaDudas.length ? s.listaDudas.slice(0, 2).map(d => esc(d.c.id + " · " + d.c.titulo)).join("<br>") : `<span style="color:var(--gris)">—</span>`}</td>
         <td style="font-size:13px;white-space:nowrap">${hace(s.ultima)}</td>
-        <td style="white-space:nowrap">${s.ests.filter(x => x.e.bloqueado).map(x => `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-desb="${esc(p.id)}" data-it="${x.it}">Hablado · desbloquear</button>`).join(" ")}
+        <td style="white-space:nowrap">${s.estado === "Pendiente de validar" && perfil.rol === "admin" ? `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-validar="${esc(p.id)}">Validar homologación</button> ` : ""}${s.ests.filter(x => x.e.bloqueado).map(x => `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-desb="${esc(p.id)}" data-it="${x.it}">Hablado · desbloquear</button>`).join(" ")}
           <a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/panel/${esc(p.id)}">Ver ficha</a></td></tr>`).join("");
     // Dónde cuesta más, sumando a todas las personas
     const glob = {};
@@ -648,7 +654,7 @@
     const top = Object.values(glob).sort((a, b) => b.n - a.n).slice(0, 5);
     const cuenta = e => lista.filter(x => x.s.estado === e).length;
     $("#pp").innerHTML = `
-      <div class="rejilla" style="margin-bottom:34px">${[["En curso", lista.filter(x => ["Viendo cápsulas", "Test pendiente", "Repasando tras suspender"].includes(x.s.estado)).length], ["Sin empezar", cuenta("Sin empezar")], ["Necesitan conversación", cuenta("Conversación pendiente")], ["Completados", cuenta("Completado")]].map(([t, n], i) => `<div class="tarjeta ${i === 2 && n ? "destacada" : ""}" style="min-height:0"><span class="num">${esc(t.toUpperCase())}</span><h3 style="font-size:40px;margin:6px 0 0">${n}</h3></div>`).join("")}</div>
+      <div class="rejilla" style="margin-bottom:34px">${[["En curso", lista.filter(x => ["Viendo cápsulas", "Test pendiente", "Repasando tras suspender", "Compromiso pendiente"].includes(x.s.estado)).length], ["Sin empezar", cuenta("Sin empezar")], ["Necesitan conversación o validación", cuenta("Conversación pendiente") + cuenta("Pendiente de validar")], ["Completados u homologados", cuenta("Completado") + cuenta("Homologado/a")]].map(([t, n], i) => `<div class="tarjeta ${i === 2 && n ? "destacada" : ""}" style="min-height:0"><span class="num">${esc(t.toUpperCase())}</span><h3 style="font-size:40px;margin:6px 0 0">${n}</h3></div>`).join("")}</div>
       <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Avance</th><th>Estado y qué le falta</th><th>Tests</th><th>Más dudas en</th><th>Última actividad</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="7">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div>
       ${top.length ? `<p class="kicker" style="margin-top:44px">Dónde cuesta más (todas las personas)</p><div style="overflow:auto"><table class="tabla"><tbody>${top.map(g => `<tr><td><b>${esc(g.c.id)}</b> ${esc(g.c.titulo)}</td><td>${g.n} fallo${g.n > 1 ? "s" : ""}</td><td>${g.personas} persona${g.personas > 1 ? "s" : ""}</td><td><a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/c/${esc(g.c.id)}">Ver cápsula</a></td></tr>`).join("")}</tbody></table></div>
         <p style="font-size:13px;color:var(--gris)">Cuenta las respuestas falladas en autoevaluaciones y tests. Si una cápsula se repite aquí, quizá haya que explicarla mejor.</p>` : ""}
@@ -665,10 +671,15 @@
         <label>Tipo de acceso<select name="tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
         <label class="solo-matriz">Rol<select name="rol"><option value="persona">Persona nueva</option><option value="responsable">Responsable de acogida</option>${perfil.rol === "admin" ? `<option value="admin">Administrador</option>` : ""}</select></label>
         <label class="solo-matriz">Itinerarios<span class="checks">${Object.entries(K.itinerarios).filter(([k]) => k !== "red").map(([k, v]) => `<label><input type="checkbox" name="it" value="${k}" ${k === "comun" ? "checked" : ""}> ${esc(v.nombre)}</label>`).join("")}</span></label>
+        <label class="solo-consultor" style="grid-column:1/-1;flex-direction:row;display:flex;gap:10px;align-items:center"><input type="checkbox" name="previo" style="width:auto"> Ya homologado/a: no repite la homologación; recibe el certificado al entrar y ve los vídeos como consulta</label>
         <p class="solo-red" style="grid-column:1/-1;margin:0;font-size:14px;color:var(--gris)">Recibe el itinerario «${esc((K.itinerarios.red || {}).nombre || "Red")}»: el tronco común de la red y su bloque propio. Como usuario puedes usar su correo completo.</p>
         <div style="display:flex;align-items:end"><button class="btn btn-pri" type="submit">Dar de alta</button></div>
         <div class="error" id="ae" style="grid-column:1/-1"></div>
       </form><div id="cred"></div>`;
+    document.querySelectorAll("[data-validar]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await D.homologacion(b.dataset.validar, { homologacion_validada: new Date().toISOString(), homologacion_validada_por: perfil.id }); vistaPanel(); } catch (e) { alert(e.message || "No se pudo validar"); b.disabled = false; }
+    });
     document.querySelectorAll("[data-desb]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       try { await D.registrarConversacion(b.dataset.desb, b.dataset.it); vistaPanel(); } catch (e) { alert("No se pudo desbloquear"); b.disabled = false; }
@@ -700,7 +711,7 @@
     });
     const f = $("#alta");
     $("#gen").onclick = () => { f.clave.value = claveAlAzar(); };
-    const verTipo = () => { const red = f.tipo.value !== "matriz"; f.querySelectorAll(".solo-matriz").forEach(e => e.classList.toggle("oculto", red)); f.querySelectorAll(".solo-red").forEach(e => e.classList.toggle("oculto", !red)); };
+    const verTipo = () => { const red = f.tipo.value !== "matriz"; f.querySelectorAll(".solo-matriz").forEach(e => e.classList.toggle("oculto", red)); f.querySelectorAll(".solo-red").forEach(e => e.classList.toggle("oculto", !red)); f.querySelectorAll(".solo-consultor").forEach(e => e.classList.toggle("oculto", f.tipo.value !== "consultor")); };
     f.tipo.onchange = verTipo; verTipo();
     f.onsubmit = async ev => {
       ev.preventDefault(); const fd = new FormData(f); $("#ae").textContent = "";
@@ -710,7 +721,12 @@
       const b = f.querySelector('button[type=submit]'); b.disabled = true;
       try {
         await D.alta(datos);
-        const html = `<p style="margin-top:18px"><b>${esc(datos.nombre)}</b> ya tiene acceso.</p>${credencialesHTML(datos.usuario.trim().toLowerCase(), datos.clave)}`;
+        let aviso = "";
+        if (tipo === "consultor" && fd.get("previo")) {
+          try { const id = await D.idDeUsuario(datos.usuario); if (!id) throw 0; await D.homologacion(id, { homologado_previo: true, homologacion_validada: new Date().toISOString(), homologacion_validada_por: perfil.id }); aviso = " Queda como ya homologado/a."; }
+          catch (e) { aviso = " No se pudo marcar como ya homologado/a: hazlo desde su ficha."; }
+        }
+        const html = `<p style="margin-top:18px"><b>${esc(datos.nombre)}</b> ya tiene acceso.${esc(aviso)}</p>${credencialesHTML(datos.usuario.trim().toLowerCase(), datos.clave)}`;
         await vistaPanel(); $("#cred").innerHTML = html; activarCopiar($("#cred")); $("#cred").scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (e) { $("#ae").textContent = e.message; b.disabled = false; }
     };
@@ -743,6 +759,8 @@
           </div>
           <aside><p class="kicker">Tests</p>${pr.intentos.length ? `<table class="tabla"><tbody>${pr.intentos.map(i => `<tr><td>${fecha(i.fecha)}</td><td>${esc(K.itinerarios[i.itinerario] ? K.itinerarios[i.itinerario].nombre : i.itinerario)}</td><td><b>${Math.round(i.nota * 100)} %</b></td><td>${i.aprobado ? "✓" : esc((i.falladas || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : `<div class="nada">Aún no ha hecho ningún test.</div>`}
             <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
+            ${esConsultor(p) ? `<p class="kicker" style="margin-top:30px">Homologación</p><div class="nada" style="color:var(--noche)">${p.homologado_previo ? "Ya estaba homologado/a antes de la web: tiene el certificado y ve los vídeos como consulta." : p.homologacion_validada ? `Validada el ${fecha(p.homologacion_validada)}.` : pendienteValidar(p, pr) ? "Ha aprobado y firmado el compromiso. Falta tu OK." : "Aún no ha terminado el test y el compromiso."}
+              ${perfil.rol === "admin" ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${pendienteValidar(p, pr) ? `<button class="btn btn-pri" id="validar">Validar homologación</button>` : ""}<button class="btn btn-sec" id="previo">${p.homologado_previo ? "Quitar «ya homologado/a»" : "Marcar como ya homologado/a"}</button></div><span class="error" id="he"></span>` : ""}</div>` : ""}
             ${puedeGestionar ? `<p class="kicker" style="margin-top:30px">Acceso</p>
               <form class="formu" id="fclave" style="grid-template-columns:1fr;padding:18px">
                 <label>Nueva contraseña<span style="display:flex;gap:8px"><input type="text" name="clave" minlength="8" required style="flex:1"><button class="btn btn-sec" type="button" id="gen" style="padding:8px 12px;font-size:13px">Generar</button></span></label>
@@ -750,6 +768,9 @@
               <div style="margin-top:18px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
           </aside></div></div></section>`, "panel");
     const b = $("#act"); if (b) b.onclick = async () => { await D.activar(p.id, !p.activo); vistaPersona(id); };
+    const hom = async cambios => { try { await D.homologacion(p.id, cambios); vistaPersona(id); } catch (e) { $("#he").textContent = e.message; } };
+    if ($("#validar")) $("#validar").onclick = () => hom({ homologacion_validada: new Date().toISOString(), homologacion_validada_por: perfil.id });
+    if ($("#previo")) $("#previo").onclick = () => hom(p.homologado_previo ? { homologado_previo: false, homologacion_validada: null, homologacion_validada_por: null } : { homologado_previo: true, homologacion_validada: p.homologacion_validada || new Date().toISOString(), homologacion_validada_por: perfil.id });
     const fc = $("#fclave");
     if (fc) {
       $("#gen").onclick = () => { fc.clave.value = claveAlAzar(); };
@@ -789,7 +810,7 @@
       <span class="ficha-foto" data-foto="${i}"><span>${esc(iniciales(f.nombre))}</span></span>
       <span class="ficha-txt"><b>${esc(f.nombre)}</b><span>${esc(f.cargo || "")}</span>
         <span class="ficha-chips">${f.grupo !== "matriz" ? `<i>${esc(TIPOS[f.grupo])}</i>` : ""}${(f.areas || []).slice(0, 2).map(a => `<i>${esc(a)}</i>`).join("")}${f.zona ? `<i>${esc(f.zona)}</i>` : ""}</span>
-        ${!f.publicada ? `<span class="estado repetir" style="margin-top:8px;align-self:flex-start">Borrador · no visible</span>` : ""}</span></button>`;
+        ${!f.publicada ? `<span class="estado ${f.enviada ? "nueva" : "repetir"}" style="margin-top:8px;align-self:flex-start">${f.enviada ? "Enviada · revisar y publicar" : "Borrador · no visible"}</span>` : ""}</span></button>`;
   }
   async function vistaPersonas() {
     const admin = perfil.rol === "admin" && !esRed();
@@ -802,12 +823,13 @@
         <div class="filtros">
           ${esRed() ? "" : `<div class="pestanas claro">${[["", "Todas"], ...Object.entries(GRUPOS)].map(([k, t]) => `<a href="#" data-grupo="${k}" class="${filtroGrupo === k ? "activa" : ""}">${esc(t)}</a>`).join("")}</div>`}
           <input type="search" id="buscar" placeholder="Buscar por nombre, área o zona" value="${esc(filtroTexto)}">
+          <a class="btn btn-sec" href="#/ficha" style="padding:10px 18px;font-size:14px">Tu ficha</a>
           ${admin ? `<button class="btn btn-pri" id="nueva" style="padding:10px 18px;font-size:14px">Añadir ficha</button>` : ""}
         </div>
         <div id="fichas"><p>Cargando…</p></div>
       </div></section>
       <div class="modal oculto" id="modal"><div class="modal-caja" role="dialog" aria-modal="true"><button class="modal-x" id="cerrar" aria-label="Cerrar">×</button><div id="modal-c"></div></div></div>`, "personas");
-    try { fichasCache = await D.fichas(); } catch (e) { $("#fichas").innerHTML = `<p class="error">No se pudieron cargar las fichas.</p>`; return; }
+    try { fichasCache = (await D.fichas()).filter(f => admin || f.publicada); } catch (e) { $("#fichas").innerHTML = `<p class="error">No se pudieron cargar las fichas.</p>`; return; }
     const pintar = () => {
       const t = filtroTexto.trim().toLowerCase();
       const lista = fichasCache.map((f, i) => ({ f, i })).filter(({ f }) => (!filtroGrupo || f.grupo === filtroGrupo) && (!t || [f.nombre, f.cargo, f.zona, ...(f.areas || [])].join(" ").toLowerCase().includes(t)));
@@ -865,6 +887,7 @@
         <label style="grid-column:1/-1">Pregúntale por…<input name="pregunta_por" value="${esc(f.pregunta_por || "")}"></label>
         <label>Foto (vertical; sustituye a la actual)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
         <label>Orden en la lista (menor, antes)<input name="orden" type="number" value="${esc(f.orden ?? 100)}"></label>
+        ${f.user_id ? `<p style="grid-column:1/-1;margin:0;font-size:14px">${f.consentimiento ? `La rellenó la propia persona y dio su consentimiento el ${fecha(f.consentimiento)}.` : "La está rellenando la propia persona: aún no ha dado su consentimiento."}</p>` : ""}
         <label style="grid-column:1/-1;flex-direction:row;display:flex;gap:10px;align-items:center"><input type="checkbox" name="publicada" ${f.publicada ? "checked" : ""} style="width:auto"> Publicada: con el consentimiento firmado y la ficha revisada por la persona</label>
         <div style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-pri" type="submit">Guardar</button>${i != null ? `<button class="btn btn-sec" type="button" id="borrar">Borrar ficha</button>` : ""}<span class="error" id="fe"></span></div>
       </form>`);
@@ -875,15 +898,70 @@
       const datos = { id: f.id, grupo: fd.get("grupo"), nombre: String(fd.get("nombre")).trim(), cargo: fd.get("cargo") || null, zona: fd.get("zona") || null, areas: fd.getAll("areas"),
         desde: fd.get("desde") ? Number(fd.get("desde")) : null, correo: fd.get("correo") || null, cv: fd.get("cv") || null, funciones: lis("funciones"), trayectoria: lis("trayectoria"),
         formacion: fd.get("formacion") || null, idiomas: fd.get("idiomas") || null, pregunta_por: fd.get("pregunta_por") || null, orden: Number(fd.get("orden") || 100), publicada: !!fd.get("publicada"), foto: f.foto || null };
+      if (datos.publicada && f.user_id && !f.consentimiento) { $("#fe").textContent = "No se puede publicar: la persona aún no ha dado su consentimiento."; b.disabled = false; return; }
       try { await D.guardarFicha(datos, fd.get("foto") && fd.get("foto").size ? fd.get("foto") : null); cerrarModal(); vistaPersonas(); }
       catch (e) { $("#fe").textContent = e.message || "No se pudo guardar"; b.disabled = false; }
     };
     if ($("#borrar")) $("#borrar").onclick = async () => { if (!confirm(`¿Borrar la ficha de ${f.nombre}? No se puede deshacer.`)) return; try { await D.borrarFicha(f); cerrarModal(); vistaPersonas(); } catch (e) { $("#fe").textContent = e.message || "No se pudo borrar"; } };
   }
 
+  /* ---------- Tu ficha: cada persona rellena la suya y la envía a Recursos Humanos ---------- */
+  async function vistaMiFicha() {
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/personas">Personas</a></div><p class="kicker">Tu ficha</p>
+      <h1 style="margin-bottom:8px">Preséntate al <span class="acento">equipo.</span></h1><p style="max-width:660px">Tu ficha aparece en «Personas» para que los demás sepan quién eres, qué haces y para qué acudir a ti. Rellénala y envíala: Recursos Humanos la revisa antes de publicarla.</p></div></section>
+      <section class="seccion"><div class="envoltura" style="max-width:860px"><div id="mf"><p>Cargando…</p></div></div></section>`, "personas");
+    let f; try { f = await D.miFicha(); } catch (e) { $("#mf").innerHTML = `<p class="error">No se pudo cargar tu ficha.</p>`; return; }
+    f = f || { areas: [], funciones: [], trayectoria: [] };
+    if (f.publicada) { $("#mf").innerHTML = `<div class="nada" style="color:var(--noche)">Tu ficha ya está publicada. Si quieres cambiar algo, escribe a Recursos Humanos.</div><p style="margin-top:18px"><a class="btn btn-pri" href="#/personas">Ver Personas</a></p>`; return; }
+    const red = esRed(), lineas = a => esc((a || []).join("\n"));
+    $("#mf").innerHTML = `
+      ${f.enviada ? `<div class="resultado ok" style="margin-bottom:22px"><p style="margin:0">La enviaste el ${fecha(f.enviada)}. Recursos Humanos la está revisando. Puedes seguir corrigiéndola hasta que la publiquen.</p></div>` : ""}
+      <form class="formu" id="mff" style="grid-template-columns:1fr 1fr">
+        <div style="grid-column:1/-1;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+          <div class="ficha-det-foto" id="mffoto" style="width:140px"><span>${esc(iniciales(perfil.nombre))}</span></div>
+          <label style="flex:1;min-width:240px">Foto (vertical, de cara, con buena luz y fondo neutro)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+        </div>
+        <label>Nombre<input value="${esc(perfil.nombre)}" disabled></label>
+        <label>${red ? "Papel en la red (p. ej. «Consultora PAMEE»)" : "Puesto"}<input name="cargo" value="${esc(f.cargo || "")}"></label>
+        ${red ? `<label>Zona en la que trabajas<input name="zona" value="${esc(f.zona || "")}"></label>` : ""}
+        <label>En Grupo Arestora desde (año)<input name="desde" type="number" min="1990" max="2100" value="${esc(f.desde || "")}"></label>
+        <label>Correo de contacto<input name="correo" type="email" value="${esc(f.correo || "")}"></label>
+        <label style="grid-column:1/-1">Áreas en las que trabajas<span class="checks">${AREAS.map(a => `<label><input type="checkbox" name="areas" value="${esc(a)}" ${(f.areas || []).includes(a) ? "checked" : ""}> ${esc(a)}</label>`).join("")}</span></label>
+        <label style="grid-column:1/-1">CV breve: quién eres profesionalmente (50 a 80 palabras, en tercera persona)<textarea name="cv" rows="4">${esc(f.cv || "")}</textarea></label>
+        <label>Qué haces en Arestora (una función por línea)<textarea name="funciones" rows="5">${lineas(f.funciones)}</textarea></label>
+        <label>Trayectoria (un hito por línea)<textarea name="trayectoria" rows="5">${lineas(f.trayectoria)}</textarea></label>
+        <label>Formación<input name="formacion" value="${esc(f.formacion || "")}"></label>
+        <label>Idiomas<input name="idiomas" value="${esc(f.idiomas || "")}"></label>
+        <label style="grid-column:1/-1">Pregúntame por… (en qué puedes ayudar a los demás)<input name="pregunta_por" value="${esc(f.pregunta_por || "")}"></label>
+        <label style="grid-column:1/-1;flex-direction:row;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" name="consiento" ${f.consentimiento ? "checked" : ""} style="width:auto;margin-top:4px"> <span>Autorizo a Grupo Arestora a mostrar esta ficha y mi foto en su onboarding interno, solo a personas con acceso a él (equipo de la oficina${red ? "" : ", delegados y consultores homologados"}). Puedo pedir que se retire en cualquier momento.</span></label>
+        <div style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn btn-sec" type="submit" value="guardar">Guardar borrador</button><button class="btn btn-pri" type="submit" value="enviar">Enviar a Recursos Humanos</button><span class="error" id="mfe"></span></div>
+      </form>`;
+    if (f.foto) { try { const u = await D.urlFoto(f.foto); if (u) $("#mffoto").innerHTML = `<img src="${esc(u)}" alt="">`; } catch (e) {} }
+    const form = $("#mff");
+    form.foto.onchange = () => { const fi = form.foto.files[0]; if (fi) $("#mffoto").innerHTML = `<img src="${esc(URL.createObjectURL(fi))}" alt="">`; };
+    form.onsubmit = async ev => {
+      ev.preventDefault(); const enviar = ev.submitter && ev.submitter.value === "enviar", fd = new FormData(form), msg = $("#mfe"); msg.style.color = ""; msg.textContent = "";
+      const lis = k => String(fd.get(k) || "").split("\n").map(x => x.trim()).filter(Boolean), foto = fd.get("foto") && fd.get("foto").size ? fd.get("foto") : null;
+      if (enviar) {
+        if (!fd.get("consiento")) { msg.textContent = "Para enviarla, marca la autorización."; return; }
+        if (!String(fd.get("cv") || "").trim()) { msg.textContent = "Para enviarla, escribe tu CV breve."; return; }
+        if (!foto && !f.foto) { msg.textContent = "Para enviarla, añade tu foto."; return; }
+      }
+      const datos = { nombre: perfil.nombre, cargo: fd.get("cargo") || null, zona: red ? (fd.get("zona") || null) : null, areas: fd.getAll("areas"), desde: fd.get("desde") ? Number(fd.get("desde")) : null,
+        correo: fd.get("correo") || null, cv: fd.get("cv") || null, funciones: lis("funciones"), trayectoria: lis("trayectoria"), formacion: fd.get("formacion") || null, idiomas: fd.get("idiomas") || null,
+        pregunta_por: fd.get("pregunta_por") || null, consentimiento: fd.get("consiento") ? (f.consentimiento || new Date().toISOString()) : null, enviada: enviar ? new Date().toISOString() : (f.enviada || null) };
+      form.querySelectorAll("button").forEach(x => x.disabled = true);
+      try { await D.guardarMiFicha(datos, foto); msg.style.color = "var(--ok)"; msg.textContent = enviar ? "Enviada. Gracias: Recursos Humanos la revisará antes de publicarla." : "Borrador guardado."; if (enviar) setTimeout(vistaMiFicha, 1800); }
+      catch (e) { msg.textContent = e.message || "No se pudo guardar"; }
+      form.querySelectorAll("button").forEach(x => x.disabled = false);
+    };
+  }
+
   /* ---------- Estilos de las secciones añadidas (red, consulta y personas) ---------- */
   (function estilosExtra() {
     const css = `
+.formu input:not([type]),.formu input[type=number]{font-family:inherit;font-size:15px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--claro2);background:#fff;color:var(--noche);width:100%;box-sizing:border-box}
+.formu input:disabled{background:var(--claro);color:var(--gris)}
 .pestanas{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
 .pestanas a{color:#C9D3E6;text-decoration:none;font-size:14px;font-weight:500;padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #ffffff33}
 .pestanas a.activa{background:var(--acento);color:var(--noche);box-shadow:none}
@@ -976,6 +1054,7 @@
     if (!["c", "seguido", "recorrido"].includes(r)) consulta = null;
     switch (r) {
       case "personas": return vistaPersonas();
+      case "ficha": return vistaMiFicha();
       case "": case "inicio": return cartaPendiente() ? (location.hash = "#/bienvenida") : vistaInicio();
       case "bienvenida": return vistaBienvenida();
       case "recorrido": return vistaRecorrido(ancla, a);

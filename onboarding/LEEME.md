@@ -49,3 +49,9 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 ## Red completa (contenido v21, 15/12/2026)
 - BR con 13 cápsulas propias: R1-R5 y R11 para toda la red, RD1 solo delegados, R6-R10 y R12 solo consultores, más C16. Vídeos de 1:30-2:20 en `/home/claude/red/v2` (definición única en `def.py`: escenas → vídeo y resumen). Hasta subir los vídeos, las cápsulas se ven en modo lectura.
 - v22 (15/12): R1-R12 y RD1 apuntan a `videos/<id>.mp4` y `.vtt`; si el vídeo aún no está subido, la cápsula cae sola al modo lectura.
+
+## Homologación con OK de RRHH, ya homologados y «Tu ficha» (v24, 15/12/2026)
+- `perfiles`: `homologado_previo`, `homologacion_validada`, `homologacion_validada_por`. Solo un admin los cambia (política `perfiles_admin`).
+- Consultor nuevo: test → compromiso → **«Pendiente de validar»** en el Panel → un admin pulsa «Validar homologación» → certificado (fecha = validación).
+- Ya homologados: casilla «Ya homologado/a» en el alta (o botón en su ficha del Panel). Certificado directo; el itinerario les queda como consulta.
+- «Tu ficha» (`#/ficha`, botón en Personas): cada persona (matriz o red) rellena su ficha, sube su foto a `onboarding/fichas/borradores/<uid>-…` y la envía con consentimiento (`fichas.user_id`, `consentimiento`, `enviada`). Queda como borrador; el admin la revisa y la publica desde Personas (al guardar, la foto pasa a `fichas/matriz/` o `fichas/red/`). No se publica sin consentimiento. Trigger `fichas_propia_normalizar`: quien no es admin no elige grupo, orden ni publicación.

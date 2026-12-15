@@ -104,7 +104,21 @@
       guardarLS(d);
     },
     async borrarFicha(f) { const d = leerLS(); d.fichas = (d.fichas || []).filter(x => x.id !== f.id); guardarLS(d); },
-    async urlFoto(ruta) { return ruta; }
+    async urlFoto(ruta) { return ruta; },
+    async homologacion(id, cambios) {
+      const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === id); if (!u) throw new Error("No existe esa persona");
+      Object.assign(u, cambios); guardarLS(d);
+    },
+    async idDeUsuario(usuario) { const d = leerLS(); const u = d.usuarios[String(usuario).trim().toLowerCase()]; return u ? u.id : null; },
+    async miFicha() { const d = leerLS(); return (d.fichas || []).find(f => f.user_id === d.sesion) || null; },
+    async guardarMiFicha(f, foto) {
+      const d = leerLS(); d.fichas = d.fichas || []; const yo = Object.values(d.usuarios).find(x => x.id === d.sesion);
+      if (foto) f.foto = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(foto); });
+      const prev = d.fichas.find(x => x.user_id === d.sesion);
+      if (prev && prev.publicada) throw new Error("Tu ficha ya está publicada. Para cambiarla, escribe a Recursos Humanos.");
+      const fila = { ...(prev || { id: "f" + Date.now(), orden: 100 }), ...f, user_id: d.sesion, grupo: yo.tipo || "matriz", publicada: false };
+      d.fichas = prev ? d.fichas.map(x => x === prev ? fila : x) : [...d.fichas, fila]; guardarLS(d);
+    }
   };
 
   /* ---------- SUPABASE ---------- */
@@ -237,6 +251,36 @@
     async urlFoto(ruta) {
       const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 60));
       return d.signedUrl;
+    },
+    // Homologación: solo un administrador puede validar o marcar como ya homologado (lo impide la base de datos).
+    async homologacion(id, cambios) {
+      const r = await (await c()).from("perfiles").update(cambios).eq("id", id).select("id");
+      if (r.error || !r.data || !r.data.length) throw new Error("No se pudo guardar: solo un administrador puede hacerlo");
+    },
+    async idDeUsuario(usuario) {
+      const r = ok(await (await c()).from("perfiles").select("id").eq("usuario", String(usuario).trim().toLowerCase()).maybeSingle());
+      return r ? r.id : null;
+    },
+    // Ficha propia: cada persona rellena la suya; queda como borrador hasta que Recursos Humanos la revisa y la publica.
+    async miFicha() {
+      const u = await uid();
+      return ok(await (await c()).from("fichas").select("*").eq("user_id", u).maybeSingle());
+    },
+    async guardarMiFicha(f, foto) {
+      const cl = await c(), u = await uid();
+      const prev = ok(await cl.from("fichas").select("id,foto,publicada").eq("user_id", u).maybeSingle());
+      if (prev && prev.publicada) throw new Error("Tu ficha ya está publicada. Para cambiarla, escribe a Recursos Humanos.");
+      const datos = { ...f, user_id: u, actualizado: new Date().toISOString() };
+      if (foto) {
+        const ext = (foto.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z]/g, "") || "jpg";
+        const ruta = `fichas/borradores/${u}-${Date.now()}.${ext}`;
+        const r = await cl.storage.from("onboarding").upload(ruta, foto, { contentType: foto.type || "image/jpeg" });
+        if (r.error) throw new Error("No se pudo subir la foto. Prueba con otra en JPG o PNG.");
+        if (prev && prev.foto && prev.foto.startsWith("fichas/borradores/")) await cl.storage.from("onboarding").remove([prev.foto]);
+        datos.foto = ruta;
+      }
+      if (prev) ok(await cl.from("fichas").update(datos).eq("id", prev.id));
+      else ok(await cl.from("fichas").insert(datos));
     }
   };
 
