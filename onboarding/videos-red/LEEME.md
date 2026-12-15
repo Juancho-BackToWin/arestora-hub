@@ -7,6 +7,7 @@
 ## Estado
 
 - 15/12/2026: publicadas en la web (v22) sin voz, con música y subtítulos.
+- 15/12/2026: la versión v23 de la web ya está usada (C16 adaptada a la red y excepción de acoso en R11; R11.json regenerado con ese texto). Al poner la voz, publicar la siguiente versión libre (v24 o la que toque), nunca sobrescribir v23.
 - 05/01/2027: tarea programada para ponerles la voz oficial (ElevenLabs) cuando se
   renueven los créditos. Coste: unos 16.400 caracteres.
 
