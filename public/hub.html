@@ -2,6 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* 15/12/2026 (Juancho): la primera pantalla del Hub es la de usuario y contraseña. Sin sesión
+   guardada se va a entrar.html antes de pintar nada; con sesión, el contenido se enseña solo
+   cuando se ha comprobado que la sesión es válida. */
+(function(){
+  var hay = false;
+  try{ hay = !!localStorage.getItem("sb-delrtxytlntzpwobycad-auth-token"); }catch(e){}
+  if(!hay){ location.replace("entrar.html?volver=hub.html"); return; }
+  document.documentElement.classList.add("comprobando");
+})();
+</script>
+<style>html.comprobando body{visibility:hidden}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arestora Hub — Grupo Arestora</title>
 <meta name="theme-color" content="#0B2A5B">
@@ -164,7 +176,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v57-20261215";
+const HUELLA = "hub-v571-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -381,15 +393,17 @@ async function cargarCatalogo(){
 }
 async function cargarPaneles(){
   try{
-    if(!window.HubSesion || !HubSesion.quizaConSesion()){ conSesion = false; pintarTodo(); return; }
+    if(!window.HubSesion || !HubSesion.quizaConSesion()){ HubSesion.irAEntrar(); return; }
     const s = await HubSesion.sesion();
     conSesion = !!s;
+    if(!conSesion){ HubSesion.irAEntrar(); return; }
+    document.documentElement.classList.remove("comprobando");
     $("#cuenta").title = conSesion ? "Cerrar sesión" : "Entrar";
     if(!conSesion){ pintarTodo(); return; }
     const nuevo = {};
     await Promise.all(Object.keys(PANELES).map(async k => { try{ const p = await HubSesion.leerPanel(k); if(p) nuevo[k] = p; }catch(e){} }));
     P = nuevo; pintarTodo();
-  }catch(e){ pintarTodo(); }
+  }catch(e){ document.documentElement.classList.remove("comprobando"); pintarTodo(); }
 }
 cargarCatalogo().then(cargarPaneles);
 setInterval(cargarPaneles, 5 * 60 * 1000);
