@@ -135,3 +135,5 @@
 - Portada: «Posibles empresas este mes (Meta y web)» = suma de las dos fuentes, con desglose; el coste por posible empresa sigue siendo solo de Meta. Aviso si `leads_web` pasa 14 h sin actualizarse.
 - Primer recuento (15/12): diciembre 3 consultas de empresa + 2 descargas; noviembre 18 + 2 candidatos + 16 descargas.
 - Para desactivarlo: desactivar el fragmento 124 en Code Snippets (la web sigue igual) y `select cron.unschedule('hub-leads-web-pedir'); select cron.unschedule('hub-leads-web-guardar');`.
+- F11 · **formularios que no llegan a Odoo: hecho.** El fragmento 124 devuelve también `cola.errores` (estado «error», 30 días) y `cola.atascados` (pendiente/procesando con más de 2 h). `hub_guardar_leads_web()` los convierte en avisos de «Te necesita». Primera lectura: 0 y 0.
+- F11 · queda solo **copias de seguridad** (necesita cPanel o la carpeta de Drive de las copias).
