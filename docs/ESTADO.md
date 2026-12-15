@@ -120,3 +120,11 @@
 - Borrador del Seller: resuelto (el correo salió a admon@ el 15/12 a las 13:41).
 - Siguiente canal para el panel `leads`: formularios de la web (hoy van directos a Odoo; habría que contarlos en origen, en WordPress).
 - 15/12 (18:20): PR #10 de `arestora-meta-leads` fusionada con el OK de Juancho. Primer recuento publicado en `leads` (diciembre: 10 leads de Meta, 10 posibles empresas). v5.7.5: el coste por posible empresa solo se calcula si la inversión de `publicidad` tiene menos de 48 h; si no, la casilla dice de qué día es el dato.
+
+## 15/12/2026 (noche) · Hub v5.7.6 · F11 estado de las webs (disponibilidad)
+- Todo dentro de Supabase `captacion-arestora`, sin tareas de Claude: tabla `hub_webs` (7 webs), `hub_comprobar_webs()` (pg_cron `hub-webs-comprobar`, minuto 7 de cada hora: una petición por web) y `hub_publicar_webs()` (`hub-webs-publicar`, minuto 9) → panel `webs`.
+- Cuenta como «en marcha» 2xx/3xx y 401/403/405 (responde pero pide sesión). Aviso en «Te necesita» a partir de la segunda comprobación fallida seguida. Si el panel pasa 3 h sin actualizarse, aviso de vigilancia.
+- Portada: casilla «Webs en marcha N/N» con las que fallan. Primera pasada: 7/7.
+- Para añadir o quitar una web: fila en `hub_webs` (campo `activa`).
+- Queda de F11: copias de seguridad y formularios que dejan de llegar a Odoo (necesitan acceso a WordPress/cPanel).
+- Leads de la web en el panel `leads`: **bloqueado**. Hay que tocar el plugin en el servidor de WordPress y los navegadores de Claude tienen grupoarestora.com bloqueado (la web tampoco está conectada a WordPress.com). Necesita una sesión de Juancho en wp-admin.

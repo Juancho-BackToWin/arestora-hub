@@ -176,7 +176,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v575-20261215";
+const HUELLA = "hub-v576-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -192,6 +192,7 @@ const PANELES = {
   tareas:     {nombre:"Tareas programadas", url:"tareas.html",        limite_h:14},
   publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
   leads:      {nombre:"Leads de Meta",       url:"publicidad.html",    limite_h:14},
+  webs:       {nombre:"Estado de las webs",  url:"hub.html",           limite_h:3},
   red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
   geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
@@ -280,6 +281,13 @@ function pintarCifras(){
     const leads = num(m.leads), le = num(m.leads_empresa);
     T.push({b: leads ?? "—", et:"Leads de Meta este mes", sub: le === null ? "Posibles empresas: esperando el recuento diario" : `${le} de empresa`, href:"publicidad.html"});
     T.push({b: eur0(gasto) ?? "—", et:"Inversión en Meta este mes", sub: le ? `${eur0(gasto / le)} por lead de empresa` : "Coste por lead de empresa: sin dato", href:"publicidad.html"});
+  }
+  /* F11 · Webs en marcha (Supabase las pide cada hora; aviso en «Te necesita» a la segunda caída seguida). */
+  const W = P.webs && P.webs.datos;
+  if(W && Array.isArray(W.webs)){
+    const mal = W.webs.filter(w => w && w.estado !== "ok").map(w => String(w.nombre || ""));
+    T.push({b:`${num(W.en_marcha) ?? 0}/${num(W.total) ?? 0}`, et:"Webs en marcha",
+      sub: mal.length ? `Fallan: ${mal.join(", ")}` : "Todas responden · se comprueban cada hora", href:null});
   }
   const pr = P.geo && P.geo.datos && P.geo.datos.presencia;
   const pct = pr ? num(pr.pct) : null;
