@@ -777,7 +777,7 @@ function fmtDate(d){
 }
 function fd(d){return esc(fmtDate(d))}
 function num(n){return (n==null||n==='')?null:Number(n)}
-function fmtNum(n){return (n==null||n==='' ||isNaN(n))?'—':Number(n).toLocaleString('es-ES')}
+function fmtNum(n){return (n==null||n==='' ||isNaN(n))?'—':Number(n).toLocaleString('es-ES',{useGrouping:'always'})}
 function rec(col,id){return (DB[col]||[]).find(r=>r.id===id)||null}
 function recTitle(col,id){const m=MOD[col],r=rec(col,id);return r?(r[m.titleField]||r.codigo||'—'):'—'}
 function lineColor(lineaId){

@@ -176,11 +176,11 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v572-20261215";
+const HUELLA = "hub-v573-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
-const eur0 = v => v === null ? null : new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(v);
+const eur0 = v => v === null ? null : new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0,useGrouping:"always"}).format(v);
 
 let CAT = null, vista = "inicio", texto = "";
 let P = {};            // paneles leídos de Supabase: {clave: {datos, actualizado}}

@@ -406,7 +406,7 @@ function semaforo(ind, val){
   const r = ind.sentido === "bajar" ? Number(ind.meta) / Math.max(Number(val), 1e-9) : Number(val) / Number(ind.meta);
   return r >= 1 ? `<span class="pill verde">En meta</span>` : r >= 0.8 ? `<span class="pill ambar">Cerca</span>` : `<span class="pill rojo">Lejos</span>`;
 }
-const num = (n, u) => n == null ? "—" : `${Number(n).toLocaleString("es-ES")}${u ? " " + esc(u) : ""}`;
+const num = (n, u) => n == null ? "—" : `${Number(n).toLocaleString("es-ES",{useGrouping:"always"})}${u ? " " + esc(u) : ""}`;
 function bloqueIndicadores(titulo, sub, personaId, oscura){
   const inds = D.indicadores.filter(i => (i.persona_id || null) === personaId && i.activo);
   return `<article class="tarjeta ${oscura?"oscura":""}"><div class="persona"><div><h3>${esc(titulo)}</h3><div class="meta">${esc(sub||"")}</div></div>

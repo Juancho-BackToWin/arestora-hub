@@ -104,3 +104,8 @@
   - Presupuestos aceptados: los pasados a pedido en el mes en curso, en casilla aparte.
   - Gastos y margen no entran en el Hub. Las cifras de Odoo no enlazan a Odoo.
 - Formación: confirmado por María José que no emitió facturas en diciembre (la cifra es correcta).
+
+## 15/12/2026 (tarde) · Hub v5.7.3 · importes con punto de miles
+- Los importes y cifras de cuatro dígitos salían sin punto («5000 €»): `es-ES` no agrupa por debajo de 10.000. Añadido `useGrouping: "always"` en `eur0` de `hub.html`, en `eur`/`eur0` de `publicidad.html`, en `fmtNum` de `lab.html` y en `num` de `comunicacion.html`. Ahora: «5.000 €».
+- Huella `hub-v573-20261215`, caché `arestora-hub-v5-13`.
+- Sigue pendiente (espera a una persona): presupuestos «enviados» en «Presupuestos abiertos» (María José), borrador del Seller en el Gmail de Juancho, desactivar las dos tareas programadas antiguas del Ranking, rellenar «Leads de Meta · de empresa» con las oportunidades de Odoo de medio Meta (propuesta a Juancho). El 16/12, después de las 9:13, comprobar que el panel `publicidad` se actualizó.
