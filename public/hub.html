@@ -164,7 +164,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v56-20261215";
+const HUELLA = "hub-v57-20261215";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -265,28 +265,26 @@ function pintarCifras(){
   T.push({b: sal.length ? `${verdes}/${sal.length}` : "—", et:"Automatizaciones en verde", sub: rojas ? `${rojas} en rojo: mira «Te necesita»` : "Ninguna en rojo", href:"innovation.html"});
   /* Odoo (panel «odoo», lo publica la función hub-odoo a las 7:15 y 14:15). Va primero: es lo que más pesa. */
   const o = P.odoo && P.odoo.datos, ODOO = "https://odoo.grupoarestora.com/";
-  /* Cada cifra abre su lista en Odoo (solo para mirar; los filtros de fecha de la cifra no se aplican en Odoo). */
-  /* Se pasa por /web/login?redirect=…: así llega a la lista tanto con la sesión de Odoo abierta como si hay que entrar antes. */
-  const odooIr = a => ODOO + "web/login?redirect=" + encodeURIComponent("/web#action=" + a);
-  const OD = {facturas: odooIr("account.action_move_out_invoice_type"), presupuestos: odooIr("sale.action_quotations_with_onboarding"), oportunidades: odooIr("crm.crm_lead_action_pipeline")};
+  /* Las cifras de Odoo no llevan enlace (decisión de María José, 15/12/2026): Odoo no admite abrir la lista con los filtros de la cifra. */
   const O = [];
   if(o && o.estado === "ok"){
     const fac = num(o.facturado_mes), obj = num(o.objetivo_mes), ant = num(o.facturado_mes_anterior);
     const pctObj = obj ? Math.round(fac / obj * 100) : null;
     const ritmo = obj && o.dia && o.dias_mes ? Math.round(obj * o.dia / o.dias_mes) : null;
     O.push({b: eur0(fac), et: obj ? `Facturado en ${o.mes} · ${pctObj} % de ${eur0(obj)}` : `Facturado en ${o.mes}`,
-      sub: (ritmo !== null ? (fac >= ritmo ? "Por delante del ritmo del objetivo" : `Por detrás del ritmo: a día ${o.dia} tocaría ${eur0(ritmo)}`) + " · " : "") + `${o.mes_anterior}: ${eur0(ant)}`, href:OD.facturas});
+      sub: (ritmo !== null ? (fac >= ritmo ? "Por delante del ritmo del objetivo" : `Por detrás del ritmo: a día ${o.dia} tocaría ${eur0(ritmo)}`) + " · " : "") + `${o.mes_anterior}: ${eur0(ant)}`, href:null});
     const pr = o.propuestas_abiertas || {};
-    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · creados en los últimos ${pr.ventana_dias || 90} días`, href:OD.presupuestos});
+    O.push({b: pr.n ?? "—", et:"Presupuestos abiertos", sub:`${eur0(num(pr.importe)) ?? "—"} sin IVA · creados en los últimos ${pr.ventana_dias || 90} días`, href:null});
     const op = o.oportunidades_mes || {};
-    O.push({b: op.total ?? "—", et:"Oportunidades nuevas este mes", sub:`Web ${op.web ?? 0} · Meta ${op.meta ?? 0} · otras ${op.otros ?? 0}`, href:OD.oportunidades});
+    O.push({b: op.total ?? "—", et:"Oportunidades nuevas este mes", sub:`Web ${op.web ?? 0} · Meta ${op.meta ?? 0} · otras ${op.otros ?? 0}`, href:null});
     const v = o.vencido_por_cobrar || {};
-    O.push({b: eur0(num(v.importe)) ?? "—", et:"Vencido por cobrar", sub:`${v.n ?? 0} ${v.n === 1 ? "factura" : "facturas"} pasadas de su vencimiento`, href:OD.facturas});
+    O.push({b: eur0(num(v.importe)) ?? "—", et:"Vencido por cobrar", sub:`${v.n ?? 0} ${v.n === 1 ? "factura" : "facturas"} pasadas de su vencimiento`, href:null});
   }
   const pendOdoo = o && o.estado === "ok" ? "" :
     `<div class="cifra pend"><b>Facturación del mes</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Objetivo: ${eur0(num(o && o.objetivo_mes)) ?? "—"} al mes</span></div>`
     + `<div class="cifra pend"><b>Presupuestos abiertos</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Se rellena solo en cuanto Odoo responda</span></div>`;
-  const tile = t => `<a class="cifra" href="${t.href}"${/^https?:/.test(t.href) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`;
+  const tile = t => t.href ? `<a class="cifra" href="${t.href}"${/^https?:/.test(t.href) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`
+    : `<div class="cifra"><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></div>`;
   c.innerHTML = O.map(tile).join("") + pendOdoo + T.map(tile).join("");
 }
 
