@@ -183,7 +183,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v58-20261216";
+const HUELLA = "hub-v581-20261216";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -428,13 +428,49 @@ $("#cuenta").onclick = e => {
     m.innerHTML = `<div class="yo"><b>${esc(PERM && PERM.nombre || "Tu cuenta")}</b>${esc(PERM && PERM.email || "")}${PERM && PERM.admin ? " · administración" : ""}</div>`
       + (PERM && PERM.admin ? `<a href="usuarios.html">Usuarios y accesos</a>` : "")
       + (PERM && PERM.acceso ? `<a href="usuarios.html#mi-cuenta">Cambiar mi contraseña</a>` : "")
+      + (PERM && PERM.acceso ? `<button type="button" id="mcMovil">Abrir el Hub en el móvil</button>` : "")
       + `<button type="button" id="mcSalir">Cerrar sesión</button>`;
+    const bm = $("#mcMovil"); if(bm) bm.onclick = () => { m.hidden = true; abrirEnMovil(); };
     $("#mcSalir").onclick = () => { if(confirm("¿Cerrar la sesión en este dispositivo?")) HubSesion.salir(); };
   }
   m.hidden = !abrir; $("#cuenta").setAttribute("aria-expanded", abrir);
 };
 document.addEventListener("click", e => { const m = $("#menuCuenta"); if(!m.hidden && !m.contains(e.target)){ m.hidden = true; $("#cuenta").setAttribute("aria-expanded", "false"); } });
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ $("#menuCuenta").hidden = true; $("#cuenta").setAttribute("aria-expanded", "false"); } });
+/* ---------- abrir el Hub en el móvil sin contraseña (16/12/2026) ---------- */
+function cargarQR(){
+  if(window.qrcode) return Promise.resolve();
+  return new Promise((ok, mal) => { const sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); });
+}
+async function abrirEnMovil(){
+  const fondo = document.createElement("div");
+  fondo.setAttribute("role", "dialog"); fondo.setAttribute("aria-modal", "true"); fondo.setAttribute("aria-label", "Abrir el Hub en el móvil");
+  fondo.style.cssText = "position:fixed;inset:0;background:rgba(14,25,47,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999";
+  fondo.innerHTML = `<div style="background:#fff;color:#0E192F;border-radius:18px;max-width:380px;width:100%;padding:22px;text-align:center;font-family:Poppins,system-ui,sans-serif">
+    <h3 style="margin:0 0 6px;font-size:20px">Abrir el Hub en el móvil</h3>
+    <div id="amCuerpo" style="color:#5B6478;font-size:14px">Preparando el acceso…</div>
+    <button type="button" id="amCerrar" style="margin-top:16px;background:#0E192F;color:#fff;border:0;border-radius:999px;padding:12px 22px;font:600 15px Poppins,sans-serif;cursor:pointer;min-height:44px">Cerrar</button></div>`;
+  document.body.appendChild(fondo);
+  const cerrar = () => fondo.remove();
+  fondo.querySelector("#amCerrar").onclick = cerrar;
+  fondo.addEventListener("click", e => { if(e.target === fondo) cerrar(); });
+  const cuerpo = fondo.querySelector("#amCuerpo");
+  try{
+    const [a] = await Promise.all([HubSesion.accesoOtroDispositivo(), cargarQR()]);
+    const enlace = location.origin + "/entrar.html#acceso=" + encodeURIComponent(a.token_hash);
+    const q = qrcode(0, "M"); q.addData(enlace); q.make();
+    const usuario = a.email.endsWith("@grupoarestora.com") ? a.email.split("@")[0] : a.email;
+    cuerpo.innerHTML = `<p style="margin:0 0 12px">Apunta la cámara del móvil a este código y toca el enlace. Entrarás sin contraseña y la sesión se quedará abierta en el móvil.</p>
+      <div style="display:inline-block;background:#fff;padding:6px">${q.createSvgTag({cellSize:5, margin:2, scalable:true}).replace("<svg", '<svg style="width:220px;height:220px"')}</div>
+      <p style="margin:12px 0 4px">¿Usas el Hub como app desde el icono? Ábrela, toca «Tengo un código» y escribe:</p>
+      <p style="margin:0;font-size:13px">Usuario: <b style="color:#0E192F">${esc(usuario)}</b></p>
+      <p style="margin:4px 0 0;font:700 30px/1.2 Poppins,sans-serif;letter-spacing:6px;color:#254D9D">${esc(a.codigo)}</p>
+      <p style="margin:10px 0 0;font-size:12px">Sirve una sola vez y caduca en poco tiempo. No lo compartas.</p>`;
+  }catch(x){
+    cuerpo.innerHTML = `<p style="color:#9B1C2C;margin:0">No se pudo preparar el acceso: ${esc(x && x.message || "error")}</p>`;
+  }
+}
 function iniciales(n){ const w = String(n || "").trim().split(/\s+/).filter(Boolean); return ((w[0]||"?")[0] + (w[1] ? w[1][0] : "")).toUpperCase(); }
 
 /* ---------- datos ---------- */

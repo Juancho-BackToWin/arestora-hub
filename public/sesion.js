@@ -106,10 +106,35 @@
     const { error } = await c.auth.signInWithPassword({ email, password: clave });
     if(error) throw error;
   }
+  // Abrir el Hub en otro dispositivo sin contraseña (16/12/2026): desde un dispositivo con sesión se pide
+  // un acceso de un solo uso para la misma cuenta (enlace para QR y código de 6 cifras).
+  async function accesoOtroDispositivo(){
+    const s = await sesion();
+    if(!s) throw new Error("Tu sesión ha caducado: vuelve a entrar.");
+    const r = await fetch(URL_SB + "/functions/v1/hub-entrar-movil", {method:"POST",
+      headers:{Authorization:"Bearer " + s.access_token, apikey: CLAVE_PUBLICA, "Content-Type":"application/json"}, body:"{}"});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || ("Error " + r.status));
+    return j;
+  }
+  async function entrarConEnlace(tokenHash){
+    const c = await cliente();
+    const { error } = await c.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+    if(error) throw error;
+  }
+  async function entrarConCodigo(usuario, codigo){
+    const id = String(usuario || "").trim().toLowerCase();
+    const email = id.includes("@") ? id : id + "@grupoarestora.com";
+    const token = String(codigo || "").replace(/\D/g, "");
+    const c = await cliente();
+    let r = await c.auth.verifyOtp({ email, token, type: "email" });
+    if(r.error) r = await c.auth.verifyOtp({ email, token, type: "magiclink" });
+    if(r.error) throw r.error;
+  }
   async function salir(){
     try{ const c = await cliente(); await c.auth.signOut(); }catch(e){}
     try{ localStorage.removeItem(LLAVE); localStorage.removeItem("hub_tareas"); }catch(e){}
     location.href = "hub.html";
   }
-  window.HubSesion = { cliente, sesion, exigir, exigirApp, leerPanel, permisos, puede, puedeCon, sinAcceso, entrar, salir, quizaConSesion, irAEntrar };
+  window.HubSesion = { cliente, sesion, exigir, exigirApp, leerPanel, permisos, puede, puedeCon, sinAcceso, entrar, entrarConEnlace, entrarConCodigo, accesoOtroDispositivo, salir, quizaConSesion, irAEntrar };
 })();
