@@ -42,7 +42,7 @@ a.sec{background:transparent;color:#fff;border:1px solid #6A5F57}
       <a class="btn" href="${location.pathname + location.search}">Reintentar</a><a class="btn sec" href="${ADMIN}?manual=1">Entrar con correo</a>`;
   };
   try {
-    const c = await HubSesion.exigir(); if (!c) return; // sin sesión del Hub: a entrar.html y vuelve aquí
+    const c = await HubSesion.exigirApp("red-btw", "la Red BTW"); if (!c) return; // sin sesión del Hub: a entrar.html y vuelve aquí
     const s = await HubSesion.sesion();
     const r = await fetch(FN, { method: "POST", headers: { "Authorization": "Bearer " + s.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ p }) });
     const j = await r.json().catch(() => ({}));

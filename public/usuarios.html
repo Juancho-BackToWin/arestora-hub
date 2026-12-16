@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usuarios y accesos · Arestora Hub</title>
+<meta name="theme-color" content="#0E192F">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Usuarios y accesos del Arestora Hub (15/12/2026) · mismo sistema visual que Comunicación interna. */
+:root{color-scheme:light;
+--bg:#EAEEF5;--card:#FFFFFF;--ink:#0E192F;--mute:#5B6478;--line:#DCE2EF;--acc:#254D9D;--acc2:#3969C6;
+--night:#0E192F;--night2:#142443;--nacc:#8FB8EC;--rojo:#D23B3B;--verde:#2E9E6A;--gris:#9AA3B5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto}
+header{background:var(--night);color:#fff;padding:22px max(5vw,16px) 22px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.volver,.salir{color:var(--nacc);font-size:14px;font-weight:500;text-decoration:none;background:none;border:0;cursor:pointer;padding:6px 0;min-height:32px}
+.volver:hover,.salir:hover{text-decoration:underline}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--nacc);margin:0 0 6px}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:700}
+.sub{color:#C9D6EE;font-size:14px;margin:0}
+main{padding:18px max(5vw,16px) 40px}
+h2{font-size:19px;margin:28px 0 10px;font-weight:700}
+h2:first-child{margin-top:6px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.entre{justify-content:space-between}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;min-height:44px;background:var(--acc);color:#fff;white-space:nowrap}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:var(--card);color:var(--acc);border:1px solid var(--line)}
+.btn.peq{padding:6px 14px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.chk:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.tarjeta{background:var(--card);border-radius:14px;padding:16px}
+.meta{font-size:13px;color:var(--mute)}
+.usuarios{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.u h3{margin:0;font-size:17px;line-height:1.3}
+.u .acc{margin:10px 0 12px;font-size:13.5px;color:var(--mute)}
+.u .acc b{color:var(--ink);font-weight:600}
+.etq{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:#EEF2FA;color:var(--acc);margin:6px 4px 0 0}
+.etq.admin{background:var(--night);color:#fff}
+.etq.baja{background:#FBE1E1;color:#9E2323}
+.nota{background:#EEF2FA;border-radius:12px;padding:12px 14px;font-size:14px;color:#2B3A57;margin:0 0 14px}
+.vacio{background:var(--card);border-radius:14px;padding:22px;color:var(--mute);text-align:center}
+.registro{background:var(--card);border-radius:14px;padding:4px 14px}
+.registro li{list-style:none;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.registro li:last-child{border-bottom:0}
+.registro ul{margin:0;padding:0}
+dialog{border:0;border-radius:18px;padding:0;max-width:620px;width:calc(100% - 24px);color:var(--ink);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(14,25,47,.55)}
+.dlg{padding:20px 20px 18px}
+.dlg h3{margin:0 0 4px;font-size:19px}
+label.c{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input[type=text],input[type=password],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.clave{display:flex;gap:8px}
+.clave input{flex:1}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+.chk span small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+.espacio{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.espacio > p{margin:8px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.app{border-bottom:1px solid var(--line)}
+.app:last-child{border-bottom:0}
+.partes{margin:0 0 10px 30px;padding:8px 12px;background:#F4F6FB;border-radius:10px}
+.partes .chk{padding:7px 0;font-size:14.5px}
+.pie-dlg{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;padding-top:10px}
+.err{background:#FBE1E1;color:#9E2323;border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+.ok-msg{background:#DFF3E9;color:#1D6B47;border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0 0}
+.oculto{display:none!important}
+@media (max-width:560px){.dos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="barra"><a class="volver" href="hub.html">← Arestora Hub</a><button class="salir" id="salir" type="button">Salir</button></div>
+  <p class="kicker">Dirigir y administrar</p>
+  <h1>Usuarios y accesos</h1>
+  <p class="sub" id="sub">Quién entra en el Hub y qué puede ver o hacer en cada herramienta.</p>
+</div></header>
+
+<main class="wrap">
+  <div id="admin" class="oculto">
+    <div class="fila entre"><h2 style="margin:6px 0 10px">Cuentas del Hub</h2><button class="btn" type="button" id="nueva">+ Nueva cuenta</button></div>
+    <p class="nota">Las herramientas propias del Hub (paneles de publicidad, tareas, Lab, comunicación…) solo enseñan las partes que marques aquí: lo comprueba la base de datos, no la pantalla. Las que se abren fuera (Odoo, Radar, Deporte Seguro, el Seller…) aparecen en el Hub de la persona si se las das, pero dentro de cada una se entra con su propia cuenta y sus propios permisos.</p>
+    <div class="usuarios" id="lista"><div class="vacio">Cargando…</div></div>
+    <h2>Últimos cambios</h2>
+    <div class="registro" id="registro"><ul><li class="meta">Cargando…</li></ul></div>
+  </div>
+
+  <h2 id="mi-cuenta">Mi cuenta</h2>
+  <div class="tarjeta">
+    <p class="meta" id="yo" style="margin:0 0 4px"></p>
+    <form id="fClave" autocomplete="on">
+      <input type="text" name="username" id="miUsuario" autocomplete="username" hidden>
+      <div class="dos">
+        <div><label class="c" for="c1">Contraseña nueva</label><input type="password" id="c1" autocomplete="new-password" minlength="10" required></div>
+        <div><label class="c" for="c2">Repítela</label><input type="password" id="c2" autocomplete="new-password" minlength="10" required></div>
+      </div>
+      <p class="meta" style="margin:8px 0 0">Mínimo 10 caracteres. Solo cambia tu contraseña en este Hub (y en Radar, si también lo usas: es la misma cuenta).</p>
+      <div class="fila" style="margin-top:12px"><button class="btn" type="submit" id="bClave">Cambiar mi contraseña</button></div>
+      <div id="mClave"></div>
+    </form>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dlg" id="dlgC"></div></dialog>
+
+<script src="sesion.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FN = "https://delrtxytlntzpwobycad.supabase.co/functions/v1/hub-usuarios";
+const fechaHora = iso => iso ? new Date(iso).toLocaleString("es-ES", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "—";
+let sb = null, PERM = null, D = null, CAT = null, SEC = {};
+
+/* Herramientas que se pueden dar: las del catálogo que funcionan o están en prototipo. */
+function herramientas(){
+  if(!CAT) return [];
+  return CAT.espacios.map(e => ({espacio: e.nombre, hs: e.herramientas.filter(h => ["activo","prototipo"].includes(h.estado) && h.url && !h.solo_admin)}))
+    .filter(g => g.hs.length);
+}
+const nombreApp = id => { for(const g of herramientas()) for(const h of g.hs) if(h.id === id) return h.nombre; return id; };
+function resumenAccesos(a){
+  const k = Object.keys(a || {});
+  if(!k.length) return "Sin herramientas todavía";
+  return k.map(id => esc(nombreApp(id)) + (a[id] === "todas" || !SEC[id] ? "" : ` <span class="meta">(${a[id].length}/${SEC[id].length} partes)</span>`)).join(" · ");
+}
+
+function dlg(html){ $("#dlgC").innerHTML = html; const d = $("#dlg"); if(!d.open) d.showModal(); return d; }
+function cerrar(){ $("#dlg").close(); }
+$("#dlg").addEventListener("click", e => { if(e.target.id === "dlg") cerrar(); });
+
+async function llamar(cuerpo){
+  const s = await HubSesion.sesion();
+  if(!s) throw new Error("Tu sesión ha caducado: vuelve a entrar.");
+  const r = await fetch(FN, {method:"POST", headers:{Authorization:"Bearer " + s.access_token, "Content-Type":"application/json"}, body: JSON.stringify(cuerpo)});
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.error || ("Error " + r.status));
+  return j;
+}
+function claveAleatoria(){
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const v = new Uint32Array(14); crypto.getRandomValues(v);
+  return Array.from(v, x => a[x % a.length]).join("").replace(/(.{4})(.{5})(.{5})/, "$1-$2-$3");
+}
+function campoClave(id, placeholder){
+  return `<div class="clave"><input type="text" id="${id}" autocomplete="off" spellcheck="false" placeholder="${placeholder}">
+    <button class="btn sec peq" type="button" data-generar="${id}">Generar</button></div>
+    <p class="meta" style="margin:6px 0 0">Mínimo 10 caracteres. Apúntala y dásela a la persona en mano o por teléfono: después la puede cambiar en «Mi cuenta».</p>`;
+}
+function activarGenerar(){ document.querySelectorAll("[data-generar]").forEach(b => b.onclick = () => { $("#" + b.dataset.generar).value = claveAleatoria(); }); }
+
+/* ---------- Lista ---------- */
+async function cargar(){
+  const {data, error} = await sb.rpc("hub_admin_listar");
+  if(error) throw error;
+  D = data; SEC = {};
+  (D.secciones || []).forEach(s => (SEC[s.app] = SEC[s.app] || []).push(s));
+  pintar();
+}
+function pintar(){
+  $("#lista").innerHTML = D.usuarios.length ? D.usuarios.map(u => `<article class="tarjeta u">
+      <h3>${esc(u.nombre || u.email)}</h3>
+      <div class="meta">${esc(u.email)}</div>
+      <div>${u.rol === "admin" ? `<span class="etq admin">Administración · todo</span>` : `<span class="etq">Usuario</span>`}${u.activo ? "" : `<span class="etq baja">Sin acceso (de baja)</span>`}</div>
+      <div class="acc">${u.rol === "admin" ? "Ve y gestiona todas las herramientas y las cuentas." : resumenAccesos(u.accesos)}</div>
+      <div class="meta">Último acceso: ${u.ultimo_acceso ? fechaHora(u.ultimo_acceso) : "todavía no ha entrado"}</div>
+      <div class="fila" style="margin-top:12px"><button class="btn peq" type="button" data-editar="${u.id}">Editar</button></div>
+    </article>`).join("") : `<div class="vacio">No hay cuentas.</div>`;
+  document.querySelectorAll("[data-editar]").forEach(b => b.onclick = () => editar(b.dataset.editar));
+  const R = D.registro || [];
+  const txt = r => {
+    const d = r.detalle || {};
+    if(r.accion === "alta") return `dio de alta a ${esc(r.usuario)}${d.rol === "admin" ? " como administración" : ""}`;
+    if(r.accion === "contrasena_nueva") return `puso una contraseña nueva a ${esc(r.usuario)}`;
+    if(r.accion === "cambiar_accesos") return `cambió los accesos de ${esc(r.usuario)}: ${resumenAccesos(d.despues && Object.fromEntries(Object.entries(d.despues).map(([k,v]) => [k, v === null ? "todas" : v])))}`;
+    if(r.accion === "cambiar_cuenta"){ const a = d.antes || {}, b = d.despues || {}; const c = [];
+      if(a.rol !== b.rol) c.push(b.rol === "admin" ? "la hizo administración" : "le quitó la administración");
+      if(a.activo !== b.activo) c.push(b.activo ? "le devolvió el acceso" : "le quitó el acceso al Hub");
+      if(a.nombre !== b.nombre) c.push(`cambió el nombre a «${esc(b.nombre)}»`);
+      return `${c.join(", ") || "revisó la cuenta"} (${esc(r.usuario)})`; }
+    if(r.accion === "alta_administradores") return `dio de alta como administración a ${esc(r.usuario)}`;
+    return esc(r.accion) + " " + esc(r.usuario || "");
+  };
+  $("#registro").innerHTML = `<ul>${R.length ? R.map(r => `<li><span class="meta">${fechaHora(r.cuando)} · ${esc(r.quien)}</span><br>${txt(r)}</li>`).join("") : `<li class="meta">Sin cambios todavía.</li>`}</ul>`;
+}
+
+/* ---------- Editor de accesos ---------- */
+function bloqueAccesos(acc, deshabilitado){
+  return herramientas().map(g => `<div class="espacio"><p>${esc(g.espacio)}</p>${g.hs.map(h => {
+      const a = acc[h.id], tiene = !!a, partes = SEC[h.id] || [];
+      return `<div class="app"><label class="chk"><input type="checkbox" data-app="${esc(h.id)}" ${tiene ? "checked" : ""} ${deshabilitado ? "disabled" : ""}>
+          <span>${esc(h.nombre)}${/^https?:/.test(h.url) ? `<small>Se abre fuera del Hub, con su propia cuenta</small>` : ""}</span></label>
+        ${partes.length ? `<div class="partes ${tiene ? "" : "oculto"}" data-partes="${esc(h.id)}">
+          ${partes.map(p => `<label class="chk"><input type="checkbox" data-parte="${esc(h.id)}" value="${esc(p.seccion)}" ${!tiene || a === "todas" || a.includes(p.seccion) ? "checked" : ""} ${deshabilitado ? "disabled" : ""}>
+            <span>${esc(p.nombre)}<small>${esc(p.descripcion)}</small></span></label>`).join("")}</div>` : ""}</div>`;
+    }).join("")}</div>`).join("");
+}
+function leerAccesos(){
+  const out = {};
+  document.querySelectorAll("[data-app]").forEach(c => {
+    if(!c.checked) return;
+    const id = c.dataset.app, partes = SEC[id] || [];
+    if(!partes.length){ out[id] = null; return; }
+    const marcadas = Array.from(document.querySelectorAll(`[data-parte="${CSS.escape(id)}"]:checked`)).map(x => x.value);
+    out[id] = marcadas.length === partes.length ? null : marcadas;
+  });
+  return out;
+}
+function activarAccesos(){
+  document.querySelectorAll("[data-app]").forEach(c => c.onchange = () => {
+    const p = document.querySelector(`[data-partes="${CSS.escape(c.dataset.app)}"]`); if(p) p.classList.toggle("oculto", !c.checked);
+  });
+}
+function editar(id){
+  const u = D.usuarios.find(x => x.id === id); if(!u) return;
+  const soyYo = PERM && PERM.id === u.id;
+  dlg(`<h3 id="dlgT">${esc(u.nombre || u.email)}</h3><p class="meta" style="margin:0">${esc(u.email)}${u.creado_por ? ` · alta por ${esc(u.creado_por)}` : ""}</p>
+    <div class="dos">
+      <div><label class="c" for="eNom">Nombre</label><input type="text" id="eNom" value="${esc(u.nombre)}" maxlength="80"></div>
+      <div><label class="c" for="eRol">Tipo de cuenta</label><select id="eRol">
+        <option value="usuario" ${u.rol === "usuario" ? "selected" : ""}>Usuario: solo lo que marques</option>
+        <option value="admin" ${u.rol === "admin" ? "selected" : ""}>Administración: todo y gestiona cuentas</option></select></div>
+    </div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="eAct" ${u.activo ? "checked" : ""}><span>Puede entrar en el Hub<small>Si lo quitas, la cuenta no se borra: deja de ver el Hub hasta que se lo devuelvas.</small></span></label>
+    <div id="eAccesos"><label class="c">Herramientas y partes que puede ver o usar</label>
+      <div id="eLista">${bloqueAccesos(u.accesos || {}, false)}</div></div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Poner una contraseña nueva</summary>
+      ${soyYo ? `<p class="meta">Para la tuya usa «Mi cuenta», abajo en esta página.</p>` : campoClave("eClave", "Contraseña nueva")}
+      ${soyYo ? "" : `<div class="fila" style="margin-top:10px"><button class="btn sec peq" type="button" id="eBClave">Guardar contraseña</button></div>`}</details>
+    <div id="eMsg"></div>
+    <div class="pie-dlg"><button class="btn sec" type="button" id="eCan">Cancelar</button><button class="btn" type="button" id="eOk">Guardar</button></div>`);
+  activarGenerar(); activarAccesos();
+  const verAccesos = () => $("#eAccesos").classList.toggle("oculto", $("#eRol").value === "admin");
+  $("#eRol").onchange = verAccesos; verAccesos();
+  $("#eCan").onclick = cerrar;
+  const bc = $("#eBClave");
+  if(bc) bc.onclick = async () => {
+    const v = $("#eClave").value;
+    if(v.length < 10){ $("#eMsg").innerHTML = `<div class="err">La contraseña tiene que tener al menos 10 caracteres.</div>`; return; }
+    bc.disabled = true;
+    try{ await llamar({accion:"clave", id:u.id, clave:v}); $("#eClave").value = ""; $("#eMsg").innerHTML = `<div class="ok-msg">Contraseña nueva guardada. Dásela a ${esc(u.nombre || "la persona")}.</div>`; }
+    catch(e){ $("#eMsg").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    bc.disabled = false;
+  };
+  $("#eOk").onclick = async () => {
+    const rol = $("#eRol").value, activo = $("#eAct").checked;
+    if(soyYo && (rol !== "admin" || !activo) && !confirm("Vas a quitarte a ti mismo la administración o el acceso. ¿Seguro?")) return;
+    const b = $("#eOk"); b.disabled = true; b.textContent = "Guardando…";
+    try{
+      const r1 = await sb.rpc("hub_admin_guardar_usuario", {p_id:u.id, p_nombre:$("#eNom").value, p_rol:rol, p_activo:activo});
+      if(r1.error) throw r1.error;
+      if(rol !== "admin"){
+        const nuevo = leerAccesos();
+        if(JSON.stringify(nuevo) !== JSON.stringify(normal(u.accesos))){
+          const r2 = await sb.rpc("hub_admin_guardar_accesos", {p_id:u.id, p_accesos:nuevo});
+          if(r2.error) throw r2.error;
+        }
+      }
+      cerrar(); await cargar();
+    }catch(e){
+      b.disabled = false; b.textContent = "Guardar";
+      $("#eMsg").innerHTML = `<div class="err">${esc(/administrador activo/.test(e.message || "") ? "El Hub no puede quedarse sin ninguna cuenta de administración activa." : (e.message || "No se ha podido guardar."))}</div>`;
+    }
+  };
+}
+const normal = a => Object.fromEntries(Object.entries(a || {}).map(([k, v]) => [k, v === "todas" ? null : v]));
+
+/* ---------- Alta ---------- */
+$("#nueva").onclick = () => {
+  dlg(`<h3 id="dlgT">Nueva cuenta</h3><p class="meta" style="margin:0">La persona entrará en el Hub con su usuario y esta contraseña. No tendrá acceso a Radar salvo que se lo des allí.</p>
+    <div class="dos">
+      <div><label class="c" for="nNom">Nombre y apellido</label><input type="text" id="nNom" maxlength="80" placeholder="Ángela Davila"></div>
+      <div><label class="c" for="nUsu">Usuario</label><input type="text" id="nUsu" autocapitalize="none" spellcheck="false" placeholder="angela"><p class="meta" style="margin:6px 0 0">Entrará como <b id="nVer">usuario</b>@grupoarestora.com (o escribe un correo completo).</p></div>
+    </div>
+    <label class="c" for="nRol">Tipo de cuenta</label><select id="nRol"><option value="usuario">Usuario: solo lo que marques</option><option value="admin">Administración: todo y gestiona cuentas</option></select>
+    <label class="c" for="nClave">Contraseña inicial</label>${campoClave("nClave", "Contraseña inicial")}
+    <p class="meta" style="margin:8px 0 0">Si la cuenta ya existe (por ejemplo, porque usa Radar), se añade al Hub con la contraseña que ya tiene; deja este campo vacío para no cambiársela.</p>
+    <div id="nAcc"><label class="c">Herramientas y partes que puede ver o usar</label>${bloqueAccesos({}, false)}</div>
+    <div id="nMsg"></div>
+    <div class="pie-dlg"><button class="btn sec" type="button" id="nCan">Cancelar</button><button class="btn" type="button" id="nOk">Dar de alta</button></div>`);
+  activarGenerar(); activarAccesos();
+  $("#nUsu").oninput = () => { const v = $("#nUsu").value.trim().toLowerCase(); $("#nVer").textContent = v.includes("@") ? v.split("@")[0] : (v || "usuario"); };
+  $("#nRol").onchange = () => $("#nAcc").classList.toggle("oculto", $("#nRol").value === "admin");
+  $("#nCan").onclick = cerrar;
+  $("#nOk").onclick = async () => {
+    const nombre = $("#nNom").value.trim(), usuario = $("#nUsu").value.trim(), clave = $("#nClave").value, rol = $("#nRol").value;
+    const mal = t => { $("#nMsg").innerHTML = `<div class="err">${esc(t)}</div>`; };
+    if(!nombre) return mal("Falta el nombre.");
+    if(!usuario) return mal("Falta el usuario.");
+    if(clave && clave.length < 10) return mal("La contraseña tiene que tener al menos 10 caracteres.");
+    const b = $("#nOk"); b.disabled = true; b.textContent = "Dando de alta…";
+    try{
+      const r = await llamar({accion:"crear", usuario, nombre, clave: clave || undefined, rol});
+      if(rol !== "admin"){ const acc = leerAccesos(); if(Object.keys(acc).length){ const r2 = await sb.rpc("hub_admin_guardar_accesos", {p_id:r.id, p_accesos:acc}); if(r2.error) throw r2.error; } }
+      await cargar();
+      dlg(`<h3 id="dlgT">Cuenta lista</h3><p>${esc(nombre)} ya puede entrar en <b>arestora-hub.vercel.app</b> con el usuario <b>${esc(r.email.endsWith("@grupoarestora.com") ? r.email.split("@")[0] : r.email)}</b>${r.nueva || clave ? " y la contraseña que has puesto" : " y la contraseña que ya tenía"}.</p>
+        <div class="pie-dlg"><button class="btn" type="button" id="nFin">Hecho</button></div>`);
+      $("#nFin").onclick = cerrar;
+    }catch(e){ b.disabled = false; b.textContent = "Dar de alta"; mal(e.message || "No se ha podido dar de alta."); }
+  };
+};
+
+/* ---------- Mi cuenta ---------- */
+$("#fClave").addEventListener("submit", async e => {
+  e.preventDefault();
+  const a = $("#c1").value, b = $("#c2").value, m = $("#mClave");
+  if(a.length < 10){ m.innerHTML = `<div class="err">Mínimo 10 caracteres.</div>`; return; }
+  if(a !== b){ m.innerHTML = `<div class="err">Las dos contraseñas no coinciden.</div>`; return; }
+  $("#bClave").disabled = true;
+  const {error} = await sb.auth.updateUser({password: a});
+  $("#bClave").disabled = false;
+  if(error){ m.innerHTML = `<div class="err">${/different|same/i.test(error.message) ? "Tiene que ser distinta de la actual." : "No se ha podido cambiar: " + esc(error.message)}</div>`; return; }
+  $("#c1").value = $("#c2").value = "";
+  m.innerHTML = `<div class="ok-msg">Contraseña cambiada. La próxima vez entra con la nueva.</div>`;
+});
+$("#salir").onclick = () => HubSesion.salir();
+
+/* ---------- Arranque ---------- */
+(async () => {
+  sb = await HubSesion.exigir(); if(!sb) return;
+  try{ PERM = await HubSesion.permisos(); }catch(e){ $("#lista").innerHTML = `<div class="vacio">No se ha podido comprobar tu cuenta. Revisa la conexión.</div>`; return; }
+  if(!PERM.acceso){ HubSesion.sinAcceso(PERM); return; }
+  $("#yo").textContent = `${PERM.nombre || ""} · ${PERM.email || ""}${PERM.admin ? " · administración" : ""}`;
+  $("#miUsuario").value = PERM.email || "";
+  if(!PERM.admin){ $("#sub").textContent = "Tu cuenta del Hub."; return; }
+  $("#admin").classList.remove("oculto");
+  try{
+    const r = await fetch("catalogo.json?t=" + Date.now(), {cache:"no-store"}); CAT = await r.json();
+    await cargar();
+    if(location.hash === "#mi-cuenta") $("#mi-cuenta").scrollIntoView();
+  }catch(e){ $("#lista").innerHTML = `<div class="vacio">No se han podido cargar las cuentas. Revisa la conexión y vuelve a intentarlo.</div>`; }
+})();
+})();
+</script>
+</body>
+</html>

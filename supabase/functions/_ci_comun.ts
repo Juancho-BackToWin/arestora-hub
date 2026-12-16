@@ -15,13 +15,14 @@ export function servicio(): SupabaseClient {
   return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 }
 
-// ¿La petición viene de un administrador activo del Hub? Usa el JWT del usuario y es_admin().
-export async function esAdmin(req: Request): Promise<boolean> {
+// ¿La cuenta que llama tiene en el Hub permiso para esa parte de Comunicación interna?
+// Usa el JWT del usuario y hub_puede() (administradores del Hub: siempre sí).
+export async function puede(req: Request, seccion: string): Promise<boolean> {
   const auth = req.headers.get("Authorization") || "";
   if (!auth.startsWith("Bearer ")) return false;
   const cli = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     auth: { persistSession: false }, global: { headers: { Authorization: auth } },
   });
-  const { data, error } = await cli.rpc("es_admin");
+  const { data, error } = await cli.rpc("hub_puede", { p_app: "comunicacion-interna", p_seccion: seccion });
   return !error && data === true;
 }

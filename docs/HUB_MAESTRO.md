@@ -1,6 +1,6 @@
 # ARESTORA HUB · Prompt maestro
 
-> Versión 1.1 · 14/12/2026 (1.0 del 01/12/2026) · Propietario: Juancho (Grupo Arestora)
+> Versión 1.2 · 15/12/2026 (1.1 del 14/12/2026, 1.0 del 01/12/2026) · Propietario: Juancho (Grupo Arestora)
 > Fuente única del plan del Hub. Cualquier sesión (chat, Cowork o Code) lo lee entero antes de
 > tocar nada, y después `docs/ESTADO.md` para saber por dónde va.
 > Este repositorio es **público**: aquí no se escriben datos de clientes, importes de facturación,
@@ -42,8 +42,9 @@ se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y 
 | Páginas | HTML estático en `public/`. `hub.html` es la portada; `src/app/page.tsx` solo redirige a ella |
 | Catálogo | `public/catalogo.json`: herramientas, estado, área, color, enlaces. Lo leen la portada y el Lab (`lab.html`, que usa `espacios`) |
 | Logotipos | `public/logos.json` (base64), aparte porque pesa y casi no cambia |
-| Cuentas | Supabase `captacion-arestora` (las mismas cuentas que Radar). `public/sesion.js` |
-| Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. RLS: solo administradores activos (`es_admin()`) |
+| Cuentas | Inicio de sesión de Supabase `captacion-arestora` (mismo sistema que Radar), pero **el acceso al Hub va aparte**: `hub_usuarios` (rol `admin` o `usuario`, activo). Estar en el Hub no da acceso a Radar ni al revés. `public/sesion.js` |
+| Accesos | `hub_accesos` (cuenta, herramienta = id del catálogo, `secciones` o todas). Las partes de cada herramienta están en `hub_secciones` (qué llaves del panel protege cada una) y el panel de cada herramienta en `hub_paneles_app`. Funciones: `hub_es_admin()`, `hub_puede(app, seccion)`, `hub_mis_permisos()`. Pantalla: `usuarios.html` (solo administración; «Mi cuenta» para todos). Altas y contraseñas: función `hub-usuarios`. Cada cambio queda en `hub_registro` |
+| Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. Lectura directa solo administración; el resto lee con `hub_panel(clave)`, que quita las partes sin permiso |
 | Cómo se escriben | Las tareas programadas llaman a `hub_publicar(clave, datos, origen)`; Red BTW y el Lab llaman a `hub_recibir(panel, ficha, datos)` con su ficha |
 | Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller` |
 | Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita». Al guardar, la base de datos quita de `esperan_ok` lo cerrado en `hub_avisos_cerrados` (botón «Ya está resuelto») y aparta en `esperan_ok_caducados` lo que tenga `desde` de hace más de 14 días |
@@ -79,7 +80,8 @@ en `pintarCifras()`.
 8. **Probar antes de publicar:** la portada se abre en móvil (390 px) y escritorio sin errores de
    consola ni scroll horizontal, con sesión y sin ella.
 9. **Preguntas siempre con «¿…?».** Textos en castellano claro, sin jerga técnica.
-10. **Cuando algo exige a Juancho** (contraseña, clave de API, OK de una decisión): parar ese frente,
+10. **Permisos en la base de datos, no en la pantalla.** Toda herramienta nueva del Hub con datos privados se da de alta en `hub_paneles_app` y, si tiene partes, en `hub_secciones`; sus tablas y funciones comprueban `hub_puede(app, seccion)`. Ocultar en la página es solo comodidad. Administran el Hub Juancho y María José Chouza (decisión del 15/12/2026).
+11. **Cuando algo exige a Juancho** (contraseña, clave de API, OK de una decisión): parar ese frente,
     avisarle con notificación y seguir con otro.
 
 ---
@@ -103,6 +105,7 @@ en `pintarCifras()`.
 | F13 | Notificación al móvil cuando entra algo nuevo en «Te necesita» | Fase 4 |
 | F14 | Sección «Aresstore Seller Hub» con enlace directo a cada pantalla del Seller Hub y a Seller Central | Hecha (v5.3) |
 | F15 | Avisos del Seller en «Te necesita» (panel `seller`, solo texto de lo pendiente) | Hecha (v5.4) |
+| F16 | Usuarios y accesos: administradores (Juancho y María José), acceso por herramienta y por parte de cada herramienta, registro de cambios, «Mi cuenta» para cambiar la contraseña | Hecha (v5.8) |
 
 ---
 

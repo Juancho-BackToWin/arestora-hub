@@ -160,11 +160,11 @@ const banda = HubBanda.montar({limite: 26, quien: "La tarea diaria «Ranking RRH
 async function cargar(){
   if(!HubBanda.puedeConsultar(freno)) return;
   try{
-    const c = await HubSesion.exigir(); if(!c) return;
+    const c = await HubSesion.exigirApp("ranking-rrhh", "el Ranking de Direcciones de RRHH"); if(!c) return;
     const p = await HubSesion.leerPanel("ranking");
     if(!p){
       banda.fallo(); $("#act").textContent = "Aún no hay datos.";
-      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel: solo lo ven las cuentas de administración.</div>`;
+      $("#main").innerHTML = `<div class="vacio">Aún no hay datos. Si esperabas verlos, puede que tu cuenta no tenga acceso a este panel.</div>`;
       return;
     }
     const cif = await HubSesion.leerPanel("ranking_cifras").catch(() => null);
