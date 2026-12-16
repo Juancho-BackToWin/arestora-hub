@@ -2,7 +2,10 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 15/12/2026
+## Última actualización: 16/12/2026
+
+### Hecho el 16/12/2026 · Usuarios: correo editable
+- En «Usuarios y accesos» → «Editar» se puede cambiar el correo (que es también el usuario para entrar). Lo hace la función `hub-usuarios` (acción `correo`), que lo cambia a la vez en la cuenta de acceso y en `perfiles` (Radar); si el perfil falla, deshace el cambio. Queda en el registro.
 
 ### Hecho el 15/12/2026 · v5.8 · Usuarios y accesos (F16)
 - **Decisión de Juancho:** el Hub deja de ser solo suyo. Él y María José Chouza administran; dan acceso al Hub, a cada herramienta y, dentro de cada una, a las partes que decidan.
