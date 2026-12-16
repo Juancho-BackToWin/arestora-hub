@@ -1,6 +1,8 @@
 // hub-usuarios · altas y contraseñas de las cuentas del Arestora Hub. Solo administradores del Hub.
 // POST {accion:"crear", usuario, nombre, clave, rol}  → crea la cuenta (o añade al Hub una que ya existe en Radar).
 // POST {accion:"clave", id, clave}                      → pone una contraseña nueva a una cuenta del Hub.
+// POST {accion:"correo", id, correo}                    → cambia el correo (que es también el usuario para entrar);
+//                                                         se cambia igual en el perfil de Radar para que no se descuadre.
 // La contraseña la escribe el administrador en el panel; aquí no se guarda ni se registra.
 // Las cuentas nuevas no tienen acceso a Radar (su perfil de Radar se crea inactivo).
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -84,6 +86,28 @@ Deno.serve(async (req) => {
       const { data: au, error } = await sb.auth.admin.updateUserById(id, { password: b.clave });
       if (error) throw error;
       await registrar(quien, au.user?.email || id, "contrasena_nueva", null);
+      return json(req, { ok: true });
+    }
+
+    if (b.accion === "correo") {
+      const id = String(b.id || "");
+      let correo = String(b.correo || "").trim().toLowerCase();
+      if (correo && !correo.includes("@")) correo += "@grupoarestora.com";
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo)) return json(req, { error: "Escribe un correo válido." }, 400);
+      const { data: f } = await sb.from("hub_usuarios").select("id").eq("id", id).maybeSingle();
+      if (!f) return json(req, { error: "Esa cuenta no está en el Hub." }, 404);
+      const { data: antes } = await sb.auth.admin.getUserById(id);
+      const anterior = antes?.user?.email || "";
+      if (anterior.toLowerCase() === correo) return json(req, { ok: true, sin_cambios: true });
+      const { error } = await sb.auth.admin.updateUserById(id, { email: correo, email_confirm: true });
+      if (error) throw error;
+      const { error: eP } = await sb.from("perfiles").update({ email: correo }).eq("id", id);
+      if (eP) {
+        // Si el perfil de Radar no acepta el cambio, se deshace para no dejar las dos cuentas descuadradas.
+        await sb.auth.admin.updateUserById(id, { email: anterior, email_confirm: true });
+        throw eP;
+      }
+      await registrar(quien, correo, "cambiar_correo", { antes: anterior, despues: correo });
       return json(req, { ok: true });
     }
 

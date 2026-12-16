@@ -183,6 +183,7 @@ function pintar(){
     const d = r.detalle || {};
     if(r.accion === "alta") return `dio de alta a ${esc(r.usuario)}${d.rol === "admin" ? " como administración" : ""}`;
     if(r.accion === "contrasena_nueva") return `puso una contraseña nueva a ${esc(r.usuario)}`;
+    if(r.accion === "cambiar_correo") return `cambió el correo de ${esc((r.detalle || {}).antes)} a ${esc(r.usuario)}`;
     if(r.accion === "cambiar_accesos") return `cambió los accesos de ${esc(r.usuario)}: ${resumenAccesos(d.despues && Object.fromEntries(Object.entries(d.despues).map(([k,v]) => [k, v === null ? "todas" : v])))}`;
     if(r.accion === "cambiar_cuenta"){ const a = d.antes || {}, b = d.despues || {}; const c = [];
       if(a.rol !== b.rol) c.push(b.rol === "admin" ? "la hizo administración" : "le quitó la administración");
@@ -232,6 +233,9 @@ function editar(id){
         <option value="usuario" ${u.rol === "usuario" ? "selected" : ""}>Usuario: solo lo que marques</option>
         <option value="admin" ${u.rol === "admin" ? "selected" : ""}>Administración: todo y gestiona cuentas</option></select></div>
     </div>
+    <label class="c" for="eCor">Correo (es también con lo que entra)</label>
+    <input type="text" id="eCor" value="${esc(u.email)}" autocapitalize="none" spellcheck="false" inputmode="email" maxlength="120">
+    <p class="meta" style="margin:6px 0 0">Si lo cambias, desde ese momento entra con el correo nuevo (o con lo que va antes de @grupoarestora.com) y la misma contraseña. Si también usa Radar, allí cambia igual.</p>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="eAct" ${u.activo ? "checked" : ""}><span>Puede entrar en el Hub<small>Si lo quitas, la cuenta no se borra: deja de ver el Hub hasta que se lo devuelvas.</small></span></label>
     <div id="eAccesos"><label class="c">Herramientas y partes que puede ver o usar</label>
       <div id="eLista">${bloqueAccesos(u.accesos || {}, false)}</div></div>
@@ -255,9 +259,15 @@ function editar(id){
   };
   $("#eOk").onclick = async () => {
     const rol = $("#eRol").value, activo = $("#eAct").checked;
+    let correo = $("#eCor").value.trim().toLowerCase();
+    if(correo && !correo.includes("@")) correo += "@grupoarestora.com";
+    if(!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(correo)){ $("#eMsg").innerHTML = `<div class="err">Escribe un correo válido.</div>`; return; }
+    const cambiaCorreo = correo !== String(u.email || "").toLowerCase();
+    if(cambiaCorreo && soyYo && !confirm(`Vas a cambiar tu propio correo a ${correo}. Desde ahora entrarás con él. ¿Seguro?`)) return;
     if(soyYo && (rol !== "admin" || !activo) && !confirm("Vas a quitarte a ti mismo la administración o el acceso. ¿Seguro?")) return;
     const b = $("#eOk"); b.disabled = true; b.textContent = "Guardando…";
     try{
+      if(cambiaCorreo) await llamar({accion:"correo", id:u.id, correo});
       const r1 = await sb.rpc("hub_admin_guardar_usuario", {p_id:u.id, p_nombre:$("#eNom").value, p_rol:rol, p_activo:activo});
       if(r1.error) throw r1.error;
       if(rol !== "admin"){
