@@ -1,6 +1,7 @@
 // ci-enviar · cuentas del Hub con permiso de «envios» en Comunicación interna.
 // POST {video_id, persona_ids: [], mensaje?, asunto?, con_adjunto?}  → crea un envío por persona y manda el correo con su enlace personal.
 // POST {reenviar: envio_id}                            → vuelve a mandar un envío ya creado (mismo enlace).
+// POST {probar_smtp: true}                             → solo comprueba la conexión al servidor de correo propio.
 // Si el vídeo tiene documento PDF (ci_videos.adjunto) va adjunto al correo salvo con_adjunto:false.
 // Correo: por el servidor propio de Grupo Arestora si existen los secretos SMTP_HOST, SMTP_USER y SMTP_PASS
 // (SMTP_PORT opcional, 465 por defecto; Supabase no deja salir por 25 ni 587). Si no, por Resend (RESEND_API_KEY).
@@ -62,6 +63,12 @@ Deno.serve(async (req) => {
   const smtp = smtpHost && smtpUser && smtpPass
     ? nodemailer.createTransport({ host: smtpHost, port: smtpPort, secure: smtpPort === 465, auth: { user: smtpUser, pass: smtpPass } })
     : null;
+  // POST {probar_smtp: true} → comprueba servidor, puerto y contraseña sin enviar ningún correo.
+  if (b.probar_smtp) {
+    if (!smtp) return json({ ok: false, error: "faltan_secretos_smtp" });
+    try { await smtp.verify(); return json({ ok: true, host: smtpHost, puerto: smtpPort, usuario: smtpUser }); }
+    catch (err) { return json({ ok: false, error: String((err as any)?.message || err).slice(0, 300), codigo: (err as any)?.code || null }); }
+  }
   const { data: rem } = await sb.from("hub_interno").select("valor").eq("clave", "ci_remitente").maybeSingle();
   const remitente = rem?.valor || "Grupo Arestora <direccion@grupoarestora.com>";
 
@@ -117,10 +124,15 @@ Deno.serve(async (req) => {
     const asunto = b.asunto ? String(b.asunto).slice(0, 150) : `Vídeo: ${v.titulo}`;
     try {
       if (smtp) {
-        await smtp.sendMail({ from: remitente, to: p.correo, subject: asunto, html: c.html, text: c.texto,
-          attachments: adj ? [{ filename: adj.filename, content: adj.content, encoding: "base64", contentType: "application/pdf" }] : [] });
-        await marcar("enviado", null);
-        continue;
+        try {
+          await smtp.sendMail({ from: remitente, to: p.correo, subject: asunto, html: c.html, text: c.texto,
+            attachments: adj ? [{ filename: adj.filename, content: adj.content, encoding: "base64", contentType: "application/pdf" }] : [] });
+          await marcar("enviado", null);
+          continue;
+        } catch (errSmtp) {
+          // Si el servidor propio falla, sale por Resend para no perder el envío.
+          if (!clave) throw errSmtp;
+        }
       }
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
