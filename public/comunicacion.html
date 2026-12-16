@@ -130,11 +130,15 @@ const fecha = iso => iso ? new Date(iso).toLocaleDateString("es-ES",{day:"numeri
 const fechaHora = iso => iso ? new Date(iso).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
 const mins = s => !s ? "" : (s < 60 ? `${s} s` : `${Math.round(s/60)} min`);
 let sb, D = {personas:[], colecciones:[], videos:[], envios:[], indicadores:[], mediciones:[]};
-let filtroCol = "todas", filtroGrupo = "todos", filtroEnvio = "todos";
+let filtroCol = "todas", filtroGrupo = "todos", filtroEnvio = "todos", miCorreo = "";
+// «Yo» = ficha de dirección (es_direccion) para enviarse vídeos a uno mismo; no cuenta en equipo ni en estadísticas.
+const yo = () => D.personas.find(p => p.es_direccion);
+const equipoP = () => D.personas.filter(p => !p.es_direccion);
+const enviosEq = () => { const y = new Set(D.personas.filter(p => p.es_direccion).map(p => p.id)); return D.envios.filter(e => !y.has(e.persona_id)); };
 
 function grupos(){
   const s = new Set(GRUPOS_BASE);
-  D.personas.forEach(p => (p.grupos||[]).forEach(g => s.add(g)));
+  equipoP().forEach(p => (p.grupos||[]).forEach(g => s.add(g)));
   D.videos.forEach(v => (v.grupos||[]).forEach(g => s.add(g)));
   return [...s];
 }
@@ -154,11 +158,11 @@ async function cargar(){
 function pintar(){ pintarCifras(); pintarVideos(); pintarEnvios(); pintarPersonas(); pintarIndicadores(); pintarAviso(); }
 
 function statsVideo(id){
-  const es = D.envios.filter(e => e.video_id === id);
+  const es = enviosEq().filter(e => e.video_id === id);
   return {env: es.filter(e => e.estado === "enviado").length, abiertos: es.filter(e => e.abierto_at).length, completos: es.filter(e => e.completado_at).length, total: es.length};
 }
 function pintarCifras(){
-  const enviados = D.envios.filter(e => e.estado === "enviado");
+  const enviados = enviosEq().filter(e => e.estado === "enviado");
   const sinVer = enviados.filter(e => !e.abierto_at).length;
   const comp = enviados.length ? Math.round(100 * enviados.filter(e => e.completado_at).length / enviados.length) : 0;
   $("#cifras").innerHTML = [
@@ -297,11 +301,14 @@ function editarVideo(id){
 function abrirEnviar(id){
   const v = D.videos.find(x => x.id === id);
   const yaVisto = new Map(D.envios.filter(e => e.video_id === id).map(e => [e.persona_id, e]));
-  const activas = D.personas.filter(p => p.activo);
+  const activas = equipoP().filter(p => p.activo);
+  const y = yo(), correoYo = y?.correo || miCorreo, eYo = y ? yaVisto.get(y.id) : null;
   dlg(`<h3>Enviar «${esc(v.titulo)}»</h3>
     <p class="meta" style="margin:0 0 10px">Cada persona recibe un correo con su enlace personal. Verás quién lo abre y quién lo ve entero.</p>
     <div class="fila">${grupos().map(g => `<button class="chip" data-sg="${esc(g)}">+ ${esc(g)}</button>`).join("")}<button class="chip" data-sg="">Ninguno</button></div>
-    <div class="lista-p" style="margin-top:10px">${activas.map(p => { const e = yaVisto.get(p.id);
+    <div class="lista-p" style="margin-top:10px">${correoYo ? `<label><input type="checkbox" name="dest" value="__yo" data-gr="">
+        <span><b>Enviármelo a mí</b><br><span class="meta">${esc(correoYo)}</span></span>
+        <span class="ya">${eYo ? "ya te lo enviaste" : ""}</span></label>` : ""}${activas.map(p => { const e = yaVisto.get(p.id);
       return `<label><input type="checkbox" name="dest" value="${p.id}" data-gr="${esc((p.grupos||[]).join("|"))}" ${p.correo?"":"disabled"}>
         <span>${esc(p.nombre)}<br><span class="meta">${p.correo ? esc(p.correo) : "sin correo"}</span></span>
         <span class="ya">${e ? (e.completado_at ? "ya lo vio" : e.abierto_at ? "lo abrió" : "ya enviado") : ""}</span></label>`; }).join("") || `<p class="meta">No hay personas dadas de alta.</p>`}</div>
@@ -314,10 +321,16 @@ function abrirEnviar(id){
     document.querySelectorAll('input[name="dest"]').forEach(x => { if(x.disabled) return; x.checked = g === "" ? false : (x.checked || x.dataset.gr.split("|").includes(g)); });
   });
   $("#eg").onclick = async () => {
-    const ids = [...document.querySelectorAll('input[name="dest"]:checked')].map(x => x.value);
+    let ids = [...document.querySelectorAll('input[name="dest"]:checked')].map(x => x.value);
     if(!ids.length) return $("#emsg").innerHTML = `<p class="err">Marca al menos a una persona.</p>`;
     if(!confirm(`¿Enviar el vídeo a ${ids.length} persona(s)?`)) return;
     $("#eg").disabled = true; $("#emsg").innerHTML = `<p class="ok-msg">Enviando…</p>`;
+    if(ids.includes("__yo")){
+      let fy = yo();
+      if(!fy){ const r = await sb.from("ci_personas").insert({nombre:"Juancho Armental (yo)", correo: correoYo, puesto:"Dirección", grupos:[], activo:true, es_direccion:true}).select().single();
+        if(r.error) { $("#eg").disabled = false; return $("#emsg").innerHTML = `<p class="err">${esc(r.error.message)}</p>`; } fy = r.data; D.personas.push(fy); }
+      ids = ids.map(x => x === "__yo" ? fy.id : x);
+    }
     const {data, error} = await sb.functions.invoke("ci-enviar", {body:{video_id:id, persona_ids:ids, mensaje: $("#em").value.trim() || null, asunto: $("#ea").value.trim() || null, con_adjunto: $("#eadj") ? $("#eadj").checked : false}});
     if(error || !data?.ok){ $("#emsg").innerHTML = `<p class="err">No se ha podido enviar. ${esc(error?.message || "")}</p>`; $("#eg").disabled = false; return; }
     const ok = data.resultado.filter(r => r.estado === "enviado").length, mal = data.resultado.filter(r => r.estado !== "enviado");
@@ -369,8 +382,8 @@ $("#p-envios").addEventListener("click", async e => {
 /* ---------- Personas ---------- */
 function pintarPersonas(){
   const gs = grupos();
-  const bloques = gs.map(g => ({g, ps: D.personas.filter(p => (p.grupos||[]).includes(g))})).filter(x => x.ps.length);
-  const sinGrupo = D.personas.filter(p => !(p.grupos||[]).length);
+  const bloques = gs.map(g => ({g, ps: equipoP().filter(p => (p.grupos||[]).includes(g))})).filter(x => x.ps.length);
+  const sinGrupo = equipoP().filter(p => !(p.grupos||[]).length);
   if(sinGrupo.length) bloques.push({g:"Sin grupo", ps:sinGrupo});
   const fila = p => { const es = D.envios.filter(e => e.persona_id === p.id && e.estado === "enviado");
     return `<tr><td><b>${esc(p.nombre)}</b>${p.activo?"":" <span class=\"pill\">De baja</span>"}<br><span class="meta">${esc(p.puesto||"")}</span></td>
@@ -428,7 +441,7 @@ function bloqueIndicadores(titulo, sub, personaId, oscura){
   </article>`;
 }
 function pintarIndicadores(){
-  const equipo = D.personas.filter(p => p.activo && (p.grupos||[]).includes("Equipo"));
+  const equipo = equipoP().filter(p => p.activo && (p.grupos||[]).includes("Equipo"));
   $("#p-indicadores").innerHTML = `
     <h2>Los tuyos</h2><div class="grid">${bloqueIndicadores("Dirección", "Juancho Armental · Director General y Técnico", null, true)}</div>
     <h2>Equipo</h2><div class="grid">${equipo.map(p => bloqueIndicadores(p.nombre, p.puesto, p.id, false)).join("") || `<div class="vacio">Marca a las personas del grupo «Equipo» en «Personas».</div>`}</div>`;
@@ -498,6 +511,7 @@ $("#salir").onclick = () => HubSesion.salir();
 
 (async () => {
   sb = await HubSesion.exigirApp("comunicacion-interna", "Comunicación interna"); if(!sb) return;
+  try{ miCorreo = (await sb.auth.getUser()).data?.user?.email || ""; }catch(e){}
   // Pestañas según los permisos de la cuenta en el Hub (15/12/2026). La base de datos solo
   // devuelve lo permitido; aquí se ocultan las pestañas que quedarían vacías.
   const perm = await HubSesion.permisos();

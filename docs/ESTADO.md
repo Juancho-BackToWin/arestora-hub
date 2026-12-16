@@ -155,3 +155,7 @@
 ## 16/12/2026 · Comunicación interna: PDF adjunto por vídeo
 
 Cada vídeo puede llevar un documento PDF (columnas `ci_videos.adjunto` y `adjunto_nombre`, archivo en el bucket privado `ci-videos`). Se sube desde «Editar» del vídeo; al enviar sale una casilla «Adjuntar el PDF» (marcada por defecto) y `ci-enviar` lo adjunta al correo de Resend. El visor `ver.html` muestra «Descargar el documento» con URL firmada de 3 h. Primer uso: planes de trabajo 2027 de la charla de fin de año (los PDF viven solo en Supabase, no en el repositorio).
+
+## 16/12/2026 · «Enviármelo a mí»
+
+En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de la sesión. La primera vez crea en `ci_personas` una ficha con `es_direccion = true`, que no sale en Personas, grupos ni indicadores, y cuyos envíos no cuentan en las cifras ni en las tarjetas de los vídeos.
