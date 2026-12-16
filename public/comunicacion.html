@@ -184,7 +184,7 @@ function pintarVideos(){
   if(sinCol.length) porCol.push({c:{nombre:"Sin colección"}, vs:sinCol});
   const tarjeta = v => { const s = statsVideo(v.id); return `<article class="tarjeta">
       <h3>${esc(v.titulo)}</h3>
-      <div class="meta">${[mins(v.duracion_s), v.archivo ? "" : "sin archivo"].filter(Boolean).join(" · ")}</div>
+      <div class="meta">${[mins(v.duracion_s), v.adjunto ? "con PDF" : "", v.archivo ? "" : "sin archivo"].filter(Boolean).join(" · ")}</div>
       <div>${(v.grupos||[]).map(g => `<span class="etq">${esc(g)}</span>`).join("")}</div>
       <div class="stats"><div><b>${s.env}</b>enviados</div><div><b>${s.abiertos}</b>abiertos</div><div><b>${s.completos}</b>completos</div></div>
       <div class="acciones">
@@ -217,8 +217,10 @@ async function verVideo(id){
   if(error) return alert("No se ha podido abrir el vídeo.");
   let pista = "";
   if(v.subtitulos){ const s = await sb.storage.from("ci-videos").createSignedUrl(v.subtitulos, 3600); if(s.data) pista = `<track kind="subtitles" srclang="es" label="Español" src="${s.data.signedUrl}">`; }
+  let doc = "";
+  if(v.adjunto){ const a = await sb.storage.from("ci-videos").createSignedUrl(v.adjunto, 3600, {download: v.adjunto_nombre || true}); if(a.data) doc = `<a class="btn sec" href="${a.data.signedUrl}">Descargar PDF</a>`; }
   dlg(`<h3>${esc(v.titulo)}</h3><video controls playsinline preload="metadata" src="${data.signedUrl}" crossorigin="anonymous">${pista}</video>
-    <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cerrar</button></div>`);
+    <div class="pie-dlg">${doc}<button class="btn sec" onclick="cerrar()">Cerrar</button></div>`);
 }
 
 function nuevaColeccion(){
@@ -263,6 +265,8 @@ function editarVideo(id){
     <label for="vd">Descripción (sale en el visor)</label><textarea id="vd">${esc(v.descripcion||"")}</textarea>
     <label for="vf">${id ? "Cambiar el archivo de vídeo (opcional)" : "Archivo de vídeo (MP4)"}</label><input type="file" id="vf" accept="video/mp4,video/webm,video/quicktime">
     <label for="vs">Subtítulos .vtt (opcional)</label><input type="file" id="vs" accept=".vtt,text/vtt">
+    <label for="va">Documento PDF que acompaña al vídeo (opcional)${v.adjunto ? ` · ahora: ${esc(v.adjunto_nombre || "PDF")}` : ""}</label><input type="file" id="va" accept="application/pdf,.pdf">
+    ${v.adjunto ? `<div class="marcas" style="margin-top:6px"><label><input type="checkbox" id="vaq">Quitar el PDF actual</label></div>` : ""}
     <div class="pie-dlg">${id ? `<button class="btn sec" id="vb">Quitar de la biblioteca</button>` : ""}<button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="vg">Guardar</button></div><div id="vm"></div>`);
   if(id) $("#vb").onclick = async () => {
     if(!confirm("¿Quitar este vídeo de la biblioteca? Los enlaces ya enviados dejarán de funcionar.")) return;
@@ -280,6 +284,9 @@ function editarVideo(id){
       if(f){ $("#vm").innerHTML = `<p class="ok-msg">Subiendo el vídeo… (puede tardar unos minutos si es largo; no cierres esta ventana)</p>`;
         fila.duracion_s = await duracionDe(f); fila.archivo = await subir(f); }
       if(s){ fila.subtitulos = await subir(s); }
+      const a = $("#va").files[0];
+      if(a){ fila.adjunto = await subir(a); fila.adjunto_nombre = a.name; }
+      else if($("#vaq")?.checked){ fila.adjunto = null; fila.adjunto_nombre = null; }
       const r = id ? await sb.from("ci_videos").update(fila).eq("id", id) : await sb.from("ci_videos").insert(fila);
       if(r.error) throw r.error;
       cerrar(); cargar();
@@ -300,6 +307,7 @@ function abrirEnviar(id){
         <span class="ya">${e ? (e.completado_at ? "ya lo vio" : e.abierto_at ? "lo abrió" : "ya enviado") : ""}</span></label>`; }).join("") || `<p class="meta">No hay personas dadas de alta.</p>`}</div>
     <label for="em">Mensaje personal (opcional)</label><textarea id="em" placeholder="Unas líneas que salen antes del botón del vídeo"></textarea>
     <label for="ea">Asunto</label><input type="text" id="ea" value="${esc("Vídeo: " + v.titulo)}">
+    ${v.adjunto ? `<div class="marcas" style="margin-top:10px"><label><input type="checkbox" id="eadj" checked>Adjuntar el PDF «${esc(v.adjunto_nombre || "documento")}» al correo</label></div>` : ""}
     <div class="pie-dlg"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="eg">Enviar</button></div><div id="emsg"></div>`);
   document.querySelectorAll("[data-sg]").forEach(b => b.onclick = () => {
     const g = b.dataset.sg;
@@ -310,7 +318,7 @@ function abrirEnviar(id){
     if(!ids.length) return $("#emsg").innerHTML = `<p class="err">Marca al menos a una persona.</p>`;
     if(!confirm(`¿Enviar el vídeo a ${ids.length} persona(s)?`)) return;
     $("#eg").disabled = true; $("#emsg").innerHTML = `<p class="ok-msg">Enviando…</p>`;
-    const {data, error} = await sb.functions.invoke("ci-enviar", {body:{video_id:id, persona_ids:ids, mensaje: $("#em").value.trim() || null, asunto: $("#ea").value.trim() || null}});
+    const {data, error} = await sb.functions.invoke("ci-enviar", {body:{video_id:id, persona_ids:ids, mensaje: $("#em").value.trim() || null, asunto: $("#ea").value.trim() || null, con_adjunto: $("#eadj") ? $("#eadj").checked : false}});
     if(error || !data?.ok){ $("#emsg").innerHTML = `<p class="err">No se ha podido enviar. ${esc(error?.message || "")}</p>`; $("#eg").disabled = false; return; }
     const ok = data.resultado.filter(r => r.estado === "enviado").length, mal = data.resultado.filter(r => r.estado !== "enviado");
     $("#emsg").innerHTML = (ok ? `<p class="ok-msg">Enviado a ${ok} persona(s).</p>` : "") +

@@ -137,3 +137,7 @@
 - Para desactivarlo: desactivar el fragmento 124 en Code Snippets (la web sigue igual) y `select cron.unschedule('hub-leads-web-pedir'); select cron.unschedule('hub-leads-web-guardar');`.
 - F11 · **formularios que no llegan a Odoo: hecho.** El fragmento 124 devuelve también `cola.errores` (estado «error», 30 días) y `cola.atascados` (pendiente/procesando con más de 2 h). `hub_guardar_leads_web()` los convierte en avisos de «Te necesita». Primera lectura: 0 y 0.
 - F11 · queda solo **copias de seguridad** (necesita cPanel o la carpeta de Drive de las copias).
+
+## 16/12/2026 · Comunicación interna: PDF adjunto por vídeo
+
+Cada vídeo puede llevar un documento PDF (columnas `ci_videos.adjunto` y `adjunto_nombre`, archivo en el bucket privado `ci-videos`). Se sube desde «Editar» del vídeo; al enviar sale una casilla «Adjuntar el PDF» (marcada por defecto) y `ci-enviar` lo adjunta al correo de Resend. El visor `ver.html` muestra «Descargar el documento» con URL firmada de 3 h. Primer uso: planes de trabajo 2027 de la charla de fin de año (los PDF viven solo en Supabase, no en el repositorio).

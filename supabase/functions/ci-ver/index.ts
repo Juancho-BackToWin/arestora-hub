@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
       const t = new URL(req.url).searchParams.get("t") || "";
       if (!TOKEN_OK.test(t)) return json({ error: "enlace_no_valido" }, 404);
       const { data: e } = await sb.from("ci_envios")
-        .select("id, caduca_at, aperturas, abierto_at, visto_s, completado_at, persona:ci_personas(nombre), video:ci_videos(titulo, descripcion, archivo, subtitulos, duracion_s, coleccion:ci_colecciones(nombre))")
+        .select("id, caduca_at, aperturas, abierto_at, visto_s, completado_at, persona:ci_personas(nombre), video:ci_videos(titulo, descripcion, archivo, subtitulos, adjunto, adjunto_nombre, duracion_s, coleccion:ci_colecciones(nombre))")
         .eq("token", t).maybeSingle();
       if (!e) return json({ error: "enlace_no_valido" }, 404);
       if (new Date(e.caduca_at) < new Date()) return json({ error: "enlace_caducado" }, 410);
@@ -25,12 +25,13 @@ Deno.serve(async (req) => {
         const { data } = await sb.storage.from("ci-videos").createSignedUrl(ruta, 3 * 3600);
         return data?.signedUrl || null;
       };
-      const [url, vtt] = await Promise.all([firmar(v.archivo), firmar(v.subtitulos)]);
+      const [url, vtt, pdf] = await Promise.all([firmar(v.archivo), firmar(v.subtitulos), firmar(v.adjunto)]);
       const ahora = new Date().toISOString();
       await sb.from("ci_envios").update({ aperturas: (e.aperturas || 0) + 1, abierto_at: e.abierto_at || ahora, ultimo_at: ahora }).eq("id", e.id);
       const nombre = String((e.persona as any)?.nombre || "").split(" ")[0];
       return json({ nombre, titulo: v.titulo, descripcion: v.descripcion, coleccion: v.coleccion?.nombre || null,
-        duracion_s: v.duracion_s, url, vtt, visto_s: e.visto_s, completado: !!e.completado_at });
+        duracion_s: v.duracion_s, url, vtt, visto_s: e.visto_s, completado: !!e.completado_at,
+        adjunto: pdf, adjunto_nombre: pdf ? (v.adjunto_nombre || "Documento.pdf") : null });
     }
     if (req.method === "POST") {
       const b = await req.json().catch(() => ({}));
