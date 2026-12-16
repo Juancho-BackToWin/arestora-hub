@@ -27,6 +27,9 @@ video{display:block;width:100%;height:auto;max-height:78vh;background:#000}
 .desc{color:#C9D6EE;max-width:760px;margin:18px 0 0;white-space:pre-line}
 .fin{display:none;background:var(--night2);border-radius:14px;padding:16px 18px;margin:18px 0 0;color:#fff}
 .fin b{color:var(--nacc)}
+.doc{display:flex;flex-direction:column;gap:2px;margin:16px 0 0;padding:14px 18px;border-radius:14px;background:#254D9D;color:#fff;text-decoration:none;font-weight:600}
+.doc span{font-weight:400;font-size:13px;color:#C9D6EE;word-break:break-all}
+.doc:hover{background:#3969C6}
 .estado{background:var(--night2);border-radius:16px;padding:28px;margin:30px 0;text-align:center;color:#C9D6EE}
 footer{margin-top:auto;padding:30px 0 26px;color:#8C9AB8;font-size:13px}
 footer b{color:#fff;font-weight:600}
@@ -64,6 +67,7 @@ function estado(txt){ m.innerHTML = `<div class="estado">${txt}</div>`; }
     <div class="marco"><video id="v" controls playsinline preload="metadata" crossorigin="anonymous" src="${esc(d.url)}">
       ${d.vtt ? `<track kind="subtitles" srclang="es" label="Español" src="${esc(d.vtt)}">` : ""}</video></div>
     <div class="fin" id="fin"><b>Gracias por verlo.</b> Si tienes cualquier duda, coméntalo con tu responsable o con dirección.</div>
+    ${d.adjunto ? `<a class="doc" href="${esc(d.adjunto)}" download="${esc(d.adjunto_nombre || "")}" target="_blank" rel="noopener">Descargar el documento<span>${esc(d.adjunto_nombre || "PDF")}</span></a>` : ""}
     ${d.descripcion ? `<p class="desc">${esc(d.descripcion)}</p>` : ""}`;
   const v = document.getElementById("v");
   if(d.visto_s > 20 && !d.completado) v.addEventListener("loadedmetadata", () => { if(d.visto_s < v.duration - 10) v.currentTime = d.visto_s; }, {once:true});

@@ -1,6 +1,7 @@
 // ci-enviar · solo administradores del Hub.
-// POST {video_id, persona_ids: [], mensaje?, asunto?}  → crea un envío por persona y manda el correo con su enlace personal.
+// POST {video_id, persona_ids: [], mensaje?, asunto?, con_adjunto?}  → crea un envío por persona y manda el correo con su enlace personal.
 // POST {reenviar: envio_id}                            → vuelve a mandar un envío ya creado (mismo enlace).
+// Si el vídeo tiene documento PDF (ci_videos.adjunto) va adjunto al correo salvo con_adjunto:false.
 // Correo por Resend (secreto RESEND_API_KEY). Remitente en hub_interno.ci_remitente.
 import { CORS, json, servicio, esAdmin } from "./_ci_comun.ts";
 
@@ -18,7 +19,7 @@ function minutos(s: number | null) {
   return m < 1 ? "menos de 1 min" : `${m} min`;
 }
 
-function correo(nombre: string, titulo: string, coleccion: string | null, dur: number | null, mensaje: string | null, enlace: string, caduca: string) {
+function correo(nombre: string, titulo: string, coleccion: string | null, dur: number | null, mensaje: string | null, enlace: string, caduca: string, pdf: string | null) {
   const pila = esc(nombre.split(" ")[0] || nombre);
   const msg = mensaje ? `<p style="margin:0 0 18px;font-size:16px;line-height:1.55;color:#0E192F">${esc(mensaje).replace(/\n/g, "<br>")}</p>` : "";
   const meta = [coleccion, minutos(dur)].filter(Boolean).map((x) => esc(String(x))).join(" · ");
@@ -33,7 +34,7 @@ ${meta ? `<p style="margin:8px 0 0;font-size:13px;color:#8FB8EC">${meta}</p>` : 
 <tr><td style="padding:26px 28px 8px">
 <p style="margin:0 0 14px;font-size:16px;color:#0E192F">Hola, ${pila}:</p>
 ${msg}
-<p style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#0E192F">Te hemos preparado este vídeo. Puedes verlo cuando quieras desde el ordenador o el móvil.</p>
+<p style="margin:0 0 22px;font-size:16px;line-height:1.55;color:#0E192F">Te hemos preparado este vídeo. Puedes verlo cuando quieras desde el ordenador o el móvil.${pdf ? ` Te adjuntamos también el documento <b>${esc(pdf)}</b> para trabajar con él; lo tienes además en la página del vídeo.` : ""}</p>
 <p style="margin:0 0 26px"><a href="${enlace}" style="display:inline-block;background:#254D9D;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:14px 26px;border-radius:999px">Ver el vídeo</a></p>
 <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#5B6478">El enlace es personal: no lo reenvíes. Funciona hasta el ${fechaLarga(caduca)}.</p>
 <p style="margin:0 0 22px;font-size:13px;line-height:1.5;color:#5B6478;word-break:break-all">Si el botón no funciona, copia esta dirección: ${enlace}</p>
@@ -42,7 +43,7 @@ ${msg}
 <p style="margin:0;font-size:14px;font-weight:600;color:#0E192F">Si no mejoras, empeoras.</p>
 <p style="margin:4px 0 0;font-size:12px;color:#5B6478">Grupo Arestora · grupoarestora.com</p>
 </td></tr></table></td></tr></table></body></html>`;
-  const texto = `Hola, ${nombre.split(" ")[0]}:\n\n${mensaje ? mensaje + "\n\n" : ""}Te hemos preparado este vídeo: ${titulo}.\n\nVer el vídeo: ${enlace}\n\nEl enlace es personal: no lo reenvíes. Funciona hasta el ${fechaLarga(caduca)}.\n\nGrupo Arestora`;
+  const texto = `Hola, ${nombre.split(" ")[0]}:\n\n${mensaje ? mensaje + "\n\n" : ""}Te hemos preparado este vídeo: ${titulo}.${pdf ? ` Te adjuntamos el documento ${pdf}.` : ""}\n\nVer el vídeo: ${enlace}\n\nEl enlace es personal: no lo reenvíes. Funciona hasta el ${fechaLarga(caduca)}.\n\nGrupo Arestora`;
   return { html, texto };
 }
 
@@ -71,8 +72,26 @@ Deno.serve(async (req) => {
   }
 
   const { data: envios } = await sb.from("ci_envios")
-    .select("id, token, mensaje, caduca_at, persona:ci_personas(nombre, correo), video:ci_videos(titulo, duracion_s, coleccion:ci_colecciones(nombre))")
+    .select("id, token, mensaje, caduca_at, persona:ci_personas(nombre, correo), video:ci_videos(titulo, duracion_s, adjunto, adjunto_nombre, coleccion:ci_colecciones(nombre))")
     .in("id", ids);
+
+  // Documento adjunto (uno por vídeo; se descarga una sola vez)
+  const conAdjunto = b.con_adjunto !== false;
+  const adjuntos = new Map<string, { filename: string; content: string } | null>();
+  const adjuntoDe = async (v: any) => {
+    if (!conAdjunto || !v?.adjunto) return null;
+    if (adjuntos.has(v.adjunto)) return adjuntos.get(v.adjunto)!;
+    let a: { filename: string; content: string } | null = null;
+    const { data } = await sb.storage.from("ci-videos").download(v.adjunto);
+    if (data) {
+      const bytes = new Uint8Array(await data.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      a = { filename: v.adjunto_nombre || "Documento.pdf", content: btoa(bin) };
+    }
+    adjuntos.set(v.adjunto, a);
+    return a;
+  };
 
   const resultado: { id: string; nombre: string; estado: string; error?: string }[] = [];
   for (const e of envios || []) {
@@ -84,13 +103,15 @@ Deno.serve(async (req) => {
     if (!p?.correo) { await marcar("error", "Esta persona no tiene correo"); continue; }
     if (!clave) { await marcar("pendiente", "Falta conectar el correo (clave de Resend)"); continue; }
     const enlace = VISOR + e.token;
-    const c = correo(p.nombre, v.titulo, v.coleccion?.nombre || null, v.duracion_s, e.mensaje, enlace, e.caduca_at);
+    const adj = await adjuntoDe(v);
+    if (conAdjunto && v?.adjunto && !adj) { await marcar("error", "No se ha podido leer el documento adjunto"); continue; }
+    const c = correo(p.nombre, v.titulo, v.coleccion?.nombre || null, v.duracion_s, e.mensaje, enlace, e.caduca_at, adj?.filename || null);
     const asunto = b.asunto ? String(b.asunto).slice(0, 150) : `Vídeo: ${v.titulo}`;
     try {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: remitente, to: [p.correo], subject: asunto, html: c.html, text: c.texto }),
+        body: JSON.stringify({ from: remitente, to: [p.correo], subject: asunto, html: c.html, text: c.texto, ...(adj ? { attachments: [adj] } : {}) }),
       });
       if (r.ok) await marcar("enviado", null);
       else await marcar("error", `Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
