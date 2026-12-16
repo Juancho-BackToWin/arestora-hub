@@ -159,3 +159,7 @@ Cada vídeo puede llevar un documento PDF (columnas `ci_videos.adjunto` y `adjun
 ## 16/12/2026 · «Enviármelo a mí»
 
 En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de la sesión. La primera vez crea en `ci_personas` una ficha con `es_direccion = true`, que no sale en Personas, grupos ni indicadores, y cuyos envíos no cuentan en las cifras ni en las tarjetas de los vídeos.
+
+## 16/12/2026 · Envío por el servidor propio
+
+`ci-enviar` envía por el servidor de correo de Grupo Arestora (arestoraconsultores.com) si existen los secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (y `SMTP_PORT`, 465 por defecto). Si no existen, sigue por Resend. Motivo: los correos de Resend con remitente @grupoarestora.com llegaban a spam en el propio servidor. Remitente: `Juancho Armental · Grupo Arestora <juancho@grupoarestora.com>` (`hub_interno.ci_remitente`).

@@ -2,7 +2,10 @@
 // POST {video_id, persona_ids: [], mensaje?, asunto?, con_adjunto?}  → crea un envío por persona y manda el correo con su enlace personal.
 // POST {reenviar: envio_id}                            → vuelve a mandar un envío ya creado (mismo enlace).
 // Si el vídeo tiene documento PDF (ci_videos.adjunto) va adjunto al correo salvo con_adjunto:false.
-// Correo por Resend (secreto RESEND_API_KEY). Remitente en hub_interno.ci_remitente.
+// Correo: por el servidor propio de Grupo Arestora si existen los secretos SMTP_HOST, SMTP_USER y SMTP_PASS
+// (SMTP_PORT opcional, 465 por defecto; Supabase no deja salir por 25 ni 587). Si no, por Resend (RESEND_API_KEY).
+// Remitente en hub_interno.ci_remitente (debe ser el buzón de SMTP_USER cuando se envía por SMTP).
+import nodemailer from "npm:nodemailer@6.9.16";
 import { CORS, json, servicio, puede } from "./_ci_comun.ts";
 
 const VISOR = "https://arestora-hub.vercel.app/ver.html?t=";
@@ -54,6 +57,11 @@ Deno.serve(async (req) => {
   const sb = servicio();
   const b = await req.json().catch(() => ({}));
   const clave = Deno.env.get("RESEND_API_KEY") || "";
+  const smtpHost = Deno.env.get("SMTP_HOST") || "", smtpUser = Deno.env.get("SMTP_USER") || "", smtpPass = Deno.env.get("SMTP_PASS") || "";
+  const smtpPort = Number(Deno.env.get("SMTP_PORT") || 465);
+  const smtp = smtpHost && smtpUser && smtpPass
+    ? nodemailer.createTransport({ host: smtpHost, port: smtpPort, secure: smtpPort === 465, auth: { user: smtpUser, pass: smtpPass } })
+    : null;
   const { data: rem } = await sb.from("hub_interno").select("valor").eq("clave", "ci_remitente").maybeSingle();
   const remitente = rem?.valor || "Grupo Arestora <direccion@grupoarestora.com>";
 
@@ -101,13 +109,19 @@ Deno.serve(async (req) => {
       resultado.push({ id: e.id, nombre: p?.nombre || "", estado, ...(error ? { error } : {}) });
     };
     if (!p?.correo) { await marcar("error", "Esta persona no tiene correo"); continue; }
-    if (!clave) { await marcar("pendiente", "Falta conectar el correo (clave de Resend)"); continue; }
+    if (!clave && !smtp) { await marcar("pendiente", "Falta conectar el correo (clave de Resend)"); continue; }
     const enlace = VISOR + e.token;
     const adj = await adjuntoDe(v);
     if (conAdjunto && v?.adjunto && !adj) { await marcar("error", "No se ha podido leer el documento adjunto"); continue; }
     const c = correo(p.nombre, v.titulo, v.coleccion?.nombre || null, v.duracion_s, e.mensaje, enlace, e.caduca_at, adj?.filename || null);
     const asunto = b.asunto ? String(b.asunto).slice(0, 150) : `Vídeo: ${v.titulo}`;
     try {
+      if (smtp) {
+        await smtp.sendMail({ from: remitente, to: p.correo, subject: asunto, html: c.html, text: c.texto,
+          attachments: adj ? [{ filename: adj.filename, content: adj.content, encoding: "base64", contentType: "application/pdf" }] : [] });
+        await marcar("enviado", null);
+        continue;
+      }
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${clave}`, "Content-Type": "application/json" },
@@ -119,5 +133,5 @@ Deno.serve(async (req) => {
       await marcar("error", String(err).slice(0, 200));
     }
   }
-  return json({ ok: true, correo_conectado: !!clave, resultado });
+  return json({ ok: true, correo_conectado: !!(clave || smtp), via: smtp ? "smtp" : "resend", resultado });
 });
