@@ -2,7 +2,14 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 16/12/2026
+## Última actualización: 20/12/2026
+
+### Hecho el 20/12/2026 · v5.9 · Semáforo del Cerebro Deporte Seguro (F17)
+- **Petición de Juancho:** ver en el Hub, de un vistazo, si el Cerebro Deporte Seguro funciona: verde funciona, amarillo algún fallo, rojo no funciona.
+- **Panel `cerebro_ds`** en `hub_paneles` (`captacion-arestora`), asignado a la herramienta `deporteseguro` (`supabase/migrations/20261220_hub_panel_cerebro_ds.sql`, con el contrato de datos). Lo publica cada pasada del Cerebro con `hub_publicar('cerebro_ds', …, 'cerebro-deporte-seguro')`. Sin datos de personas ni de menores.
+- **Quién pone el color:** el Cerebro declara verde/amarillo/rojo y su próxima pasada; el Hub lo pone **rojo por su cuenta** si pasan 3 h de la próxima pasada sin publicar (un cerebro parado no puede avisar), o si no ha publicado nunca.
+- **Dónde se ve:** primera tarjeta de «Cómo va», franja en la tarjeta de DeporteSeguro (su espacio) y, si es amarillo o rojo, una línea en «Te necesita» con el número en el globo.
+- Probado en 390 y 1280 px con sesión simulada en cinco casos (verde, amarillo, rojo declarado, rojo por no publicar, sin panel): sin errores de consola ni scroll horizontal.
 
 ### Hecho el 16/12/2026 · Usuarios: correo editable
 - En «Usuarios y accesos» → «Editar» se puede cambiar el correo (que es también el usuario para entrar). Lo hace la función `hub-usuarios` (acción `correo`), que lo cambia a la vez en la cuenta de acceso y en `perfiles` (Radar); si el perfil falla, deshace el cambio. Queda en el registro.
