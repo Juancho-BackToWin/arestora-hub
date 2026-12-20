@@ -46,7 +46,7 @@ se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y 
 | Accesos | `hub_accesos` (cuenta, herramienta = id del catálogo, `secciones` o todas). Las partes de cada herramienta están en `hub_secciones` (qué llaves del panel protege cada una) y el panel de cada herramienta en `hub_paneles_app`. Funciones: `hub_es_admin()`, `hub_puede(app, seccion)`, `hub_mis_permisos()`. Pantalla: `usuarios.html` (solo administración; «Mi cuenta» para todos). Altas y contraseñas: función `hub-usuarios`. Cada cambio queda en `hub_registro` |
 | Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. Lectura directa solo administración; el resto lee con `hub_panel(clave)`, que quita las partes sin permiso |
 | Cómo se escriben | Las tareas programadas llaman a `hub_publicar(clave, datos, origen)`; Red BTW y el Lab llaman a `hub_recibir(panel, ficha, datos)` con su ficha |
-| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller` |
+| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller`, `cerebro_ds` (semáforo del Cerebro Deporte Seguro: rojo si no publica 3 h después de su próxima pasada) |
 | Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita». Al guardar, la base de datos quita de `esperan_ok` lo cerrado en `hub_avisos_cerrados` (botón «Ya está resuelto») y aparta en `esperan_ok_caducados` lo que tenga `desde` de hace más de 14 días |
 | Salud | La portada avisa si un panel lleva más horas sin actualizar que su límite (tareas 14 h, publicidad 26 h, red, lab y seller 1 h, geo 8 días) y lista las automatizaciones en rojo de `lab.datos.salud` |
 | Versión | `public/version.json` lleva una huella; si no coincide con la de `hub.html`, el botón «Actualizar» se enciende |
@@ -105,6 +105,7 @@ en `pintarCifras()`.
 | F13 | Notificación al móvil cuando entra algo nuevo en «Te necesita» | Fase 4 |
 | F14 | Sección «Aresstore Seller Hub» con enlace directo a cada pantalla del Seller Hub y a Seller Central | Hecha (v5.3) |
 | F15 | Avisos del Seller en «Te necesita» (panel `seller`, solo texto de lo pendiente) | Hecha (v5.4) |
+| F17 | Semáforo del Cerebro Deporte Seguro (verde funciona, amarillo algún fallo, rojo no funciona) en «Cómo va», en la tarjeta de DeporteSeguro y en «Te necesita» | Hecha (v5.9) |
 | F16 | Usuarios y accesos: administradores (Juancho y María José), acceso por herramienta y por parte de cada herramienta, registro de cambios, «Mi cuenta» para cambiar la contraseña | Hecha (v5.8) |
 
 ---

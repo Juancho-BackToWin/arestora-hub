@@ -140,6 +140,22 @@
   footer{background:var(--tinta);color:rgba(255,255,255,.8);padding:20px 0;margin-top:34px;font-size:13px}
   footer .ancho{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   [hidden]{display:none!important}
+
+  /* Semáforo del Cerebro Deporte Seguro (20/12/2026) */
+  .sem{display:inline-flex;align-items:center;gap:8px}
+  .sem i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+  .sem[data-c="verde"] i{background:#2BA35A;box-shadow:0 0 0 4px var(--verde-f)}
+  .sem[data-c="amarillo"] i{background:#E3A008;box-shadow:0 0 0 4px var(--ambar-f)}
+  .sem[data-c="rojo"] i{background:#D93025;box-shadow:0 0 0 4px var(--rojo-f);animation:latido 1.6s ease-in-out infinite}
+  @keyframes latido{50%{box-shadow:0 0 0 7px var(--rojo-f)}}
+  @media (prefers-reduced-motion:reduce){.sem[data-c="rojo"] i{animation:none}}
+  .cifra.cerebro[data-c="verde"]{border-color:#9FD5B1;background:var(--verde-f)}
+  .cifra.cerebro[data-c="amarillo"]{border-color:#F0D58A;background:var(--ambar-f)}
+  .cifra.cerebro[data-c="rojo"]{border-color:#F2B8B1;background:var(--rojo-f)}
+  .cifra.cerebro b.sem{font-size:22px;display:flex}
+  .sem i{display:inline-block}
+  .card .cerebro-tira{font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:9px;background:#F4F7FC;color:#3D4C68}
+  .card .cerebro-tira b{color:var(--texto)}
 </style>
 </head>
 <body>
@@ -183,7 +199,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v581-20261216";
+const HUELLA = "hub-v590-20261220";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -208,8 +224,29 @@ const PANELES = {
   geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
   ranking:    {nombre:"Ranking RRHH",        url:"ranking-rrhh.html",  limite_h:26},
   odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26},
-  seller:     {nombre:"Aresstore Seller Hub", url:"https://aresstore-seller-hub.vercel.app/#gestion/vivo", limite_h:1}
+  seller:     {nombre:"Aresstore Seller Hub", url:"https://aresstore-seller-hub.vercel.app/#gestion/vivo", limite_h:1},
+  /* El Cerebro no usa límite fijo: dice cuándo es su próxima pasada y el semáforo lo calcula (semaforoCerebro). */
+  cerebro_ds: {nombre:"Cerebro Deporte Seguro", url:"https://deporteseguro.grupoarestora.com", limite_h:Infinity}
 };
+
+/* ---------- Semáforo del Cerebro Deporte Seguro (20/12/2026, Juancho) ----------
+   Verde: funciona. Amarillo: funciona con algún fallo. Rojo: el Cerebro no funciona.
+   El color lo decide el Hub, no solo el Cerebro: si no publica a su hora (próxima pasada + 3 h),
+   se pone rojo aunque lo último que dijera fuera verde, porque un cerebro parado no puede avisar. */
+const MARGEN_CEREBRO_H = 3;
+function semaforoCerebro(p){
+  if(!p) return {c:"rojo", t:"No funciona", m:"No hay datos del Cerebro en el Hub: no ha publicado nunca"};
+  const d = p.datos || {};
+  const prox = Date.parse(d.proxima_pasada || "");
+  const ult = d.ultima_pasada || p.actualizado;
+  const hUlt = horasDesde(ult);
+  const tarde = !isNaN(prox) ? (Date.now() - prox) / 36e5 > MARGEN_CEREBRO_H : (hUlt !== null && hUlt > 75);
+  const cuando = hUlt === null ? "" : ` · última pasada hace ${hace(hUlt)}`;
+  if(tarde) return {c:"rojo", t:"No funciona", m:`No ha hecho la pasada prevista${!isNaN(prox) ? " del " + new Date(prox).toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}) : ""}${cuando}`};
+  const e = ["verde","amarillo","rojo"].includes(d.estado) ? d.estado : "amarillo";
+  const t = {verde:"Funciona", amarillo:"Algún fallo", rojo:"No funciona"}[e];
+  return {c:e, t, m:String(d.motivo || (e === "verde" ? "Todo medido y sin fallos pendientes" : "Sin motivo indicado")) + cuando, modo:String(d.modo || "")};
+}
 
 /* ---------- Te necesita: todo lo que espera a Juancho, de todos los paneles, en una lista ---------- */
 function pendientesDe(k, d){
@@ -241,6 +278,11 @@ function listaNecesita(){
     const h = horasDesde(p.actualizado);
     if(h !== null && h > PANELES[k].limite_h)
       L.push({t:`${PANELES[k].nombre} no se actualiza desde hace ${hace(h)}: la tarea que lo alimenta puede estar parada`, href:PANELES[k].url, de:"Vigilancia del Hub", tipo:"salud"});
+  }
+  // Cerebro Deporte Seguro: amarillo o rojo entra en «Te necesita» (solo para quien puede ver su panel).
+  if(P.cerebro_ds || (PERM && PERM.admin)){
+    const sc = semaforoCerebro(P.cerebro_ds);
+    if(sc.c !== "verde") L.push({t:`Cerebro Deporte Seguro · ${sc.t.toLowerCase()}: ${sc.m}`, href:PANELES.cerebro_ds.url, de:"Vigilancia del Hub", tipo:"salud"});
   }
   // Automatizaciones en rojo según la salud del Lab.
   const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
@@ -351,7 +393,15 @@ function pintarCifras(){
     + `<div class="cifra pend"><b>Presupuestos abiertos</b><span class="et">${o ? "Esperando la clave de Odoo" : "Pendiente de conectar Odoo"}</span><span class="sub">Se rellena solo en cuanto Odoo responda</span></div>`;
   const tile = t => t.href ? `<a class="cifra" href="${t.href}"${/^https?:/.test(t.href) ? ' target="_blank" rel="noopener"' : ""}><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></a>`
     : `<div class="cifra"><b>${esc(t.b)}</b><span class="et">${esc(t.et)}</span><span class="sub">${esc(t.sub)}</span></div>`;
-  c.innerHTML = O.map(tile).join("") + pendOdoo + T.map(tile).join("");
+  /* Cerebro Deporte Seguro: semáforo. Primero de todo: si está rojo, es lo que más importa. */
+  let cer = "";
+  if(P.cerebro_ds || (PERM && PERM.admin)){
+    const sc = semaforoCerebro(P.cerebro_ds);
+    const dd = P.cerebro_ds && P.cerebro_ds.datos || {};
+    const extra = [sc.modo ? `modo ${sc.modo.toLowerCase()}` : "", num(dd.arreglos_7d) ? `${dd.arreglos_7d} arreglos en 7 días` : ""].filter(Boolean).join(" · ");
+    cer = `<div class="cifra cerebro" data-c="${sc.c}" role="status"><b class="sem" data-c="${sc.c}"><i aria-hidden="true"></i>${esc(sc.t)}</b><span class="et">Cerebro Deporte Seguro</span><span class="sub">${esc(sc.m)}${extra ? " · " + esc(extra) : ""}</span></div>`;
+  }
+  c.innerHTML = cer + O.map(tile).join("") + pendOdoo + T.map(tile).join("");
 }
 
 /* ---------- Herramientas: solo lo que funciona, agrupado por lo que vas a hacer ---------- */
@@ -370,9 +420,15 @@ function tarjeta(h){
   return `<article class="card" style="--c:${h.color || "#1B4FD8"}">
     ${n > 0 ? `<span class="globo" title="${n} esperan tu intervención">${n}</span>` : ""}
     ${icono}
-    <div class="cuerpo"><h4>${esc(h.nombre)}</h4><p>${esc(h.descripcion)}</p>
+    <div class="cuerpo"><h4>${esc(h.nombre)}</h4><p>${esc(h.descripcion)}</p>${tiraCerebro(h)}
       <div class="acc"><a class="p" href="${esc(destino)}"${nueva}>${sinSesion ? "Entrar con tu cuenta" : "Abrir"}</a>${extra}</div></div>
   </article>`;
+}
+/* En la tarjeta de Deporte Seguro, el estado de su Cerebro (su espacio correspondiente). */
+function tiraCerebro(h){
+  if(h.id !== "deporteseguro" || !conSesion || !(P.cerebro_ds || (PERM && PERM.admin))) return "";
+  const sc = semaforoCerebro(P.cerebro_ds);
+  return `<div class="cerebro-tira"><span class="sem" data-c="${sc.c}"><i aria-hidden="true"></i><b>Cerebro: ${esc(sc.t.toLowerCase())}</b></span><br>${esc(sc.m)}</div>`;
 }
 function pintarHerramientas(){
   if(PERM && !PERM.acceso){ $("#herramientas").innerHTML = ""; return; }
