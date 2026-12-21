@@ -44,6 +44,12 @@ h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:7
 .ok ul{list-style:none;margin:10px 0 0;padding:0}
 .ok li{border-top:1px solid var(--nline);padding:11px 0 12px;font-size:15px}
 .ok li small{display:block;color:var(--nmute);font-size:12.5px}
+.ok .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ok button{font:inherit;font-size:14px;font-weight:600;border-radius:10px;border:1px solid var(--nline);background:transparent;color:#fff;padding:8px 14px;min-height:40px;cursor:pointer}
+.ok button.si{background:#2E9E6A;border-color:#2E9E6A}
+.ok button:disabled{opacity:.5;cursor:default}
+.ok textarea{width:100%;margin-top:8px;font:inherit;font-size:14px;border-radius:10px;border:1px solid var(--nline);background:#0B1426;color:#fff;padding:8px 10px;min-height:70px}
+.ok .hecha{font-size:13px;color:var(--nacc);margin-top:6px}
 main{padding:4px max(5vw,16px) 30px}
 section{margin-top:26px}
 section>h2{font-size:19px;margin:0 0 10px;font-weight:700}
@@ -134,27 +140,61 @@ function pintar(p){
   cif.innerHTML = `
     <div class="cifra"><b>${obj.length ? `${cumplen}/${obj.length}` : "—"}</b><span>objetivos en verde</span></div>
     <div class="cifra"><b>${arr(D.hecho).length || Number(D.arreglos_7d) || 0}</b><span>cambios en 7 días</span></div>
-    <div class="cifra"><b>${arr(D.aprendido).length}</b><span>aprendizajes en 7 días</span></div>`;
+    <div class="cifra"><b>${arr(D.aprendido).length || arr(D.aprendizajes).length}</b><span>aprendizajes en 7 días</span></div>`;
+  /* Lo que espera tu respuesta: OK / No / Cambia desde aquí (22/12/2026). El Cerebro lo lee en su siguiente
+     pasada (hub_cerebro_leer_respuestas) y el aviso se cierra para que no vuelva. Vale para todos los cerebros. */
   const ok = arr(D.esperan_ok).filter(x => x && (x.que || x.tarea));
-  $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu OK" : "esperan tu OK"}</h2>
-    <ul>${ok.map(x => `<li>${esc(x.que || x.tarea)}${x.por_que ? `<small>${esc(x.por_que)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}</li>`).join("")}</ul></div>` : "";
+  $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu respuesta" : "esperan tu respuesta"}</h2>
+    <ul>${ok.map((x, i) => `<li data-i="${i}"><b>${esc(x.que || x.tarea)}</b>${(x.por_que || x.porque) ? `<small>${esc(x.por_que || x.porque)}</small>` : ""}${x.coste ? `<small>Coste: ${esc(x.coste)}</small>` : ""}${x.si_no_respondes ? `<small>Si no respondes: ${esc(x.si_no_respondes)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}
+      <div class="bt"><button class="si" data-r="OK" type="button">OK</button><button data-r="NO" type="button">No</button><button data-r="CAMBIA" type="button">Cambia…</button></div>
+      <textarea hidden placeholder="Qué hay que cambiar"></textarea><p class="hecha" hidden></p></li>`).join("")}</ul></div>` : "";
+  $("#ok").querySelectorAll("li[data-i]").forEach(li => {
+    const x = ok[Number(li.dataset.i)], ta = li.querySelector("textarea"), est = li.querySelector(".hecha");
+    li.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      const r = b.dataset.r;
+      if(r === "CAMBIA" && ta.hidden){ ta.hidden = false; ta.focus(); b.textContent = "Enviar el cambio"; return; }
+      if(r === "CAMBIA" && !ta.value.trim()){ ta.focus(); return; }
+      li.querySelectorAll("button").forEach(z => z.disabled = true);
+      try{
+        const c = await HubSesion.cliente();
+        const { error } = await c.rpc("hub_responder_cerebro", {p_panel:k, p_item_id:String(x.id || ""), p_que:String(x.que || x.tarea), p_respuesta:r, p_comentario: r === "CAMBIA" ? ta.value.trim() : null});
+        if(error) throw error;
+        est.hidden = false; est.textContent = `Respondido: ${r === "OK" ? "OK" : r === "NO" ? "No" : "Cambia"}. El Cerebro lo verá en su próxima pasada.`;
+      }catch(e){
+        li.querySelectorAll("button").forEach(z => z.disabled = false);
+        est.hidden = false; est.textContent = "No se ha podido guardar. Vuelve a intentarlo.";
+      }
+    });
+  });
 
   const html = [];
   if(D.resumen) html.push(`<section><h2>Lo que tienes que saber</h2><div class="resumen">${esc(D.resumen)}</div></section>`);
   html.push(lista("Objetivos", obj, o => {
     const pct = Number(o.progreso_pct);
     return `<div class="fila"><span class="pill ${color(o.estado)}">${esc(o.estado === "verde" ? "En meta" : o.estado === "rojo" ? "Lejos" : o.estado === "amarillo" ? "En camino" : "Sin medir")}</span><b>${esc(o.nombre)}</b>
-      <span class="m">Ahora: ${esc(o.valor ?? "—")} · Meta: ${esc(o.meta ?? "—")}${o.nota ? " · " + esc(o.nota) : ""}</span>
+      <span class="m">Ahora: ${esc(o.valor ?? o.actual ?? "—")} · Meta: ${esc(o.meta ?? "—")}${o.nota ? " · " + esc(o.nota) : ""}</span>
       ${isFinite(pct) && o.progreso_pct !== undefined ? `<div class="barra-p"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>` : ""}</div>`;
   }));
   html.push(lista("Frentes", arr(D.frentes), f => `<div class="fila"><span class="pill ${color(f.estado)}">${esc(f.estado === "sin_medir" ? "Sin medir" : f.estado || "")}</span><b>${esc(f.nombre)}</b>${f.nota ? `<span class="m">${esc(f.nota)}</span>` : ""}</div>`));
-  html.push(lista("Lo que ha hecho (7 días)", arr(D.hecho), h => `<div class="fila">${esc(h.que)}<span class="m">${fecha(h.fecha)}${h.canal ? " · " + esc(h.canal) : ""}${h.por_que ? " · " + esc(h.por_que) : ""}</span></div>`, "Nada nuevo en los últimos 7 días."));
-  html.push(lista("Lo que ha aprendido (7 días)", arr(D.aprendido), a => `<div class="fila">${esc(a.que)}<span class="m">${a.evidencia ? esc(a.evidencia) + " · " : ""}${a.aplica_a ? "Se aplica en: " + esc(a.aplica_a) : ""}</span></div>`));
+  html.push(lista("Lo que ha hecho (7 días)", arr(D.hecho), h => `<div class="fila">${esc(h.que)}<span class="m">${fecha(h.fecha)}${h.canal || h.area ? " · " + esc(h.canal || h.area) : ""}${h.por_que ? " · " + esc(h.por_que) : ""}</span></div>`, "Nada nuevo en los últimos 7 días."));
+  html.push(lista("Lo que ha aprendido", arr(D.aprendido).length ? arr(D.aprendido) : arr(D.aprendizajes), a => `<div class="fila">${esc(a.que)}<span class="m">${a.evidencia ? esc(a.evidencia) + " · " : ""}${a.aplica_a ? "Se aplica en: " + esc(a.aplica_a) : ""}</span></div>`));
   html.push(lista("Piezas ganadoras", arr(D.ganadoras), g => `<div class="fila"><b>${esc(g.canal)}</b> · ${esc(g.pieza)}<span class="m">${esc(g.por_que || "")}${enlace(g.enlace) ? ` · <a href="${esc(g.enlace)}" target="_blank" rel="noopener">Ver</a>` : ""}</span></div>`));
   html.push(lista("Patrones virales que está copiando", arr(D.patrones_virales), v => `<div class="fila"><b>${esc(v.canal)}</b> · ${esc(v.patron)}<span class="m">${esc(v.fuente || "")}${v.estado ? " · " + esc(v.estado) : ""}</span></div>`));
   html.push(lista("Decisiones en prueba", arr(D.decisiones), x => `<div class="fila"><b>${esc(x.id || "")}</b> ${esc(x.que)}<span class="m">${x.evalua ? "Se evalúa el " + esc(x.evalua) : ""}${x.estado ? " · " + esc(x.estado) : ""}</span></div>`));
-  html.push(lista("Lo próximo", arr(D.proximo), x => `<div class="fila">${esc(x.que)}<span class="m">${esc(x.cuando || "")}</span></div>`));
+  html.push(lista("Lo próximo", arr(D.proximo).length ? arr(D.proximo) : arr(D.proximos), x => `<div class="fila">${esc(x.que)}<span class="m">${esc(x.cuando || "")}</span></div>`));
   $("#main").innerHTML = html.join("") || `<div class="vacio">El Cerebro aún no ha publicado detalle.</div>`;
+  misRespuestas();
+}
+/* Lo que has respondido en los últimos 30 días y si el Cerebro ya lo ha leído y qué hizo. */
+async function misRespuestas(){
+  try{
+    const c = await HubSesion.cliente();
+    const { data, error } = await c.rpc("hub_cerebro_mis_respuestas", {p_panel:k});
+    if(error || !arr(data).length) return;
+    const sec = document.createElement("section");
+    sec.innerHTML = `<h2>Tus respuestas</h2>` + arr(data).map(r => `<div class="fila"><span class="pill ${r.leido ? "verde" : "amarillo"}">${r.leido ? "Leída" : "Pendiente"}</span><b>${esc(r.respuesta === "OK" ? "OK" : r.respuesta === "NO" ? "No" : "Cambia")}</b> · ${esc(r.que)}<span class="m">${fecha(r.creado)}${r.comentario ? " · " + esc(r.comentario) : ""}${r.que_hizo ? " · Qué hizo: " + esc(r.que_hizo) : ""}</span></div>`).join("");
+    $("#main").appendChild(sec);
+  }catch(e){}
 }
 
 async function cargar(){

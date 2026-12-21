@@ -4,6 +4,11 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.4 · Responder a los cerebros desde el Hub (todos)
+- **cerebro.html:** cada cosa que espera tu respuesta lleva OK / No / Cambia (con texto). Llama a `hub_responder_cerebro` (Supabase, ya creada); cierra el aviso y el Cerebro lo lee en su próxima pasada con `hub_cerebro_leer_respuestas`. Sección «Tus respuestas» con `hub_cerebro_mis_respuestas` (leída o pendiente y qué hizo el Cerebro).
+- La página acepta los dos nombres de campo que usan los cerebros (`valor`/`actual`, `por_que`/`porque`, `proximo`/`proximos`, `aprendido`/`aprendizajes`) para que ninguno pierda información.
+- Probado en 390 y 1280 px con sesión simulada.
+
 ### Hecho el 22/12/2026 · v5.9.3 · Cerebro de Mente y Personas (panel `cerebro_myp`)
 - **Petición de Juancho:** que la comunicación del Cerebro vaya por el Hub «en el proyecto en cuestión». Mente y Personas pasa al Cerebro de marketing (CEREBRO.md §10-11 de `arestora-marketing`) con su propio panel.
 - **Supabase:** `hub_paneles_app` (`cerebro_myp` → `mente-y-personas`). Publicado su primer panel (amarillo hasta la primera lectura de objetivos, 28/12) con 3 cosas que esperan respuesta.
