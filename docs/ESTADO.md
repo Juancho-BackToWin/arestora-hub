@@ -4,6 +4,12 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.7 · Cerebro de la Red BTW (panel `cerebro_red`)
+- **Petición de Juancho (22/12, 00:38):** un cerebro que gestione la Red Back to Win de principio a fin, sin su OK en el día a día, y que se vea en el Hub.
+- **Supabase:** `hub_paneles_app` (`cerebro_red` → `red-btw`), migración `supabase/migrations/20261222_hub_panel_cerebro_red.sql`. Primer panel publicado el 22/12.
+- **Portada:** línea en `PANELES` y en `CEREBROS` (franja en la tarjeta `red-btw`); **cerebro.html:** entrada `cerebro_red`.
+- Manual, memorias y comprobaciones del Cerebro en el repositorio privado `red-back-to-win/cerebro/` (PR #72). Tarea diaria «Cerebro de la Red BTW · pasada diaria · TEC12».
+
 ### Hecho el 22/12/2026 · v5.9.6 · Cerebros: nota del Cerebro y registro de la migración
 - En «esperan tu OK» se ve también la `nota` de cada punto (qué ha decidido el Cerebro sobre él), que publica el Cerebro de marketing.
 - Añadido `supabase/migrations/20261222_hub_cerebros.sql`: copia de la migración ya aplicada el 22/12 (tabla `hub_cerebro_respuestas`, `hub_responder_cerebro`, `hub_cerebro_mis_respuestas`, `hub_cerebro_leer_respuestas`) en la que se apoyan las respuestas OK / No / Cambia.
