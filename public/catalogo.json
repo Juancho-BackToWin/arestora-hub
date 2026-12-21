@@ -279,6 +279,26 @@
           "avisos": "red",
           "notas": "Entra directo con tu cuenta del Hub, sin correo ni código. El globo cuenta lo que espera tu intervención; se actualiza cada 15 min.",
           "area": "clientes"
+        },
+        {
+          "id": "mente-y-personas",
+          "nombre": "Mente y Personas",
+          "descripcion": "Portal de psicología del grupo alrededor de la Red Back to Win: fichas con fuentes, «Voces de la Red» y captación de psicólogos. Lo gestiona su Cerebro: en esta tarjeta ves cómo va y lo que espera tu respuesta.",
+          "sector": "Portal de psicología · menteypersonas.grupoarestora.com",
+          "estado": "activo",
+          "area": "marca",
+          "color": "#0F766E",
+          "emoji": "🧠",
+          "url": "https://menteypersonas.grupoarestora.com",
+          "privado": false,
+          "avisos": "cerebro_myp",
+          "enlaces": [
+            {
+              "t": "Cerebro",
+              "url": "https://arestora-hub.vercel.app/cerebro.html?c=cerebro_myp"
+            }
+          ],
+          "notas": "Gobernado por el Cerebro de marketing desde el 22/12/2026 (CEREBRO.md §10 de arestora-marketing)."
         }
       ]
     },

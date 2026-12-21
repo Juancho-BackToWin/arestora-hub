@@ -4,6 +4,12 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.3 · Cerebro de Mente y Personas (panel `cerebro_myp`)
+- **Petición de Juancho:** que la comunicación del Cerebro vaya por el Hub «en el proyecto en cuestión». Mente y Personas pasa al Cerebro de marketing (CEREBRO.md §10-11 de `arestora-marketing`) con su propio panel.
+- **Supabase:** `hub_paneles_app` (`cerebro_myp` → `mente-y-personas`). Publicado su primer panel (amarillo hasta la primera lectura de objetivos, 28/12) con 3 cosas que esperan respuesta.
+- **Catálogo:** herramienta nueva `mente-y-personas` (espacio Back to Win, área Marca y web) con `avisos: cerebro_myp`. **Portada:** línea en `PANELES` y en `CEREBROS`; **cerebro.html:** entrada `cerebro_myp`.
+- Probado en 390 y 1280 px con sesión simulada: sin errores de consola ni scroll horizontal.
+
 ### Hecho el 22/12/2026 · v5.9.2 · Cerebro de marketing en el Hub y página común de cerebros (F18)
 - **Petición de Juancho:** «toda la comunicación del Cerebro debe ser a través del Hub… si algo mejoras, aplícalo a todos los cerebros del Hub».
 - **Panel `cerebro_mkt`** (herramienta nueva `cerebro-marketing`, área Vender y captar). Contrato común de cerebros = el de `cerebro_ds` ampliado con campos opcionales (resumen, objetivos, hecho, aprendido, ganadoras, patrones_virales, decisiones, próximo): `supabase/migrations/20261222_hub_panel_cerebro_mkt.sql`. Lo publican las pasadas del Cerebro de marketing (repositorio arestora-marketing, `sistema/CEREBRO.md` §10).
