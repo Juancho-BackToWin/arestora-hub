@@ -26,9 +26,11 @@ de dirección**. Dirección: https://arestora-hub.vercel.app
 4. **Hoja de ruta** (pestaña aparte). Lo que está en proceso, en prototipo, próximamente o en idea.
 
 **Aresstore Seller Hub dentro del Hub** (decisión de Juancho, 14/12/2026). El negocio de Amazon
-tiene su propia sección, «Aresstore Seller Hub», con una tarjeta por bloque de la aplicación
-(Panel, Dinero, Producto, Demanda, Cumplimiento, Referencia) más Seller Central. Cada enlace abre
-directamente su pantalla en https://aresstore-seller-hub.vercel.app (`#gestion/<vista>`). Lo que
+tiene su propia sección, «Aresstore Seller Hub». **Desde el 21/12/2026, un solo enlace** (decisión
+de Juancho: «si en un enlace accedo a todo, no quiero más»): la tarjeta «Aresstore Seller Hub» abre
+«En vivo» (`#gestion/vivo`) y enlaza «Cerebro»; además, Seller Central. Las pantallas antiguas
+(Panel, Dinero, Producto, Demanda, Cumplimiento, Referencia) calculaban con ficheros locales y
+mostraban cifras falsas: se retiraron del Hub y de la propia aplicación. Lo que
 se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y en su Supabase
 (`gestion-arestora`, tablas `amz_*`), y sus cuentas no se mezclan con las del Hub.
 
@@ -103,7 +105,7 @@ en `pintarCifras()`.
 | F11 | Estado de las webs: caídas, copias de seguridad y formularios que dejan de llegar a Odoo | Fase 4 |
 | F12 | Control de proyectos (PAMEE y formación) como herramienta propia, enlazada desde el Hub | Fase 5 · proyecto aparte |
 | F13 | Notificación al móvil cuando entra algo nuevo en «Te necesita» | Fase 4 |
-| F14 | Sección «Aresstore Seller Hub» con enlace directo a cada pantalla del Seller Hub y a Seller Central | Hecha (v5.3) |
+| F14 | Sección «Aresstore Seller Hub»: un solo enlace (En vivo, con Cerebro) y Seller Central | Hecha (v5.3; un solo enlace desde v5.9.1) |
 | F15 | Avisos del Seller en «Te necesita» (panel `seller`, solo texto de lo pendiente) | Hecha (v5.4) |
 | F17 | Semáforo del Cerebro Deporte Seguro (verde funciona, amarillo algún fallo, rojo no funciona) en «Cómo va», en la tarjeta de DeporteSeguro y en «Te necesita» | Hecha (v5.9) |
 | F16 | Usuarios y accesos: administradores (Juancho y María José), acceso por herramienta y por parte de cada herramienta, registro de cambios, «Mi cuenta» para cambiar la contraseña | Hecha (v5.8) |

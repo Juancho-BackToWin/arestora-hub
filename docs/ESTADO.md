@@ -2,7 +2,13 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 20/12/2026
+## Última actualización: 21/12/2026
+
+### Hecho el 21/12/2026 · v5.9.1 · Seller: un solo enlace con datos reales
+- **Petición de Juancho:** «al entrar en el Hub, quiero que los datos sean todos fiables y reales… si en un enlace accedo a todo, no quiero más; saca el resto del Hub».
+- **Por qué:** de las apps del Seller solo «En vivo» y «Cerebro» leen los datos reales (Supabase `gestion-arestora`). Las otras (Panel, Dinero, Producto, Demanda, Cumplimiento, Referencia) calculaban con ficheros cargados a mano en cada navegador; en el Chrome de la oficina el Panel decía «Ventas 30 d: 0 €» y «Beneficio −772 €».
+- **Catálogo:** el espacio `aresstore-seller` queda con una tarjeta, «Aresstore Seller Hub» → `#gestion/vivo` con el enlace «Cerebro», y Seller Central (más la entrada archivada de avisos). Mantiene `avisos: "seller"`.
+- **En la aplicación del seller** (PR #51 de `aresstore-seller-hub`): la versión publicada solo enseña «En vivo» y «Cerebro», entra directa en «En vivo» y los enlaces viejos `#gestion/<pantalla>` acaban ahí.
 
 ### Hecho el 20/12/2026 · v5.9 · Semáforo del Cerebro Deporte Seguro (F17)
 - **Petición de Juancho:** ver en el Hub, de un vistazo, si el Cerebro Deporte Seguro funciona: verde funciona, amarillo algún fallo, rojo no funciona.
