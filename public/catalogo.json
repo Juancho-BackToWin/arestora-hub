@@ -442,6 +442,24 @@
           "area": "vender"
         },
         {
+          "id": "cerebro-marketing",
+          "nombre": "Cerebro de marketing",
+          "descripcion": "Lo que decide y hace el Cerebro de marketing en todos los canales (LinkedIn, Facebook, Instagram, Meta Ads, web, blog e IA): si funciona, qué ha hecho, qué ha aprendido, cómo van los objetivos, qué piezas han sido ganadoras y qué patrones virales está copiando. Todo lo que espera tu OK aparece aquí y en «Te necesita».",
+          "sector": "Interno · comercial y marketing",
+          "estado": "activo",
+          "color": "#A8175E",
+          "emoji": "🧠",
+          "url": "cerebro.html?c=cerebro_mkt",
+          "stack": "Página del Hub + Supabase + tareas del Cerebro (repositorio arestora-marketing)",
+          "acceso": [
+            "admin"
+          ],
+          "privado": true,
+          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
+          "avisos": "cerebro_mkt",
+          "area": "vender"
+        },
+        {
           "id": "visibilidad-ia",
           "nombre": "Visibilidad IA",
           "descripcion": "Si Grupo Arestora aparece cuando alguien pregunta a una IA por lo que hacemos: presencia por línea y por motor desde el 27/10/2026, última auditoría técnica de las tres webs y los OK que esperan.",
