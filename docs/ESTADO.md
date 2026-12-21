@@ -2,7 +2,13 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 21/12/2026
+## Última actualización: 22/12/2026
+
+### Hecho el 22/12/2026 · v5.9.2 · Cerebro de marketing en el Hub y página común de cerebros (F18)
+- **Petición de Juancho:** «toda la comunicación del Cerebro debe ser a través del Hub… si algo mejoras, aplícalo a todos los cerebros del Hub».
+- **Panel `cerebro_mkt`** (herramienta nueva `cerebro-marketing`, área Vender y captar). Contrato común de cerebros = el de `cerebro_ds` ampliado con campos opcionales (resumen, objetivos, hecho, aprendido, ganadoras, patrones_virales, decisiones, próximo): `supabase/migrations/20261222_hub_panel_cerebro_mkt.sql`. Lo publican las pasadas del Cerebro de marketing (repositorio arestora-marketing, `sistema/CEREBRO.md` §10).
+- **Mejora para todos los cerebros:** `public/cerebro.html?c=<panel>` es la página de detalle común (semáforo, lo que espera tu OK, objetivos, frentes, lo hecho, lo aprendido, ganadoras, patrones virales, decisiones y lo próximo). En `hub.html` los cerebros van en `CEREBROS` (una línea por cerebro): semáforo en «Cómo va» (ahora enlaza a su detalle), línea en «Te necesita» si no está en verde y franja en la tarjeta de su herramienta. El Cerebro Deporte Seguro también tiene ya su página de detalle.
+- Probado en 390 y 1280 px con sesión simulada: sin errores de consola ni scroll horizontal.
 
 ### Hecho el 21/12/2026 · v5.9.1 · Seller: un solo enlace con datos reales
 - **Petición de Juancho:** «al entrar en el Hub, quiero que los datos sean todos fiables y reales… si en un enlace accedo a todo, no quiero más; saca el resto del Hub».
