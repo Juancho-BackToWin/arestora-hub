@@ -4,6 +4,9 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.5 · Página de cerebros: los dos nombres de campo
+- `cerebro.html` acepta los nombres que publica `hub_cerebro.py` de arestora-marketing (`actual`, `porque`, `coste`, `si_no_respondes`, `proximos`, `aprendizajes`, `area`) además de los del contrato (`valor`, `por_que`, `proximo`, `aprendido`, `canal`). Antes, en los paneles `cerebro_mkt` y `cerebro_myp`, los objetivos salían con «Ahora: —» y no se veían «Lo próximo» ni el porqué de lo que espera respuesta.
+
 ### Hecho el 22/12/2026 · v5.9.3 · Cerebro de Mente y Personas (panel `cerebro_myp`)
 - **Petición de Juancho:** que la comunicación del Cerebro vaya por el Hub «en el proyecto en cuestión». Mente y Personas pasa al Cerebro de marketing (CEREBRO.md §10-11 de `arestora-marketing`) con su propio panel.
 - **Supabase:** `hub_paneles_app` (`cerebro_myp` → `mente-y-personas`). Publicado su primer panel (amarillo hasta la primera lectura de objetivos, 28/12) con 3 cosas que esperan respuesta.
