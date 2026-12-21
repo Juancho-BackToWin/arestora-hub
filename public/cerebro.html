@@ -145,7 +145,7 @@ function pintar(p){
     <div class="cifra"><b>${arr(D.aprendido).length || arr(D.aprendizajes).length}</b><span>aprendizajes en 7 días</span></div>`;
   const ok = arr(D.esperan_ok).filter(x => x && (x.que || x.tarea));
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu OK" : "esperan tu OK"}</h2>
-    <ul>${ok.map((x, i) => `<li>${esc(x.que || x.tarea)}${(x.por_que || x.porque) ? `<small>${esc(x.por_que || x.porque)}</small>` : ""}${x.coste ? `<small>Coste: ${esc(x.coste)}</small>` : ""}${x.si_no_respondes ? `<small>Si no respondes: ${esc(x.si_no_respondes)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}
+    <ul>${ok.map((x, i) => `<li>${esc(x.que || x.tarea)}${(x.por_que || x.porque) ? `<small>${esc(x.por_que || x.porque)}</small>` : ""}${x.coste ? `<small>Coste: ${esc(x.coste)}</small>` : ""}${x.nota ? `<small>${esc(x.nota)}</small>` : ""}${x.si_no_respondes ? `<small>Si no respondes: ${esc(x.si_no_respondes)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}
       <div class="resp" data-i="${i}"><button type="button" class="si" data-r="OK">OK</button><button type="button" data-r="NO">No</button><button type="button" data-r="CAMBIA">Cambia algo</button></div></li>`).join("")}</ul>
     <p class="nota" style="color:var(--nmute)">Tu respuesta le llega al Cerebro en su próxima pasada. Abajo ves si ya la ha leído y qué ha hecho.</p></div>` : "";
   responder(ok);

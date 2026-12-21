@@ -4,6 +4,12 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.6 · Cerebros: nota del Cerebro y registro de la migración
+- En «esperan tu OK» se ve también la `nota` de cada punto (qué ha decidido el Cerebro sobre él), que publica el Cerebro de marketing.
+- Añadido `supabase/migrations/20261222_hub_cerebros.sql`: copia de la migración ya aplicada el 22/12 (tabla `hub_cerebro_respuestas`, `hub_responder_cerebro`, `hub_cerebro_mis_respuestas`, `hub_cerebro_leer_respuestas`) en la que se apoyan las respuestas OK / No / Cambia.
+- Las tres tareas del Cerebro Deporte Seguro (guardia diaria, semanal y mensual) leen ya las respuestas con `hub_cerebro_leer_respuestas('cerebro_ds')` al empezar, publican el contrato ampliado (resumen, hecho, próximos, respuestas_leidas) y no mandan el resumen por push: push solo si algo crítico bloquea, empezando por «Abre el Hub:».
+- Probado en 390 y 1280 px con sesión simulada (portada, `cerebro_mkt` y `cerebro_ds`): sin errores de consola ni scroll horizontal.
+
 ### Hecho el 22/12/2026 · v5.9.5 · Página de cerebros: los dos nombres de campo
 - `cerebro.html` acepta los nombres que publica `hub_cerebro.py` de arestora-marketing (`actual`, `porque`, `coste`, `si_no_respondes`, `proximos`, `aprendizajes`, `area`) además de los del contrato (`valor`, `por_que`, `proximo`, `aprendido`, `canal`). Antes, en los paneles `cerebro_mkt` y `cerebro_myp`, los objetivos salían con «Ahora: —» y no se veían «Lo próximo» ni el porqué de lo que espera respuesta.
 
