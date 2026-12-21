@@ -279,6 +279,21 @@
           "avisos": "red",
           "notas": "Entra directo con tu cuenta del Hub, sin correo ni código. El globo cuenta lo que espera tu intervención; se actualiza cada 15 min.",
           "area": "clientes"
+        },
+        {
+          "id": "mente-y-personas",
+          "nombre": "Mente y Personas",
+          "descripcion": "Portal de psicología del grupo alrededor de la Red Back to Win: fichas con fuentes, «Voces de la Red» y captación de psicólogos. Lo gestiona su Cerebro.",
+          "sector": "Portal de psicología · menteypersonas.grupoarestora.com",
+          "estado": "activo",
+          "area": "marca",
+          "color": "#0F766E",
+          "emoji": "🧠",
+          "url": "https://menteypersonas.grupoarestora.com",
+          "privado": false,
+          "avisos": "cerebro_myp",
+          "enlaces": [],
+          "notas": "El Cerebro de marketing lo gobierna desde el 22/12/2026 (CEREBRO.md §10 de arestora-marketing). Su página en el Hub: cerebro.html?c=cerebro_myp."
         }
       ]
     },
@@ -458,6 +473,20 @@
           "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
           "avisos": "geo",
           "area": "marca"
+        },
+        {
+          "id": "cerebro-marketing",
+          "nombre": "Cerebro de marketing",
+          "descripcion": "El sistema que optimiza todo el marketing: objetivos por canal, qué ha cambiado y por qué, qué hará después y lo que espera tu respuesta.",
+          "sector": "Optimización continua · arestora-marketing",
+          "estado": "activo",
+          "area": "marca",
+          "color": "#A8175E",
+          "emoji": "🧠",
+          "url": "cerebro.html?c=cerebro_mkt",
+          "privado": true,
+          "avisos": "cerebro_mkt",
+          "notas": "Página común de cerebros (F18)."
         }
       ]
     },

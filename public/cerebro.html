@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cerebro · Arestora Hub</title>
+<meta name="theme-color" content="#0E192F">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página común de todos los cerebros (F18, 22/12/2026): cerebro.html?c=<panel>. Mismo sistema que visibilidad-ia.html. */
+:root{color-scheme:light;
+--bg:#EAEEF5;--card:#FFFFFF;--ink:#0E192F;--mute:#5B6478;--line:#DCE2EF;--acc:#254D9D;
+--night:#0E192F;--night2:#142443;--nline:#22345A;--nacc:#8FB8EC;--nmute:#C9D6EE;
+--rojo:#D23B3B;--ambar:#E0A21B;--verde:#2E9E6A;--gris:#9AA3B5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto}
+header{background:var(--night);color:#fff;padding:24px max(5vw,16px) 26px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.volver,.salir{color:var(--nacc);font-size:14px;font-weight:500;text-decoration:none;background:none;border:0;font-family:inherit;cursor:pointer;padding:6px 0;min-height:32px}
+.volver:hover,.salir:hover{text-decoration:underline}
+.kicker{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--nacc);margin:0 0 6px}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 10px;font-weight:700}
+.sem{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border-radius:999px;padding:5px 14px;background:var(--night2)}
+.sem i{width:11px;height:11px;border-radius:50%;background:var(--gris)}
+.sem[data-c="verde"] i{background:var(--verde)}.sem[data-c="amarillo"] i{background:var(--ambar)}.sem[data-c="rojo"] i{background:var(--rojo)}
+.act{color:var(--nmute);font-size:14px;margin:10px 0 0}
+.resumen{margin:16px 0 0;font-size:15.5px;line-height:1.55;color:#fff}
+.ok{margin-top:20px;background:var(--night2);border-radius:14px;padding:16px 16px 8px}
+.ok h2{margin:0;color:#fff;font-size:16px;display:flex;align-items:baseline;gap:10px}
+.ok h2 b{font-size:clamp(30px,9vw,44px);color:var(--nacc);line-height:1}
+.ok ul{list-style:none;margin:10px 0 0;padding:0}
+.ok li{border-top:1px solid var(--nline);padding:12px 0 14px;font-size:15px}
+.ok .det{color:var(--nmute);font-size:13.5px;margin:4px 0 0}
+.ok .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ok button{font:inherit;font-size:14px;font-weight:600;border-radius:10px;border:1px solid var(--nline);background:transparent;color:#fff;padding:8px 14px;min-height:40px;cursor:pointer}
+.ok button.si{background:var(--verde);border-color:var(--verde)}
+.ok button:disabled{opacity:.5;cursor:default}
+.ok textarea{width:100%;margin-top:8px;font:inherit;font-size:14px;border-radius:10px;border:1px solid var(--nline);background:#0B1426;color:#fff;padding:8px 10px;min-height:70px}
+.ok .estado{font-size:13px;color:var(--nacc);margin-top:6px}
+main{padding:4px max(5vw,16px) 30px}
+section{margin-top:26px}
+section>h2{font-size:19px;margin:0 0 10px;font-weight:700}
+.tarjeta{background:var(--card);border-radius:14px;padding:6px 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;color:var(--mute);font-weight:500}
+td.n{text-align:right;font-weight:600;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 11px;background:#EEF0F4;color:var(--mute);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gris)}
+.pill.verde{background:#DFF3E9;color:#1D6B47}.pill.verde::before{background:var(--verde)}
+.pill.amarillo{background:#FCEFD6;color:#8A5A00}.pill.amarillo::before{background:var(--ambar)}
+.pill.rojo{background:#FBE3E1;color:#9B2525}.pill.rojo::before{background:var(--rojo)}
+.nota{font-size:13px;color:var(--mute);margin:4px 0 0}
+.bit{list-style:none;margin:0;padding:0}
+.bit li{padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.bit li:last-child{border-bottom:0}
+.bit .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:3px}
+.bit .tipo{font-weight:600;color:var(--acc)}
+.bit a{color:var(--acc)}
+.vacio{background:var(--card);border-radius:14px;padding:22px;margin-top:20px;color:var(--mute)}
+footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="barra"><a class="volver" href="hub.html">← Volver al Hub</a><button class="salir" id="salir" type="button">Cerrar sesión</button></div>
+  <p class="kicker" id="kicker">Cerebro</p>
+  <h1 id="titulo">Cerebro</h1>
+  <span class="sem" id="sem" data-c="" hidden><i aria-hidden="true"></i><span></span></span>
+  <p class="act" id="act">Comprobando tu sesión…</p>
+  <p class="resumen" id="resumen" hidden></p>
+  <div id="ok"></div>
+</header>
+<main id="main"><div class="vacio">Cargando…</div></main>
+<footer>Aquí te cuenta el Cerebro todo lo que hace: cómo va cada objetivo, qué ha cambiado y por qué, qué hará después y lo que necesita de ti. Responde aquí mismo; lo lee en su siguiente pasada.</footer>
+</div>
+<script src="sesion.js"></script>
+<script src="banda.js"></script>
+<script>
+(function(){
+"use strict";
+/* Cerebros conocidos: panel → nombre y herramienta (la de su tarjeta en el Hub). Uno nuevo solo necesita una línea aquí,
+   otra en CEREBROS de hub.html y su fila en hub_paneles_app. */
+const CEREBROS = {
+  cerebro_ds:  {nombre:"Cerebro Deporte Seguro", app:"deporteseguro"},
+  cerebro_mkt: {nombre:"Cerebro de marketing", app:"cerebro-marketing"},
+  cerebro_myp: {nombre:"Cerebro de Mente y Personas", app:"mente-y-personas"}
+};
+const MARGEN_H = 3;
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fecha = s => { const t = Date.parse(s || ""); return isNaN(t) ? esc(s || "") : new Date(t).toLocaleString("es-ES",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}).replace(",", ""); };
+const dia = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? `${m[3]}/${m[2]}` : esc(s || ""); };
+const enlaceSeguro = u => /^https:\/\//.test(u || "") || /^[a-z0-9-]+\.html/.test(u || "") ? u : "";
+$("#salir").onclick = () => HubSesion.salir();
+
+const clave = new URLSearchParams(location.search).get("c") || "";
+const C = CEREBROS[clave];
+
+function semaforo(p){
+  if(!p) return {c:"rojo", t:"No funciona", m:"No ha publicado nunca en el Hub"};
+  const d = p.datos || {};
+  const prox = Date.parse(d.proxima_pasada || "");
+  const ult = Date.parse(d.ultima_pasada || p.actualizado || "");
+  const hUlt = isNaN(ult) ? null : (Date.now() - ult) / 36e5;
+  const tarde = !isNaN(prox) ? (Date.now() - prox) / 36e5 > MARGEN_H : (hUlt !== null && hUlt > 75);
+  if(tarde) return {c:"rojo", t:"No funciona", m:`No ha hecho la pasada prevista${!isNaN(prox) ? " del " + fecha(d.proxima_pasada) : ""}`};
+  const e = ["verde","amarillo","rojo"].includes(d.estado) ? d.estado : "amarillo";
+  return {c:e, t:{verde:"Funciona", amarillo:"Algún fallo", rojo:"No funciona"}[e], m:String(d.motivo || "")};
+}
+
+const TIPOS = {hecho:"Hecho", decision:"Decisión", evaluacion:"Evaluación", aprendizaje:"Aprendizaje", aviso:"Aviso"};
+const ETQ_EST = {verde:"En meta", amarillo:"En camino", rojo:"Por debajo", sin_medir:"Sin medir"};
+
+function pintar(p, resp){
+  const D = p ? p.datos || {} : {};
+  if(p) banda.fijar(p.actualizado, p.origen);
+  const s = semaforo(p);
+  const sem = $("#sem"); sem.hidden = false; sem.dataset.c = s.c; sem.querySelector("span").textContent = s.t;
+  $("#act").textContent = [s.m, D.ultima_pasada ? `Última pasada: ${fecha(D.ultima_pasada)}` : "", D.proxima_pasada ? `próxima: ${fecha(D.proxima_pasada)}` : "", D.modo ? `modo ${String(D.modo).toLowerCase()}` : ""].filter(Boolean).join(" · ");
+  if(D.resumen){ $("#resumen").hidden = false; $("#resumen").textContent = D.resumen; }
+
+  // Lo que espera tu respuesta (con botones: el Cerebro lo lee en su siguiente pasada).
+  const ok = (Array.isArray(D.esperan_ok) ? D.esperan_ok : []).filter(x => x && (x.que || x.tarea));
+  $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu respuesta" : "esperan tu respuesta"}</h2><ul>${ok.map((x, i) => `
+    <li data-i="${i}"><b>${esc(x.que || x.tarea)}</b>
+      ${x.detalle ? `<p class="det">${esc(x.detalle)}</p>` : ""}
+      ${x.para_cuando ? `<p class="det">Para: ${esc(x.para_cuando)}</p>` : ""}
+      <div class="bt"><button class="si" data-r="ok" type="button">OK</button><button data-r="no" type="button">No</button><button data-r="cambia" type="button">Cambia…</button></div>
+      <textarea hidden placeholder="Qué hay que cambiar"></textarea><p class="estado" hidden></p></li>`).join("")}</ul></div>` : "";
+  $("#ok").querySelectorAll("li").forEach(li => {
+    const x = ok[Number(li.dataset.i)], ta = li.querySelector("textarea"), est = li.querySelector(".estado");
+    li.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      const r = b.dataset.r;
+      if(r === "cambia" && ta.hidden){ ta.hidden = false; ta.focus(); b.textContent = "Enviar el cambio"; return; }
+      if(r === "cambia" && !ta.value.trim()){ ta.focus(); return; }
+      li.querySelectorAll("button").forEach(z => z.disabled = true);
+      try{
+        const c = await HubSesion.cliente();
+        const { error } = await c.rpc("hub_responder", {p_panel: clave, p_aviso_id: String(x.id || ""), p_que: String(x.que || x.tarea), p_respuesta: r, p_texto: r === "cambia" ? ta.value.trim() : null});
+        if(error) throw error;
+        est.hidden = false; est.textContent = `Respondido: ${r === "ok" ? "OK" : r === "no" ? "No" : "Cambia"}. El Cerebro lo verá en su siguiente pasada.`;
+      }catch(e){
+        li.querySelectorAll("button").forEach(z => z.disabled = false);
+        est.hidden = false; est.textContent = "No se ha podido guardar. Vuelve a intentarlo.";
+      }
+    });
+  });
+
+  const obj = (Array.isArray(D.objetivos) ? D.objetivos : []).map(o => `<tr><td>${esc(o.nombre)}${o.nota ? `<p class="nota">${esc(o.nota)}</p>` : ""}${o.fuente ? `<p class="nota">Fuente: ${esc(o.fuente)}</p>` : ""}</td>
+    <td class="n">${esc(o.valor ?? "—")}</td><td>${esc(o.meta ?? "—")}</td><td><span class="pill ${esc(o.estado || "")}">${esc(ETQ_EST[o.estado] || "Sin medir")}</span></td></tr>`).join("");
+  const fre = (Array.isArray(D.frentes) ? D.frentes : []).map(f => `<tr><td>${esc(f.nombre)}${f.nota ? `<p class="nota">${esc(f.nota)}</p>` : ""}</td><td><span class="pill ${esc(f.estado || "")}">${esc(ETQ_EST[f.estado] || {verde:"Bien",amarillo:"Con fallos",rojo:"Mal"}[f.estado] || "Sin medir")}</span></td></tr>`).join("");
+  const sig = (Array.isArray(D.siguiente) ? D.siguiente : []).map(x => `<li><div class="cab">${x.cuando ? `<span>${esc(x.cuando)}</span>` : ""}</div>${esc(x.texto)}</li>`).join("");
+  const inf = (Array.isArray(D.informe) ? D.informe : []).slice(0, 40).map(x => { const u = enlaceSeguro(x.enlace);
+    return `<li><div class="cab"><span class="tipo">${esc(TIPOS[x.tipo] || "Nota")}</span><span>${dia(x.fecha)}</span></div>${esc(x.texto)}${x.por_que ? `<p class="nota">Por qué: ${esc(x.por_que)}</p>` : ""}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">Ver →</a>` : ""}</li>`; }).join("");
+  const res = (Array.isArray(resp) ? resp : []).map(r => `<li><div class="cab"><span class="tipo">${r.respuesta === "ok" ? "OK" : r.respuesta === "no" ? "No" : "Cambia"}</span><span>${fecha(r.creado)}</span><span>${r.leido_en ? "leído por el Cerebro" : "pendiente de leer"}</span></div>${esc(r.que)}${r.texto ? `<p class="nota">${esc(r.texto)}</p>` : ""}</li>`).join("");
+
+  $("#main").innerHTML = (!p ? `<div class="vacio">Este Cerebro aún no ha publicado nada en el Hub. Aparecerá aquí en su primera pasada.</div>` : "") + `
+    ${obj ? `<section><h2>Objetivos</h2><div class="tarjeta"><table><thead><tr><th>Objetivo</th><th class="n">Ahora</th><th>Meta</th><th>Estado</th></tr></thead><tbody>${obj}</tbody></table></div></section>` : ""}
+    ${sig ? `<section><h2>Lo próximo que va a hacer</h2><div class="tarjeta"><ul class="bit">${sig}</ul></div></section>` : ""}
+    ${inf ? `<section><h2>Qué ha hecho y por qué</h2><div class="tarjeta"><ul class="bit">${inf}</ul></div></section>` : ""}
+    ${fre ? `<section><h2>Frentes</h2><div class="tarjeta"><table><tbody>${fre}</tbody></table></div></section>` : ""}
+    ${res ? `<section><h2>Tus respuestas</h2><div class="tarjeta"><ul class="bit">${res}</ul></div></section>` : ""}`;
+}
+
+const banda = HubBanda.montar({limite: 75, quien: "El Cerebro"}), freno = {};
+async function cargar(){
+  if(!C){ $("#act").textContent = ""; $("#main").innerHTML = `<div class="vacio">No existe ese Cerebro. Vuelve al Hub y entra desde su tarjeta.</div>`; return; }
+  document.title = `${C.nombre} · Arestora Hub`; $("#titulo").textContent = C.nombre;
+  if(!HubBanda.puedeConsultar(freno)) return;
+  try{
+    const c = await HubSesion.exigirApp(C.app, C.nombre); if(!c) return;
+    const p = await HubSesion.leerPanel(clave);
+    let resp = [];
+    try{ const r = await c.rpc("hub_respuestas_de", {p_panel: clave}); if(!r.error) resp = r.data || []; }catch(e){}
+    pintar(p, resp);
+  }catch(e){
+    banda.fallo(); $("#act").textContent = "No se han podido cargar los datos.";
+    $("#main").innerHTML = `<div class="vacio">No se han podido cargar los datos. Comprueba la conexión y vuelve a intentarlo.</div>`;
+  }
+}
+cargar();
+document.addEventListener("visibilitychange", () => { if(!document.hidden) cargar(); });
+})();
+</script>
+</body>
+</html>
