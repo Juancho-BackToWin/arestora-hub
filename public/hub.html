@@ -199,7 +199,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v596-20261222";
+const HUELLA = "hub-v597-20261222";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -229,7 +229,8 @@ const PANELES = {
   cerebro_ds: {nombre:"Cerebro Deporte Seguro", url:"cerebro.html?c=cerebro_ds", limite_h:Infinity},
   cerebro_mkt:{nombre:"Cerebro de marketing", url:"cerebro.html?c=cerebro_mkt", limite_h:Infinity},
   cerebro_myp:{nombre:"Cerebro de Mente y Personas", url:"cerebro.html?c=cerebro_myp", limite_h:Infinity},
-  cerebro_rk: {nombre:"Cerebro del Ranking",  url:"cerebro.html?c=cerebro_rk",  limite_h:Infinity}
+  cerebro_rk: {nombre:"Cerebro del Ranking",  url:"cerebro.html?c=cerebro_rk",  limite_h:Infinity},
+  cerebro_red:{nombre:"Cerebro de la Red BTW", url:"cerebro.html?c=cerebro_red", limite_h:Infinity}
 };
 /* Cerebros del Hub (22/12/2026): todos con el mismo contrato y el mismo semáforo; cada uno con su
    página de detalle (cerebro.html?c=<panel>) y su franja en la tarjeta de su herramienta.
@@ -238,7 +239,8 @@ const CEREBROS = {
   cerebro_ds:  {nombre:"Cerebro Deporte Seguro", tarjeta:"deporteseguro"},
   cerebro_mkt: {nombre:"Cerebro de marketing",   tarjeta:"cerebro-marketing"},
   cerebro_myp: {nombre:"Cerebro de Mente y Personas", tarjeta:"mente-y-personas"},
-  cerebro_rk:  {nombre:"Cerebro del Ranking",    tarjeta:"ranking-rrhh"}
+  cerebro_rk:  {nombre:"Cerebro del Ranking",    tarjeta:"ranking-rrhh"},
+  cerebro_red: {nombre:"Cerebro de la Red BTW",  tarjeta:"red-btw"}
 };
 const verCerebro = k => !!(P[k] || (PERM && PERM.admin));
 
