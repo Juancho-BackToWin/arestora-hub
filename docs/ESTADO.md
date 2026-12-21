@@ -188,3 +188,11 @@ En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de l
 ## 16/12/2026 · Envío por el servidor propio
 
 `ci-enviar` envía por el servidor de correo de Grupo Arestora (arestoraconsultores.com) si existen los secretos `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (y `SMTP_PORT`, 465 por defecto). Si no existen, sigue por Resend. Motivo: los correos de Resend con remitente @grupoarestora.com llegaban a spam en el propio servidor. Remitente: `Juancho Armental · Grupo Arestora <juancho@grupoarestora.com>` (`hub_interno.ci_remitente`).
+
+## 22/12/2026 · Hub v5.9.4 · Cerebro del Ranking y respuestas desde el Hub (todos los cerebros)
+- Nuevo panel `cerebro_rk` (Cerebro del Ranking de Direcciones de RRHH): línea en `PANELES` y `CEREBROS` de `hub.html` (franja en la tarjeta `ranking-rrhh`), en `CEREBROS` de `cerebro.html` y fila `cerebro_rk → ranking-rrhh` en `hub_paneles_app`. Enlace desde `ranking-rrhh.html`. Manual del Cerebro: `arestora-marketing/ranking/CEREBRO-RANKING.md`.
+- Mejora común a todos los cerebros en `cerebro.html`:
+  - Cada punto de «espera tu OK» lleva los botones OK / No / «Cambia algo» (con comentario obligatorio). Llaman a `hub_responder_cerebro`, que también cierra el aviso en «Te necesita».
+  - Debajo aparece «Tus respuestas (30 días)», que sale de `hub_cerebro_mis_respuestas`: si el Cerebro ya la leyó y qué hizo (`que_hizo`).
+  - Nueva sección «Novedades del Cerebro» (`datos.novedades`; acepta también `informe` y `siguiente`, el contrato de la rama `cerebros-en-el-hub`).
+- Ojo: la rama `cerebros-en-el-hub` (otro chat, 22/12 00:13) se creó antes de la PR #38, reescribe `cerebro.html` con otro contrato (`respuesta` en minúsculas, `leido_en`) que no coincide con la base actual y no está fusionada. Si se retoma, hay que rehacerla encima de `main`.

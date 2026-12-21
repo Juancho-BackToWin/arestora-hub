@@ -44,6 +44,12 @@ h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:7
 .ok ul{list-style:none;margin:10px 0 0;padding:0}
 .ok li{border-top:1px solid var(--nline);padding:11px 0 12px;font-size:15px}
 .ok li small{display:block;color:var(--nmute);font-size:12.5px}
+.resp{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.resp button{font:600 13.5px Poppins,system-ui,sans-serif;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;border:1px solid var(--nline);background:transparent;color:#fff}
+.resp button.si{background:var(--nacc);color:var(--night);border-color:var(--nacc)}
+.resp button:disabled{opacity:.5;cursor:default}
+.resp textarea{width:100%;min-height:64px;border-radius:10px;border:1px solid var(--nline);background:var(--night);color:#fff;font:14px Poppins,system-ui,sans-serif;padding:8px 10px}
+.resp .msg{width:100%;font-size:12.5px;color:var(--nacc)}
 main{padding:4px max(5vw,16px) 30px}
 section{margin-top:26px}
 section>h2{font-size:19px;margin:0 0 10px;font-weight:700}
@@ -91,7 +97,9 @@ const CEREBROS = {
   cerebro_myp: {app:"mente-y-personas", nombre:"Cerebro de Mente y Personas", kicker:"Mente y Personas · portal de psicología",
     pie:"Lo publica cada pasada del Cerebro de marketing sobre el portal menteypersonas.grupoarestora.com (CEREBRO.md §10 del repositorio arestora-marketing). Sin datos de personas: solo el estado del portal y de su Cerebro."},
   cerebro_ds:  {app:"deporteseguro", nombre:"Cerebro Deporte Seguro", kicker:"Deporte Seguro",
-    pie:"Lo publica cada pasada del Cerebro Deporte Seguro. Sin datos de personas ni de menores: solo el estado del propio Cerebro."}
+    pie:"Lo publica cada pasada del Cerebro Deporte Seguro. Sin datos de personas ni de menores: solo el estado del propio Cerebro."},
+  cerebro_rk:  {app:"ranking-rrhh", nombre:"Cerebro del Ranking", kicker:"Ranking de Direcciones de RRHH · Innovation Lab",
+    pie:"Lo publica cada pasada del Cerebro del Ranking. Solo recuentos: ni nombres de personas ni datos de empresas. Manual: arestora-marketing/ranking/CEREBRO-RANKING.md."}
 };
 const MARGEN_H = 3;
 const $ = s => document.querySelector(s);
@@ -126,7 +134,7 @@ function lista(titulo, items, fila, vacio){
 
 function pintar(p){
   const D = p.datos || {}, s = semaforo(p);
-  $("#act").textContent = D.ultima_pasada ? `Última pasada (${esc(D.tipo_pasada || "")}): ${fecha(D.ultima_pasada)} · próxima: ${fecha(D.proxima_pasada)}` : "Aún sin pasadas registradas";
+  $("#act").textContent = D.ultima_pasada ? `Última pasada${D.tipo_pasada ? ` (${esc(D.tipo_pasada)})` : ""}: ${fecha(D.ultima_pasada)} · próxima: ${fecha(D.proxima_pasada)}` : "Aún sin pasadas registradas";
   $("#sem").innerHTML = `<div class="sem" data-c="${s.c}" role="status"><i aria-hidden="true"></i><div><b>${esc(s.t)}${D.modo ? ` · modo ${esc(String(D.modo).toLowerCase())}` : ""}</b><span>${esc(s.m)}</span></div></div>`;
   const obj = arr(D.objetivos);
   const cumplen = obj.filter(o => o.estado === "verde").length;
@@ -137,10 +145,14 @@ function pintar(p){
     <div class="cifra"><b>${arr(D.aprendido).length}</b><span>aprendizajes en 7 días</span></div>`;
   const ok = arr(D.esperan_ok).filter(x => x && (x.que || x.tarea));
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu OK" : "esperan tu OK"}</h2>
-    <ul>${ok.map(x => `<li>${esc(x.que || x.tarea)}${x.por_que ? `<small>${esc(x.por_que)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}</li>`).join("")}</ul></div>` : "";
+    <ul>${ok.map((x, i) => `<li>${esc(x.que || x.tarea)}${x.por_que ? `<small>${esc(x.por_que)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}
+      <div class="resp" data-i="${i}"><button type="button" class="si" data-r="OK">OK</button><button type="button" data-r="NO">No</button><button type="button" data-r="CAMBIA">Cambia algo</button></div></li>`).join("")}</ul>
+    <p class="nota" style="color:var(--nmute)">Tu respuesta le llega al Cerebro en su próxima pasada. Abajo ves si ya la ha leído y qué ha hecho.</p></div>` : "";
+  responder(ok);
 
   const html = [];
   if(D.resumen) html.push(`<section><h2>Lo que tienes que saber</h2><div class="resumen">${esc(D.resumen)}</div></section>`);
+  html.push(lista("Novedades del Cerebro", arr(D.novedades).concat(arr(D.informe).map(x => ({fecha:x.fecha, texto:x.texto || x.que, nivel:x.nivel, enlace:x.enlace}))).slice(0, 15), n => `<div class="fila"><span class="pill ${color(n.nivel)}">${esc(n.nivel === "rojo" ? "Importante" : n.nivel === "amarillo" ? "Atención" : "Info")}</span>${esc(n.texto || n.que)}<span class="m">${fecha(n.fecha)}${enlace(n.enlace) ? ` · <a href="${esc(n.enlace)}" target="_blank" rel="noopener">Ver</a>` : ""}</span></div>`));
   html.push(lista("Objetivos", obj, o => {
     const pct = Number(o.progreso_pct);
     return `<div class="fila"><span class="pill ${color(o.estado)}">${esc(o.estado === "verde" ? "En meta" : o.estado === "rojo" ? "Lejos" : o.estado === "amarillo" ? "En camino" : "Sin medir")}</span><b>${esc(o.nombre)}</b>
@@ -153,8 +165,56 @@ function pintar(p){
   html.push(lista("Piezas ganadoras", arr(D.ganadoras), g => `<div class="fila"><b>${esc(g.canal)}</b> · ${esc(g.pieza)}<span class="m">${esc(g.por_que || "")}${enlace(g.enlace) ? ` · <a href="${esc(g.enlace)}" target="_blank" rel="noopener">Ver</a>` : ""}</span></div>`));
   html.push(lista("Patrones virales que está copiando", arr(D.patrones_virales), v => `<div class="fila"><b>${esc(v.canal)}</b> · ${esc(v.patron)}<span class="m">${esc(v.fuente || "")}${v.estado ? " · " + esc(v.estado) : ""}</span></div>`));
   html.push(lista("Decisiones en prueba", arr(D.decisiones), x => `<div class="fila"><b>${esc(x.id || "")}</b> ${esc(x.que)}<span class="m">${x.evalua ? "Se evalúa el " + esc(x.evalua) : ""}${x.estado ? " · " + esc(x.estado) : ""}</span></div>`));
-  html.push(lista("Lo próximo", arr(D.proximo), x => `<div class="fila">${esc(x.que)}<span class="m">${esc(x.cuando || "")}</span></div>`));
+  html.push(lista("Lo próximo", arr(D.proximo).concat(arr(D.siguiente).map(x => ({que:x.texto || x.que, cuando:x.cuando}))), x => `<div class="fila">${esc(x.que)}<span class="m">${esc(x.cuando || "")}</span></div>`));
+  html.push(`<section id="misresp" hidden></section>`);
   $("#main").innerHTML = html.join("") || `<div class="vacio">El Cerebro aún no ha publicado detalle.</div>`;
+  misRespuestas();
+}
+
+/* Responder desde el Hub (22/12/2026, para todos los cerebros): OK, No o «Cambia algo» con comentario.
+   Queda en hub_cerebro_respuestas; el Cerebro la lee al empezar su pasada (hub_cerebro_leer_respuestas)
+   y cuenta en «que_hizo» lo que hizo con ella. */
+function responder(ok){
+  document.querySelectorAll(".resp").forEach(box => {
+    const x = ok[Number(box.dataset.i)];
+    box.querySelectorAll("button[data-r]").forEach(b => b.onclick = async () => {
+      const r = b.dataset.r;
+      let com = null;
+      if(r === "CAMBIA"){
+        let ta = box.querySelector("textarea");
+        if(!ta){ box.insertAdjacentHTML("beforeend", `<textarea placeholder="¿Qué hay que cambiar?"></textarea><button type="button" class="si" data-env="1">Enviar</button>`); ta = box.querySelector("textarea"); ta.focus();
+          box.querySelector("[data-env]").onclick = () => enviar("CAMBIA", ta.value.trim()); return; }
+        com = ta.value.trim();
+      }
+      enviar(r, com);
+    });
+    async function enviar(r, com){
+      if(r === "CAMBIA" && !com){ aviso("Escribe qué hay que cambiar."); return; }
+      box.querySelectorAll("button").forEach(b => b.disabled = true);
+      try{
+        const c = await HubSesion.cliente();
+        const { error } = await c.rpc("hub_responder_cerebro", {p_panel:k, p_item_id:String(x.id || ""), p_que:String(x.que || x.tarea), p_respuesta:r, p_comentario:com});
+        if(error) throw error;
+        box.innerHTML = `<span class="msg">Enviado: ${r === "OK" ? "OK" : r === "NO" ? "No" : "cambia algo"}. El Cerebro lo verá en su próxima pasada.</span>`;
+        misRespuestas();
+      }catch(e){
+        box.querySelectorAll("button").forEach(b => b.disabled = false);
+        aviso(/permiso/.test(String(e && e.message)) ? "Tu cuenta no puede responder a este Cerebro." : "No se ha podido enviar. Vuelve a intentarlo.");
+      }
+    }
+    function aviso(t){ let m = box.querySelector(".msg"); if(!m){ box.insertAdjacentHTML("beforeend", `<span class="msg"></span>`); m = box.querySelector(".msg"); } m.textContent = t; }
+  });
+}
+async function misRespuestas(){
+  const sec = document.getElementById("misresp"); if(!sec) return;
+  try{
+    const c = await HubSesion.cliente();
+    const { data, error } = await c.rpc("hub_cerebro_mis_respuestas", {p_panel:k});
+    if(error || !arr(data).length) return;
+    sec.hidden = false;
+    sec.innerHTML = `<h2>Tus respuestas (30 días)</h2><div class="tarjeta">${arr(data).map(r => `<div class="fila"><span class="pill ${r.leido ? "verde" : "amarillo"}">${r.leido ? "Leída" : "Pendiente"}</span><b>${esc(r.respuesta === "OK" ? "OK" : r.respuesta === "NO" ? "No" : "Cambia algo")}</b> · ${esc(r.que)}
+      <span class="m">${fecha(r.creado)}${r.comentario ? " · " + esc(r.comentario) : ""}${r.que_hizo ? " · El Cerebro: " + esc(r.que_hizo) : r.leido ? " · Leída el " + fecha(r.leido) : ""}</span></div>`).join("")}</div>`;
+  }catch(e){}
 }
 
 async function cargar(){
