@@ -4,6 +4,11 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.8 · Cifra norte de cada cerebro
+- **Petición de Juancho (22/12, 01:18, «haz todo»):** que arriba se vea de un vistazo si el sistema da negocio, no solo actividad.
+- **cerebro.html:** campo opcional `norte` del contrato común (`{nombre, valor, meta, periodo, estado, nota}`), pintado en una tarjeta ancha encima de las tres cifras. Sin `norte`, la página queda igual. Valor vacío se ve como «—» (nunca se inventa).
+- Cada cerebro elige su cifra: marketing = oportunidades útiles del mes desde redes y anuncios.
+
 ### Hecho el 22/12/2026 · v5.9.7 · Cerebro de la Red BTW (panel `cerebro_red`)
 - **Petición de Juancho (22/12, 00:38):** un cerebro que gestione la Red Back to Win de principio a fin, sin su OK en el día a día, y que se vea en el Hub.
 - **Supabase:** `hub_paneles_app` (`cerebro_red` → `red-btw`), migración `supabase/migrations/20261222_hub_panel_cerebro_red.sql`. Primer panel publicado el 22/12.
