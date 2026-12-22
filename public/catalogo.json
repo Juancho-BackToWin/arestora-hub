@@ -480,6 +480,24 @@
           "area": "vender"
         },
         {
+          "id": "cerebro-autoridad",
+          "nombre": "Cerebro de Autoridad",
+          "descripcion": "Consigue que medios, colegios profesionales, asociaciones y universidades hablen de Grupo Arestora y enlacen a la web: a quién escribimos, qué le aportamos, piezas, envíos, respuestas y publicaciones conseguidas. Cada lote de correos espera aquí tu OK.",
+          "sector": "Interno · comercial y marketing",
+          "estado": "activo",
+          "color": "#A8175E",
+          "emoji": "📣",
+          "url": "cerebro.html?c=cerebro_aut",
+          "stack": "Página del Hub + Supabase + tarea del Cerebro (repositorio arestora-marketing)",
+          "acceso": [
+            "admin"
+          ],
+          "privado": true,
+          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
+          "avisos": "cerebro_aut",
+          "area": "marca"
+        },
+        {
           "id": "visibilidad-ia",
           "nombre": "Visibilidad IA",
           "descripcion": "Si Grupo Arestora aparece cuando alguien pregunta a una IA por lo que hacemos: presencia por línea y por motor desde el 27/10/2026, última auditoría técnica de las tres webs y los OK que esperan.",

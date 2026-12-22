@@ -4,6 +4,11 @@
 
 ## Última actualización: 22/12/2026
 
+### Hecho el 22/12/2026 · v5.9.9 · Cerebro de Autoridad (panel `cerebro_aut`)
+- **Petición de Juancho (22/12, 02:43):** un cerebro que lleve de principio a fin las menciones y los enlaces de terceros.
+- **Catálogo:** herramienta nueva `cerebro-autoridad` (Comercial y Marketing Arestora, área Marca y web). **Portada:** línea en `PANELES` y `CEREBROS`; **cerebro.html:** entrada `cerebro_aut`. **Supabase:** `hub_paneles_app` (`cerebro_aut` → `cerebro-autoridad`).
+- Manual, control de envíos y pruebas en `arestora-marketing/autoridad/`. Tarea «Cerebro de Autoridad», L-V 11:37, nube.
+
 ### Hecho el 22/12/2026 · v5.9.8 · Cifra norte de cada cerebro
 - **Petición de Juancho (22/12, 01:18, «haz todo»):** que arriba se vea de un vistazo si el sistema da negocio, no solo actividad.
 - **cerebro.html:** campo opcional `norte` del contrato común (`{nombre, valor, meta, periodo, estado, nota}`), pintado en una tarjeta ancha encima de las tres cifras. Sin `norte`, la página queda igual. Valor vacío se ve como «—» (nunca se inventa).
