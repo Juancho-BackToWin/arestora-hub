@@ -155,6 +155,7 @@ function pintar(p){
   const html = [];
   if(D.resumen) html.push(`<section><h2>Lo que tienes que saber</h2><div class="resumen">${esc(D.resumen)}</div></section>`);
   html.push(lista("Novedades del Cerebro", arr(D.novedades).concat(arr(D.informe).map(x => ({fecha:x.fecha, texto:x.texto || x.que, nivel:x.nivel, enlace:x.enlace}))).slice(0, 15), n => `<div class="fila"><span class="pill ${color(n.nivel)}">${esc(n.nivel === "rojo" ? "Importante" : n.nivel === "amarillo" ? "Atención" : "Info")}</span>${esc(n.texto || n.que)}<span class="m">${fecha(n.fecha)}${enlace(n.enlace) ? ` · <a href="${esc(n.enlace)}" target="_blank" rel="noopener">Ver</a>` : ""}</span></div>`));
+  html.push(lista("Lo que no ha podido hacer", arr(D.bloqueos), x => `<div class="fila"><span class="pill rojo">Bloqueado</span>${esc(x.que)}<span class="m">${x.por_que ? esc(x.por_que) : ""}${x.desde ? " · desde " + fecha(x.desde) : ""}</span></div>`));
   html.push(lista("Objetivos", obj, o => {
     const pct = Number(o.progreso_pct);
     return `<div class="fila"><span class="pill ${color(o.estado)}">${esc(o.estado === "verde" ? "En meta" : o.estado === "rojo" ? "Lejos" : o.estado === "amarillo" ? "En camino" : "Sin medir")}</span><b>${esc(o.nombre)}</b>

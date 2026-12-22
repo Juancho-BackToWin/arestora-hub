@@ -211,3 +211,6 @@ En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de l
   - Debajo aparece «Tus respuestas (30 días)», que sale de `hub_cerebro_mis_respuestas`: si el Cerebro ya la leyó y qué hizo (`que_hizo`).
   - Nueva sección «Novedades del Cerebro» (`datos.novedades`; acepta también `informe` y `siguiente`, el contrato de la rama `cerebros-en-el-hub`).
 - Ojo: la rama `cerebros-en-el-hub` (otro chat, 22/12 00:13) se creó antes de la PR #38, reescribe `cerebro.html` con otro contrato (`respuesta` en minúsculas, `leido_en`) que no coincide con la base actual y no está fusionada. Si se retoma, hay que rehacerla encima de `main`.
+
+## 22/12/2026 · Hub v5.9.5 · «Lo que no ha podido hacer» (todos los cerebros)
+- `cerebro.html` enseña `datos.bloqueos` (`[{que, por_que, desde}]`) encima de los objetivos: lo que el cerebro no pudo hacer en su pasada y por qué (sesión caducada, modo automático, ordenador apagado…). Así un fallo silencioso se ve en el Hub.
