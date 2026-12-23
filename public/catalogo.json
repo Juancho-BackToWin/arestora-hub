@@ -576,6 +576,24 @@
           "area": "dirigir"
         },
         {
+          "id": "cerebro-idi",
+          "nombre": "Cerebro I+D+i",
+          "descripcion": "Prepara el informe anual de I+D+i: horas, pruebas, decisiones y gastos de cada desarrollo. Aquí ves si funciona, si los dos ordenadores envían sus datos y qué falta por confirmar.",
+          "sector": "Interno · dirección",
+          "estado": "activo",
+          "color": "#1F6F78",
+          "emoji": "🧪",
+          "url": "cerebro.html?c=cerebro_idi",
+          "stack": "Página del Hub + Supabase + tarea del Cerebro (Google Drive)",
+          "acceso": [
+            "admin"
+          ],
+          "privado": true,
+          "notas": "Acceso con cuenta: datos privados en Supabase (solo administración).",
+          "avisos": "cerebro_idi",
+          "area": "dirigir"
+        },
+        {
           "id": "gestionestrategica",
           "nombre": "Gestión Estratégica",
           "descripcion": "Planificación y seguimiento estratégico de Grupo Arestora: objetivos, decisiones y su rastro documental.",

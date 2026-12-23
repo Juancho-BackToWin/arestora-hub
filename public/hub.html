@@ -199,7 +199,7 @@
 
 <script src="sesion.js"></script>
 <script>
-const HUELLA = "hub-v599-20261222";
+const HUELLA = "hub-v5910-20261224";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -231,7 +231,8 @@ const PANELES = {
   cerebro_myp:{nombre:"Cerebro de Mente y Personas", url:"cerebro.html?c=cerebro_myp", limite_h:Infinity},
   cerebro_rk: {nombre:"Cerebro del Ranking",  url:"cerebro.html?c=cerebro_rk",  limite_h:Infinity},
   cerebro_red:{nombre:"Cerebro de la Red BTW", url:"cerebro.html?c=cerebro_red", limite_h:Infinity},
-  cerebro_aut:{nombre:"Cerebro de Autoridad", url:"cerebro.html?c=cerebro_aut", limite_h:Infinity}
+  cerebro_aut:{nombre:"Cerebro de Autoridad", url:"cerebro.html?c=cerebro_aut", limite_h:Infinity},
+  cerebro_idi:{nombre:"Cerebro I+D+i", url:"cerebro.html?c=cerebro_idi", limite_h:Infinity}
 };
 /* Cerebros del Hub (22/12/2026): todos con el mismo contrato y el mismo semáforo; cada uno con su
    página de detalle (cerebro.html?c=<panel>) y su franja en la tarjeta de su herramienta.
@@ -242,7 +243,8 @@ const CEREBROS = {
   cerebro_myp: {nombre:"Cerebro de Mente y Personas", tarjeta:"mente-y-personas"},
   cerebro_rk:  {nombre:"Cerebro del Ranking",    tarjeta:"ranking-rrhh"},
   cerebro_red: {nombre:"Cerebro de la Red BTW",  tarjeta:"red-btw"},
-  cerebro_aut: {nombre:"Cerebro de Autoridad",   tarjeta:"cerebro-autoridad"}
+  cerebro_aut: {nombre:"Cerebro de Autoridad",   tarjeta:"cerebro-autoridad"},
+  cerebro_idi: {nombre:"Cerebro I+D+i",          tarjeta:"cerebro-idi"}
 };
 const verCerebro = k => !!(P[k] || (PERM && PERM.admin));
 
