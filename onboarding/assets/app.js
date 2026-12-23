@@ -86,7 +86,7 @@
     app.innerHTML = `
       <header class="cabecera"><div class="envoltura">
         <a class="logo" href="#/inicio" style="flex:none"><img src="assets/img/logo-blanco.png" alt="Grupo Arestora"></a>
-        <nav class="nav" id="nav">${items.map(([r, t]) => `<a href="#/${r}" class="${ruta === r ? "activo" : ""}" style="white-space:nowrap${items.length > 7 ? ";padding-left:clamp(6px,.8vw,14px);padding-right:clamp(6px,.8vw,14px)" : ""}">${t}</a>`).join("")}</nav>
+        <nav class="nav" id="nav"${items.length > 7 ? ` style="gap:0"` : ""}>${items.map(([r, t]) => `<a href="#/${r}" class="${ruta === r ? "activo" : ""}" style="white-space:nowrap${items.length > 7 ? ";padding-left:clamp(5px,.75vw,14px);padding-right:clamp(5px,.75vw,14px)" : ""}">${t}</a>`).join("")}</nav>
         <div class="usuario"><a href="#/cuenta" style="color:#C9D3E6;text-decoration:none"><span>${esc(perfil.nombre)}</span></a><button id="salir">Salir</button></div>
         <button class="menu-movil" id="menu" aria-label="Menú">≡</button>
       </div></header>
