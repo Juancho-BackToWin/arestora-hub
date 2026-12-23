@@ -4,6 +4,10 @@
 
 ## Última actualización: 23/12/2026
 
+### Hecho el 23/12/2026 · Onboarding v27 · Trámites
+- **Petición de Juancho:** dónde van el uso del correo y las contraseñas, el curso de PRL y el reconocimiento médico. Apartado «Trámites»: leer y aceptar aquí, o marcar como gestionado lo que se hace fuera. Detalle en `onboarding/LEEME.md`.
+- Los cinco trámites iniciales están en borrador. **Queda:** subir los documentos (protocolo de acoso, uso del correo, confidencialidad) y activarlos.
+
 ### Hecho el 23/12/2026 · Onboarding v26 · Documentos por categorías y gestión por el administrador
 - **Petición de Juancho:** agrupar los documentos por categorías y que el administrador pueda subir, ocultar y eliminar. Detalle en `onboarding/LEEME.md`; SQL en `onboarding/sql/20261223_documentos.sql`.
 - Probado en 390 y 1280 px en modo prueba, y los permisos en la base de datos por tipo de persona.

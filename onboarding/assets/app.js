@@ -66,14 +66,27 @@
   const fecha = f => f ? new Date(f).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
   const mezclar = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
+  /* ---------- Trámites: datos ---------- */
+  let TRAM = { lista: [], estados: [] };
+  const cargarTramites = async () => { try { TRAM = await D.tramites(); } catch (e) {} };
+  const leToca = (p, para) => para.includes(p.tipo || "matriz") || (para.includes("seleccion") && (p.itinerarios || []).includes("seleccion"));
+  // Los trámites activos de una persona. Un documento aceptado vuelve a quedar pendiente si se sustituye el archivo.
+  const tramitesDe = p => TRAM.lista.filter(t => t.activo && leToca(p, t.para)).map(t => {
+    const suyos = TRAM.estados.filter(e => e.tramite_id === t.id && e.user_id === p.id);
+    const hecho = suyos.find(e => t.tipo === "externo" || (t.documento && e.documento_ruta === t.documento.ruta)) || null;
+    return { ...t, hecho, antes: !hecho && suyos.length > 0 };
+  });
+
   /* ---------- Marco ---------- */
   function marco(html, ruta) {
     const items = [["inicio", "Inicio"], ["recorrido", "Recorrido"], ["organigrama", "Organigrama"], ["personas", "Personas"], ["documentos", "Documentos"], ["evaluacion", "Evaluación"]];
+    const pend = tramitesDe(perfil), faltan = pend.filter(t => !t.hecho).length;
+    if (pend.length || (perfil.rol === "admin" && !esRed())) items.splice(5, 0, ["tramites", `Trámites${faltan ? ` <b style="background:var(--acento);color:var(--noche);border-radius:99px;padding:1px 7px;font-size:12px" aria-label="${faltan} pendientes">${faltan}</b>` : ""}`]);
     if (esGestor()) items.push(["panel", "Panel"]);
     app.innerHTML = `
       <header class="cabecera"><div class="envoltura">
-        <a class="logo" href="#/inicio"><img src="assets/img/logo-blanco.png" alt="Grupo Arestora"></a>
-        <nav class="nav" id="nav">${items.map(([r, t]) => `<a href="#/${r}" class="${ruta === r ? "activo" : ""}">${t}</a>`).join("")}</nav>
+        <a class="logo" href="#/inicio" style="flex:none"><img src="assets/img/logo-blanco.png" alt="Grupo Arestora"></a>
+        <nav class="nav" id="nav"${items.length > 7 ? ` style="gap:0"` : ""}>${items.map(([r, t]) => `<a href="#/${r}" class="${ruta === r ? "activo" : ""}" style="white-space:nowrap${items.length > 7 ? ";padding-left:clamp(5px,.75vw,14px);padding-right:clamp(5px,.75vw,14px)" : ""}">${t}</a>`).join("")}</nav>
         <div class="usuario"><a href="#/cuenta" style="color:#C9D3E6;text-decoration:none"><span>${esc(perfil.nombre)}</span></a><button id="salir">Salir</button></div>
         <button class="menu-movil" id="menu" aria-label="Menú">≡</button>
       </div></header>
@@ -156,6 +169,7 @@
           <div class="hero-foto aparece" style="animation-delay:.15s"><img src="assets/img/ARW-12.webp" alt=""></div>
         </div>
       </section>
+      ${(() => { const n = tramitesDe(perfil).filter(t => !t.hecho && t.tipo === "aceptar" && t.documento && t.documento.archivo).length; return n ? `<section style="padding:24px 0 0"><div class="envoltura"><div class="formu" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between"><b>Tienes ${n} documento${n > 1 ? "s" : ""} por leer y aceptar.</b><a class="btn btn-pri" href="#/tramites">Ver mis trámites</a></div></div></section>` : ""; })()}
       ${bloqueNavidad()}
       <section class="seccion"><div class="envoltura">
         <p class="kicker">Tu recorrido</p><h2>De lo general a lo <span class="acento">concreto.</span></h2>
@@ -508,6 +522,92 @@
     c.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  /* ---------- Trámites ---------- */
+  function vistaTramites(aviso) {
+    const admin = perfil.rol === "admin" && !esRed(), mios = tramitesDe(perfil);
+    const mini = "padding:6px 12px;font-size:12px";
+    const tarjeta = t => {
+      const d = t.documento, listo = d && d.archivo && !d.oculto;
+      const cuerpo = t.tipo === "externo"
+        ? (t.hecho ? `<div><span class="estado hecha">Gestionado ✓</span></div>` : `<div><span class="estado">Pendiente</span></div>`)
+        : t.hecho ? `<p style="margin:0"><span class="estado hecha">Aceptado el ${fecha(t.hecho.fecha)} ✓</span></p>${listo ? filaDoc(d) : ""}`
+        : !listo ? `<div><span class="estado">El documento se añadirá en breve</span></div>`
+        : `${t.antes ? `<p style="margin:0;font-size:14px"><b>El documento ha cambiado.</b> Léelo y acéptalo otra vez.</p>` : ""}${filaDoc(d, "1. Ábrelo y léelo")}
+          <label style="flex-direction:row;gap:10px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--noche)"><input type="checkbox" data-lei="${esc(t.id)}" disabled style="width:18px;height:18px;margin-top:2px;flex:none"> <span>2. Yo, <b>${esc(perfil.nombre)}</b>, he leído «${esc(d.nombre)}», lo entiendo y me comprometo a cumplirlo.</span></label>
+          <div><button class="btn btn-pri" data-acepta="${esc(t.id)}" disabled>Aceptar</button></div><div class="error" role="alert"></div>`;
+      return `<article class="formu" style="grid-template-columns:1fr;align-content:start" data-tram="${esc(t.id)}"><h3 style="margin:0">${esc(t.nombre)}</h3>${t.descripcion ? `<p style="margin:0;font-size:14px;color:var(--gris)">${esc(t.descripcion)}</p>` : ""}${cuerpo}</article>`;
+    };
+    const grupo = (tit, l) => l.length ? `<section style="margin-bottom:40px"><h2 class="kicker">${tit} (${l.filter(t => t.hecho).length} de ${l.length})</h2><div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))">${l.map(tarjeta).join("")}</div></section>` : "";
+    marco(`
+      <section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Trámites</p><h1 style="margin-bottom:12px">Lo que hay que <span class="acento">dejar hecho.</span></h1>
+        <p style="max-width:620px">Unos documentos se leen y se aceptan aquí. Otros trámites se hacen fuera y tu responsable los marca cuando están gestionados.</p></div></section>
+      <section class="seccion"><div class="envoltura">
+        ${aviso ? `<div class="resultado ok aparece" role="status" style="margin:0 0 24px">${esc(aviso)}</div>` : ""}
+        ${mios.length ? grupo("Leer y aceptar", mios.filter(t => t.tipo === "aceptar")) + grupo("Se hacen fuera de esta web", mios.filter(t => t.tipo === "externo")) : `<div class="nada" style="margin-bottom:40px">No tienes ningún trámite.</div>`}
+        ${admin ? `<h2 class="kicker">Gestionar trámites (solo administradores)</h2><p style="font-size:14px;color:var(--gris)">Los borradores no los ve nadie más. Para activar uno de «Leer y aceptar», elige antes su documento.</p>
+          <div style="margin-bottom:18px"><button class="btn btn-pri" id="tnuevo">Nuevo trámite</button></div><div id="ftram"></div>
+          <div class="docs">${TRAM.lista.map(t => `<div style="background:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span style="flex:1;min-width:220px"><b>${esc(t.nombre)}</b><span style="display:block;font-size:12px;color:var(--gris)">${t.tipo === "aceptar" ? `Leer y aceptar · ${t.documento ? `Documento: ${esc(t.documento.nombre)}${t.documento.archivo ? "" : " (falta subir el archivo)"}` : "Falta elegir el documento"}` : "Se hace fuera"} · Para: ${esc(t.para.map(k => PUBLICOS[k]).join(", "))}</span></span>
+            <span class="estado ${t.activo ? "hecha" : "repetir"}">${t.activo ? "Activo" : "Borrador"}</span><button class="btn btn-sec" style="${mini}" data-tact="${esc(t.id)}">${t.activo ? "Desactivar" : "Activar"}</button><button class="btn btn-sec" style="${mini}" data-ted="${esc(t.id)}">Editar</button><button class="btn btn-sec" style="${mini}" data-tel="${esc(t.id)}">Eliminar</button><span class="error" role="alert"></span></div>`).join("")}</div>` : ""}
+      </div></section>`, "tramites");
+    activarDescargas();
+    document.querySelectorAll("[data-tram]").forEach(a => {
+      const doc = a.querySelector("[data-doc]"), ch = a.querySelector("[data-lei]"), b = a.querySelector("[data-acepta]"); if (!ch) return;
+      // La casilla se activa al abrir el documento
+      doc.addEventListener("click", () => { ch.disabled = false; });
+      ch.onchange = () => { b.disabled = !ch.checked; };
+      b.onclick = async () => {
+        b.disabled = true;
+        try { await D.aceptarTramite(b.dataset.acepta); await cargarTramites(); vistaTramites("Aceptado. Queda guardado con la fecha de hoy."); }
+        catch (e) { a.querySelector(".error").textContent = e.message || "No se pudo guardar"; b.disabled = false; }
+      };
+    });
+    if (!admin) return;
+    const tr = id => TRAM.lista.find(t => t.id === id), falla = (b, e) => { b.disabled = false; b.parentElement.querySelector(".error").textContent = e.message || "No se pudo guardar"; };
+    $("#tnuevo").onclick = () => formTramite(null);
+    document.querySelectorAll("[data-ted]").forEach(b => b.onclick = () => formTramite(tr(b.dataset.ted)));
+    document.querySelectorAll("[data-tact]").forEach(b => b.onclick = async () => {
+      const t = tr(b.dataset.tact), mal = !t.activo && problemaTramite(t); if (mal) return falla(b, new Error(mal));
+      b.disabled = true;
+      try { await D.guardarTramite({ id: t.id, activo: !t.activo }); await cargarTramites(); vistaTramites(t.activo ? `«${t.nombre}» está desactivado. Lo ya aceptado se conserva.` : `«${t.nombre}» está activo.`); } catch (e) { falla(b, e); }
+    });
+    document.querySelectorAll("[data-tel]").forEach(b => b.onclick = async () => {
+      if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "Sí, eliminar"; return; }
+      b.disabled = true; const t = tr(b.dataset.tel);
+      try { await D.borrarTramite(t.id); await cargarTramites(); vistaTramites(`«${t.nombre}» se ha eliminado.`); } catch (e) { falla(b, e); }
+    });
+  }
+  // Un trámite de «Leer y aceptar» necesita un documento subido, visible y que puedan abrir todos sus destinatarios
+  function problemaTramite(t) {
+    if (t.tipo !== "aceptar") return "";
+    const d = t.documento; if (!d) return "Antes de activarlo, pulsa «Editar» y elige su documento.";
+    if (!d.archivo) return "Antes de activarlo, sube el archivo en Documentos.";
+    if (d.oculto) return "Su documento está oculto: muéstralo antes en Documentos.";
+    const fuera = t.para.filter(k => !d.para.includes(k) && !(k === "seleccion" && d.para.includes("matriz")));
+    return fuera.length ? `«${d.nombre}» no lo ven: ${fuera.map(k => PUBLICOS[k]).join(", ")}. Cámbialo en Documentos.` : "";
+  }
+  async function formTramite(t) {
+    const c = $("#ftram"), docs = await D.documentos().catch(() => []);
+    c.innerHTML = `<form class="formu" style="margin-bottom:24px">
+        <label>Nombre<input type="text" name="nombre" maxlength="140" required value="${esc(t ? t.nombre : "")}"></label>
+        <label>Cómo se hace<select name="tipo" ${t ? "disabled" : ""}><option value="aceptar">Leer y aceptar aquí</option><option value="externo" ${t && t.tipo === "externo" ? "selected" : ""}>Se hace fuera (solo se marca)</option></select></label>
+        <label data-doc-campo>Documento<select name="doc"><option value="">Elegir…</option>${docs.map(d => `<option value="${esc(d.id)}" ${t && t.documento_id === d.id ? "selected" : ""}>${esc(d.nombre)}${d.archivo ? "" : " (sin archivo)"}</option>`).join("")}</select></label>
+        <label style="grid-column:1/-1">Explicación para la persona<textarea name="descripcion" rows="2" maxlength="400">${esc(t ? t.descripcion : "")}</textarea></label>
+        <div style="grid-column:1/-1;font-size:13px;font-weight:600;color:var(--gris)">¿A quién le toca?<span class="checks" style="margin-top:10px">${Object.entries(PUBLICOS).map(([k, x]) => `<label><input type="checkbox" name="para" value="${k}" ${(t ? t.para.includes(k) : k === "matriz") ? "checked" : ""}> ${esc(x)}</label>`).join("")}</span></div>
+        <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-pri" type="submit">Guardar</button><button class="btn btn-sec" type="button" data-cancelar>Cancelar</button></div><div class="error" style="grid-column:1/-1" role="alert"></div></form>`;
+    const f = c.querySelector("form"), err = f.querySelector(".error"), ver = () => c.querySelector("[data-doc-campo]").classList.toggle("oculto", f.tipo.value !== "aceptar");
+    f.tipo.onchange = ver; ver(); f.querySelector("[data-cancelar]").onclick = () => { c.innerHTML = ""; };
+    f.onsubmit = async ev => {
+      ev.preventDefault(); err.textContent = "";
+      const para = [...f.querySelectorAll("[name=para]:checked")].map(x => x.value); if (!para.length) { err.textContent = "Marca a quién le toca."; return; }
+      const datos = { nombre: f.nombre.value.trim(), tipo: f.tipo.value, descripcion: f.descripcion.value.trim(), documento_id: f.tipo.value === "aceptar" ? (f.doc.value || null) : null, para };
+      const mal = t && t.activo && problemaTramite({ ...datos, documento: docs.find(d => d.id === datos.documento_id) }); if (mal) { err.textContent = mal; return; }
+      const b = f.querySelector("[type=submit]"); b.disabled = true;
+      try { await D.guardarTramite({ ...(t ? { id: t.id } : {}), ...datos }); await cargarTramites(); vistaTramites(t ? `«${datos.nombre}» se ha guardado.` : `«${datos.nombre}» se ha creado como borrador.`); }
+      catch (e) { err.textContent = e.message || "No se pudo guardar"; b.disabled = false; }
+    };
+    c.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   /* ---------- Evaluación ---------- */
   function vistaEvaluacion() {
     const its = perfil.itinerarios || ["comun"];
@@ -739,7 +839,7 @@
     lista.sort((a, b) => ((orden[a.s.estado] ?? 9) - (orden[b.s.estado] ?? 9)) || String(b.s.ultima || "").localeCompare(String(a.s.ultima || "")));
     const filas = lista.map(({ perfil: p, s }) => `<tr>
         <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(nombreAcceso(p))}</div></td>
-        <td><div class="mini"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${s.vistas.length}/${s.caps.length} cápsulas</div></td>
+        <td><div class="mini"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${s.vistas.length}/${s.caps.length} cápsulas${(() => { const l = tramitesDe(p); return l.length ? `<br>${l.filter(t => t.hecho).length}/${l.length} trámites` : ""; })()}</div></td>
         <td><span class="estado ${s.clase}">${esc(s.estado)}</span><div style="font-size:12px;color:var(--gris);margin-top:6px;max-width:300px">${esc(s.falta)}</div></td>
         <td style="font-size:13px">${s.ests.map((x, i) => `${esc(x.nombre)}: ${x.e.aprobado ? "<b>aprobado</b>" : x.e.intentos.length ? `${x.e.intentos.length} intento${x.e.intentos.length > 1 ? "s" : ""}, mejor ${s.mejor[i]} %` : "sin hacer"}`).join("<br>")}</td>
         <td style="font-size:13px">${s.listaDudas.length ? s.listaDudas.slice(0, 2).map(d => esc(d.c.id + " · " + d.c.titulo)).join("<br>") : `<span style="color:var(--gris)">—</span>`}</td>
@@ -805,7 +905,7 @@
       let hechos = 0, fallos = 0; ok.style.color = "var(--gris)";
       for (const [i, x] of plan.entries()) {
         if (!x.ruta) continue; ok.textContent = `Subiendo ${hechos + fallos + 1} de ${plan.filter(y => y.ruta).length}…`;
-        try { await D.subirDocumento(x.ruta, x.f); hechos++; $("#bq" + i).insertAdjacentHTML("beforeend", ` <span style="color:var(--ok)">✓</span>`); }
+        try { const dd = docs.find(y => y.ruta === x.ruta); if (dd) await D.guardarDocumento({ id: dd.id, nombre: dd.nombre }, x.f, dd); else await D.subirDocumento(x.ruta, x.f); hechos++; $("#bq" + i).insertAdjacentHTML("beforeend", ` <span style="color:var(--ok)">✓</span>`); }
         catch (e) { fallos++; $("#bq" + i).insertAdjacentHTML("beforeend", ` <span style="color:var(--aviso)">✗ ${esc(e.message || "error")}</span>`); }
       }
       ok.style.color = fallos ? "var(--aviso)" : "var(--ok)"; ok.textContent = `${hechos} subidos${fallos ? `, ${fallos} con error` : ""}.`;
@@ -860,6 +960,7 @@
           </div>
           <aside><p class="kicker">Tests</p>${pr.intentos.length ? `<table class="tabla"><tbody>${pr.intentos.map(i => `<tr><td>${fecha(i.fecha)}</td><td>${esc(K.itinerarios[i.itinerario] ? K.itinerarios[i.itinerario].nombre : i.itinerario)}</td><td><b>${Math.round(i.nota * 100)} %</b></td><td>${i.aprobado ? "✓" : esc((i.falladas || []).join(", "))}</td></tr>`).join("")}</tbody></table>` : `<div class="nada">Aún no ha hecho ningún test.</div>`}
             <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
+            ${tramitesDe(p).length ? `<p class="kicker" style="margin-top:30px">Trámites</p><div class="docs" id="tpers">${tramitesDe(p).map(t => `<div style="background:#fff;border-radius:14px;padding:12px 16px;font-size:14px"><b>${esc(t.nombre)}</b><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="estado ${t.hecho ? "hecha" : ""}">${t.hecho ? `${t.tipo === "aceptar" ? "Aceptado" : "Gestionado"} el ${fecha(t.hecho.fecha)}` : t.antes ? "Debe aceptar la versión nueva" : "Pendiente"}</span>${t.tipo === "externo" && !esRed() ? `<button class="btn btn-sec" style="padding:6px 12px;font-size:12px" data-marca="${esc(t.id)}" data-v="${t.hecho ? "" : "1"}">${t.hecho ? "Volver a pendiente" : "Marcar gestionado"}</button>` : ""}</div></div>`).join("")}</div><span class="error" id="te" role="alert"></span>` : ""}
             ${esConsultor(p) ? `<p class="kicker" style="margin-top:30px">Homologación</p><div class="nada" style="color:var(--noche)">${p.homologado_previo ? "Ya estaba homologado/a antes de la web: tiene el certificado y ve los vídeos como consulta." : p.homologacion_validada ? `Validada el ${fecha(p.homologacion_validada)}.` : pendienteValidar(p, pr) ? "Ha aprobado y firmado el compromiso. Falta tu OK." : "Aún no ha terminado el test y el compromiso."}
               ${perfil.rol === "admin" ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${pendienteValidar(p, pr) ? `<button class="btn btn-pri" id="validar">Validar homologación</button>` : ""}<button class="btn btn-sec" id="previo">${p.homologado_previo ? "Quitar «ya homologado/a»" : "Marcar como ya homologado/a"}</button></div><span class="error" id="he"></span>` : ""}</div>` : ""}
             ${puedeEditarAcceso(p) ? `<p class="kicker" style="margin-top:30px">Tipo de acceso</p>${aviso ? `<div class="resultado ok" role="status" style="margin-bottom:14px">${esc(aviso)}</div>` : ""}<div id="edacceso">${formAccesoHTML(p)}</div>` : ""}
@@ -869,6 +970,10 @@
                 <div><button class="btn btn-pri" type="submit">Asignar contraseña</button></div><div class="error" id="ce"></div></form><div id="cred"></div>
               <div style="margin-top:18px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
           </aside></div></div></section>`, "panel");
+    document.querySelectorAll("[data-marca]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try { await D.marcarTramite(b.dataset.marca, p.id, !!b.dataset.v); await cargarTramites(); const y = scrollY; await vistaPersona(id); scrollTo(0, y); } catch (e) { $("#te").textContent = e.message || "No se pudo guardar"; b.disabled = false; }
+    });
     const fa = $("#edacceso form"); if (fa) activarFormAcceso(fa, p, m => vistaPersona(id, m), () => vistaPersona(id));
     const b = $("#act"); if (b) b.onclick = async () => { await D.activar(p.id, !p.activo); vistaPersona(id); };
     const hom = async cambios => { try { await D.homologacion(p.id, cambios); vistaPersona(id); } catch (e) { $("#he").textContent = e.message; } };
@@ -1099,7 +1204,8 @@
 .compromiso blockquote{margin:18px 0;padding:18px 22px;border-radius:14px;background:var(--claro);font-size:17px;line-height:1.6}
 .linkedin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--claro);border-radius:14px;padding:14px 18px;margin-top:14px}
 .linkedin code{font:inherit;font-weight:600;color:var(--noche)}
-@media(max-width:620px){.ficha-det{grid-template-columns:1fr}.ficha-det-foto{max-width:220px}.modal{padding:0}.modal-caja{border-radius:0;min-height:100%}}`;
+@media(max-width:620px){.ficha-det{grid-template-columns:1fr}.ficha-det-foto{max-width:220px}.modal{padding:0}.modal-caja{border-radius:0;min-height:100%}}
+@media(max-width:1120px){.nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--noche);flex-direction:column;padding:10px 20px 18px}.nav.abierto{display:flex}.menu-movil{display:block;margin-left:auto}}`;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
@@ -1154,6 +1260,7 @@
     const [_, r, a] = (location.hash.replace(/^#\/?/, "#/").split("#")[1] || "/inicio").split("/");
     const ancla = (location.hash.split("#")[2] || "");
     try { prog = await D.progreso(); } catch (e) { prog = prog || { vistas: {}, autoeval: {}, intentos: [] }; }
+    await cargarTramites();
     if (!["c", "seguido", "recorrido"].includes(r)) consulta = null;
     switch (r) {
       case "personas": return vistaPersonas();
@@ -1165,6 +1272,7 @@
       case "seguido": return vistaSeguido(a || "todo");
       case "organigrama": return vistaOrganigrama();
       case "documentos": return vistaDocumentos();
+      case "tramites": return vistaTramites();
       case "evaluacion": return vistaEvaluacion();
       case "test": return vistaTest(a);
       case "autovaloracion": return vistaAutovaloracion();
