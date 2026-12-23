@@ -81,3 +81,6 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - Según el Manual de Acogida (v. 261126): 23 días laborables por convenio y +1 solo con contrato indefinido o anual. Decisión de Juancho: la cápsula no habla de la jornada; sí del horario flexible con franja fija.
 - Vídeo nuevo con voz oficial (0:55), pieza en `onboarding/piezas/C12.json`. Se sube desde el Panel («Subida en bloque», `C12.mp4` y `C12.vtt`), que sustituye al antiguo, antes de publicar la v29.
 - «Ver como»: ya no salen a los administradores los documentos sin archivo ni enlace.
+
+## Subtítulos (app.js v30, 23/12/2026)
+- Hasta v29, activar los subtítulos hacía desaparecer el vídeo: el navegador rechaza una pista de otro dominio y ese error pasaba la cápsula a modo lectura. Ahora el `.vtt` se descarga y se añade como `blob`, y un fallo de los subtítulos ya no afecta al vídeo.

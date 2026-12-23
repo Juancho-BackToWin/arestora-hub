@@ -228,10 +228,11 @@
     cont.innerHTML = `<video controls playsinline preload="metadata" ${opciones.autoplay ? "autoplay" : ""}><source src="${esc(url || "")}" type="video/mp4">${c.subtitulos ? `<track kind="subtitles" srclang="es" label="Español" src="">` : ""}</video>
       <div class="vacio oculto" id="sinvideo"><strong>Vídeo pendiente de subir</strong>La cápsula ya está creada; falta subir el archivo al almacenamiento privado.</div>`;
     const v = $("video", cont);
-    if (c.subtitulos) { D.urlVideo(c.subtitulos).then(u => { const t = $("track", cont); if (t) t.src = u; }).catch(() => {}); }
+    // Los subtítulos están en otro dominio y el navegador no los admite como pista directa: se descargan y se añaden desde la propia página
+    if (c.subtitulos) D.urlVideo(c.subtitulos).then(u => fetch(u)).then(x => { if (!x.ok) throw 0; return x.text(); }).then(txt => { const t = $("track", cont); if (t) t.src = URL.createObjectURL(new Blob([txt], { type: "text/vtt" })); }).catch(() => { const t = $("track", cont); if (t) t.remove(); });
     // Si el vídeo aún no está subido, la cápsula sigue funcionando en modo lectura
     const sinVideo = () => { if (cont.querySelector(".lectura")) return; montarLectura(cont, c, opciones); };
-    v.addEventListener("error", sinVideo, true);
+    v.addEventListener("error", sinVideo); // sin captura: un fallo de los subtítulos no debe quitar el vídeo
     $("source", v).addEventListener("error", sinVideo);
     let maxVisto = 0, ultimo = 0, guardado = vista(c.id).porcentaje || 0, completada = !!vista(c.id).completada && !vista(c.id).repetir;
     v.addEventListener("loadedmetadata", () => { if (opciones.saltarEntrada && v.duration > 20) v.currentTime = K.marca.entrada; });
