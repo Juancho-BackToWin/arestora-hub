@@ -318,7 +318,7 @@
     const caps = bloquesVer().flatMap(b => b.capsulas.map(x => ({ ...x, bloque: b }))), idx = caps.findIndex(x => x.id === id), ant = caps[idx - 1], sig = caps[idx + 1];
     const qs = (c.preguntas || []).map(q => ({ ...q, orden: mezclar(q.o.map((_, i) => i)) }));
     const ae = prog.autoeval[c.id];
-    const docsCap = (await D.documentos().catch(() => [])).filter(d => !d.oculto && d.capsulas.includes(c.id));
+    const docsCap = (await D.documentos().catch(() => [])).filter(d => !d.oculto && disponible(d) && d.capsulas.includes(c.id));
     marco(`
       <section class="oscuro capsula-cab" style="position:relative;overflow:hidden">${FLOR("", "width:700px;right:-240px;top:-260px")}
         <div class="envoltura" style="position:relative">
@@ -447,7 +447,10 @@
   const PUBLICOS = { matriz: "Equipo de matriz", seleccion: "Equipo de selección", delegado: "Delegados/as", consultor: "Consultores/as homologados/as" };
   const EXT_DOC = ["pdf", "docx", "xlsx", "pptx", "png", "jpg", "jpeg"];
   let verComo = ""; // solo administradores: ver la página como la ve un tipo de persona
-  const filaDoc = (d, pie = "") => `<a class="doc" ${d.archivo ? `href="#" data-doc="${esc(d.ruta)}" data-nombre="${esc(d.nombre)}"` : `style="opacity:.6;cursor:default"`}><span class="ico">${esc(d.tipo)}</span><span style="flex:1;min-width:0">${esc(d.nombre)}${pie ? `<span style="display:block;font-size:12px;font-weight:400;color:var(--gris)">${pie}</span>` : ""}</span>${d.archivo ? "" : `<span style="font-size:12px;color:var(--gris)">Se añadirá en breve</span>`}</a>`;
+  // Un documento puede ser un archivo subido o, si no lo hay, un enlace oficial (p. ej. el BOE)
+  const url = u => /^https:\/\//.test(u || "") ? u : "";
+  const disponible = d => d.archivo || !!url(d.enlace);
+  const filaDoc = (d, pie = "") => `<a class="doc" ${d.archivo ? `href="#" data-doc="${esc(d.ruta)}" data-nombre="${esc(d.nombre)}"` : url(d.enlace) ? `href="${esc(url(d.enlace))}" target="_blank" rel="noopener"` : `style="opacity:.6;cursor:default"`}><span class="ico">${esc(d.tipo)}</span><span style="flex:1;min-width:0">${esc(d.nombre)}${pie ? `<span style="display:block;font-size:12px;font-weight:400;color:var(--gris)">${pie}</span>` : ""}</span>${d.archivo ? "" : `<span style="font-size:12px;color:var(--gris)">${url(d.enlace) ? "Abrir ↗" : "Falta el archivo"}</span>`}</a>${url(d.comprobar) ? `<a href="${esc(url(d.comprobar))}" target="_blank" rel="noopener" style="display:block;padding:0 16px 12px 66px;margin-top:-6px;font-size:13px">Comprobar si sigue vigente ↗</a>` : ""}`;
   function activarDescargas(raiz = document) {
     raiz.querySelectorAll("[data-doc]").forEach(a => a.onclick = async e => { e.preventDefault(); try { location.href = await D.urlDocumento(a.dataset.doc, a.dataset.nombre); } catch (er) { alert("No se pudo descargar"); } });
   }
@@ -455,13 +458,14 @@
     const admin = perfil.rol === "admin" && !esRed();
     let todos = null; try { todos = await D.documentos(); } catch (e) {}
     const gestiona = admin && !verComo;
-    const docs = (todos || []).filter(d => !(admin && verComo) || (!d.oculto && (d.para.includes(verComo) || (verComo === "seleccion" && d.para.includes("matriz")))));
+    // Lo que aún no tiene archivo ni enlace solo lo ve quien gestiona
+    const docs = (todos || []).filter(d => (gestiona || disponible(d)) && !(admin && verComo) || (!d.oculto && (d.para.includes(verComo) || (verComo === "seleccion" && d.para.includes("matriz")))));
     const mias = new Set(capsDe(perfil).map(c => c.id));
     const cats = [...new Set(docs.map(d => d.categoria))].sort((x, y) => { const i = CATEGORIAS.indexOf(x), j = CATEGORIAS.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || x.localeCompare(y, "es"); });
     const pie = d => { const cs = d.capsulas.filter(x => admin || mias.has(x)); return [cs.length ? `Se explica en ${esc(cs.join(", "))}` : "", gestiona ? `Lo ven: ${esc(d.para.map(k => PUBLICOS[k] || k).join(", "))}` : ""].filter(Boolean).join(" · "); };
     const mini = "padding:6px 12px;font-size:12px";
-    const tarjeta = d => !gestiona ? filaDoc(d, pie(d)) : `<div style="background:#fff;border-radius:14px;padding-bottom:12px${d.oculto ? ";outline:1.5px dashed var(--gris)" : ""}">${filaDoc(d, pie(d))}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 16px">${d.oculto ? `<span class="estado repetir">Oculto</span>` : ""}<button class="btn btn-sec" style="${mini}" data-ed="${esc(d.id)}">${d.archivo ? "Editar" : "Editar · subir archivo"}</button><button class="btn btn-sec" style="${mini}" data-oc="${esc(d.id)}">${d.oculto ? "Mostrar" : "Ocultar"}</button><button class="btn btn-sec" style="${mini}" data-el="${esc(d.id)}">Eliminar</button><span class="error" role="alert"></span></div></div>`;
+    const tarjeta = d => !gestiona ? `<div style="background:#fff;border-radius:14px">${filaDoc(d, pie(d))}</div>` : `<div style="background:#fff;border-radius:14px;padding-bottom:12px${d.oculto ? ";outline:1.5px dashed var(--gris)" : ""}">${filaDoc(d, pie(d))}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 16px">${d.oculto ? `<span class="estado repetir">Oculto</span>` : ""}<button class="btn btn-sec" style="${mini}" data-ed="${esc(d.id)}">${disponible(d) ? "Editar" : "Editar · subir archivo"}</button><button class="btn btn-sec" style="${mini}" data-oc="${esc(d.id)}">${d.oculto ? "Mostrar" : "Ocultar"}</button><button class="btn btn-sec" style="${mini}" data-el="${esc(d.id)}">Eliminar</button><span class="error" role="alert"></span></div></div>`;
     marco(`
       <section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Biblioteca</p><h1 style="margin-bottom:12px">Todo lo que vas a <span class="acento">usar.</span></h1>
         <p style="max-width:620px">Manuales, plantillas y guías, por categorías. Cada documento también aparece debajo de la cápsula que lo explica.</p></div></section>
@@ -495,10 +499,12 @@
   function formDocumento(d, todos) {
     const c = $("#fdoc"), cats = [...new Set([...CATEGORIAS, ...todos.map(x => x.categoria)])], ids = new Set(K.bloques.flatMap(b => b.capsulas.map(x => x.id)));
     c.innerHTML = `<p class="kicker">${d ? `Editar · ${esc(d.nombre)}` : "Subir documento"}</p><form class="formu" style="margin-bottom:36px">
-        <label style="grid-column:1/-1">${d ? (d.archivo ? "Sustituir el archivo (opcional)" : "Archivo (aún no está subido)") : "Archivo"} · PDF, Word, Excel, PowerPoint o imagen<input type="file" name="archivo" accept="${EXT_DOC.map(x => "." + x).join(",")}" ${d ? "" : "required"}></label>
+        <label style="grid-column:1/-1">${d ? (d.archivo ? "Sustituir el archivo (opcional)" : "Archivo (aún no está subido)") : "Archivo"} · PDF, Word, Excel, PowerPoint o imagen<input type="file" name="archivo" accept="${EXT_DOC.map(x => "." + x).join(",")}" ></label>
         <label>Nombre<input type="text" name="nombre" maxlength="140" required value="${esc(d ? d.nombre : "")}"></label>
         <label>Categoría<select name="categoria">${cats.map(x => `<option ${d && d.categoria === x ? "selected" : ""}>${esc(x)}</option>`).join("")}<option value="__nueva">Nueva categoría…</option></select><input type="text" name="nueva" maxlength="60" placeholder="Nombre de la categoría" aria-label="Nombre de la categoría nueva" class="oculto"></label>
         <label>Cápsulas donde aparece (opcional)<input type="text" name="capsulas" placeholder="C3, C16" value="${esc(d ? d.capsulas.join(", ") : "")}"></label>
+        <label>Enlace oficial, si no hay archivo (opcional)<input type="text" name="enlace" inputmode="url" placeholder="https://www.boe.es/…" value="${esc((d && d.enlace) || "")}"></label>
+        <label>Página para comprobar si sigue vigente (opcional)<input type="text" name="comprobar" inputmode="url" placeholder="https://…" value="${esc((d && d.comprobar) || "")}"></label>
         <div style="grid-column:1/-1;font-size:13px;font-weight:600;color:var(--gris)">¿Quién lo ve?<span class="checks" style="margin-top:10px">${Object.entries(PUBLICOS).map(([k, t]) => `<label><input type="checkbox" name="para" value="${k}" ${(d ? d.para.includes(k) : k === "matriz") ? "checked" : ""}> ${esc(t)}</label>`).join("")}</span></div>
         <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-pri" type="submit">${d ? "Guardar" : "Subir"}</button><button class="btn btn-sec" type="button" data-cancelar>Cancelar</button></div>
         <div class="error" style="grid-column:1/-1" role="alert"></div></form>`;
@@ -513,10 +519,13 @@
       const nombre = f.nombre.value.trim(), categoria = (f.categoria.value === "__nueva" ? f.nueva.value : f.categoria.value).trim();
       if (!nombre || !categoria) { err.textContent = "Pon un nombre y una categoría."; return; }
       if (!para.length) { err.textContent = "Marca quién lo ve. Si no debe verlo nadie todavía, súbelo y pulsa «Ocultar»."; return; }
+      const enlace = f.enlace.value.trim() || null, comprobar = f.comprobar.value.trim() || null;
+      if ([enlace, comprobar].some(u => u && !url(u))) { err.textContent = "Los enlaces tienen que empezar por https://"; return; }
+      if (!d && !archivo && !enlace) { err.textContent = "Elige un archivo o pon un enlace."; return; }
       if (malas.length) { err.textContent = `No existe la cápsula ${malas.join(", ")}.`; return; }
       if (archivo && !EXT_DOC.includes(archivo.name.split(".").pop().toLowerCase())) { err.textContent = "Ese tipo de archivo no se admite. Usa PDF, Word, Excel, PowerPoint o imagen."; return; }
       const b = f.querySelector("button[type=submit]"); b.disabled = true; b.textContent = archivo ? "Subiendo…" : "Guardando…";
-      try { await D.guardarDocumento({ ...(d ? { id: d.id } : {}), nombre, categoria, para, capsulas }, archivo, d); await vistaDocumentos(d ? `«${nombre}» se ha guardado.` : `«${nombre}» ya está disponible.`); scrollTo({ top: 0, behavior: "smooth" }); }
+      try { await D.guardarDocumento({ ...(d ? { id: d.id } : {}), nombre, categoria, para, capsulas, enlace, comprobar, ...(!d && !archivo ? { archivo: false, tipo: /boe\.es\//.test(enlace) ? "BOE" : "WEB", ruta: `docs/enlace-${Date.now().toString(36)}` } : {}) }, archivo, d); await vistaDocumentos(d ? `«${nombre}» se ha guardado.` : `«${nombre}» ya está disponible.`); scrollTo({ top: 0, behavior: "smooth" }); }
       catch (e) { err.textContent = e.message || "No se pudo guardar"; b.disabled = false; b.textContent = d ? "Guardar" : "Subir"; }
     };
     c.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -533,7 +542,7 @@
         : t.hecho ? `<p style="margin:0"><span class="estado hecha">Aceptado el ${fecha(t.hecho.fecha)} ✓</span></p>${listo ? filaDoc(d) : ""}`
         : !listo ? `<div><span class="estado">El documento se añadirá en breve</span></div>`
         : `${t.antes ? `<p style="margin:0;font-size:14px"><b>El documento ha cambiado.</b> Léelo y acéptalo otra vez.</p>` : ""}${filaDoc(d, "1. Ábrelo y léelo")}
-          <label style="flex-direction:row;gap:10px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--noche)"><input type="checkbox" data-lei="${esc(t.id)}" disabled style="width:18px;height:18px;margin-top:2px;flex:none"> <span>2. Yo, <b>${esc(perfil.nombre)}</b>, he leído «${esc(d.nombre)}», lo entiendo y me comprometo a cumplirlo.</span></label>
+          <label style="flex-direction:row;gap:10px;align-items:flex-start;font-size:14px;font-weight:500;color:var(--noche)"><input type="checkbox" data-lei="${esc(t.id)}" disabled style="width:18px;height:18px;margin-top:2px;flex:none"> <span>2. Yo, <b>${esc(perfil.nombre)}</b>, ${t.compromiso === false ? `he recibido y leído «${esc(d.nombre)}».` : `he leído «${esc(d.nombre)}», lo entiendo y me comprometo a cumplirlo.`}</span></label>
           <div><button class="btn btn-pri" data-acepta="${esc(t.id)}" disabled>Aceptar</button></div><div class="error" role="alert"></div>`;
       return `<article class="formu" style="grid-template-columns:1fr;align-content:start" data-tram="${esc(t.id)}"><h3 style="margin:0">${esc(t.nombre)}</h3>${t.descripcion ? `<p style="margin:0;font-size:14px;color:var(--gris)">${esc(t.descripcion)}</p>` : ""}${cuerpo}</article>`;
     };
@@ -590,16 +599,17 @@
     c.innerHTML = `<form class="formu" style="margin-bottom:24px">
         <label>Nombre<input type="text" name="nombre" maxlength="140" required value="${esc(t ? t.nombre : "")}"></label>
         <label>Cómo se hace<select name="tipo" ${t ? "disabled" : ""}><option value="aceptar">Leer y aceptar aquí</option><option value="externo" ${t && t.tipo === "externo" ? "selected" : ""}>Se hace fuera (solo se marca)</option></select></label>
-        <label data-doc-campo>Documento<select name="doc"><option value="">Elegir…</option>${docs.map(d => `<option value="${esc(d.id)}" ${t && t.documento_id === d.id ? "selected" : ""}>${esc(d.nombre)}${d.archivo ? "" : " (sin archivo)"}</option>`).join("")}</select></label>
+        <label data-doc-campo>Documento<select name="doc"><option value="">Elegir…</option>${docs.map(d => `<option value="${esc(d.id)}" ${t && t.documento_id === d.id ? "selected" : ""}>${esc(d.nombre)}${d.archivo ? "" : " (sin archivo subido)"}</option>`).join("")}</select></label>
+        <label data-doc-campo2>Qué declara la persona<select name="compromiso"><option value="1">Lo ha leído y se compromete a cumplirlo</option><option value="" ${t && t.compromiso === false ? "selected" : ""}>Lo ha recibido y leído</option></select></label>
         <label style="grid-column:1/-1">Explicación para la persona<textarea name="descripcion" rows="2" maxlength="400">${esc(t ? t.descripcion : "")}</textarea></label>
         <div style="grid-column:1/-1;font-size:13px;font-weight:600;color:var(--gris)">¿A quién le toca?<span class="checks" style="margin-top:10px">${Object.entries(PUBLICOS).map(([k, x]) => `<label><input type="checkbox" name="para" value="${k}" ${(t ? t.para.includes(k) : k === "matriz") ? "checked" : ""}> ${esc(x)}</label>`).join("")}</span></div>
         <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-pri" type="submit">Guardar</button><button class="btn btn-sec" type="button" data-cancelar>Cancelar</button></div><div class="error" style="grid-column:1/-1" role="alert"></div></form>`;
-    const f = c.querySelector("form"), err = f.querySelector(".error"), ver = () => c.querySelector("[data-doc-campo]").classList.toggle("oculto", f.tipo.value !== "aceptar");
+    const f = c.querySelector("form"), err = f.querySelector(".error"), ver = () => c.querySelectorAll("[data-doc-campo],[data-doc-campo2]").forEach(e => e.classList.toggle("oculto", f.tipo.value !== "aceptar"));
     f.tipo.onchange = ver; ver(); f.querySelector("[data-cancelar]").onclick = () => { c.innerHTML = ""; };
     f.onsubmit = async ev => {
       ev.preventDefault(); err.textContent = "";
       const para = [...f.querySelectorAll("[name=para]:checked")].map(x => x.value); if (!para.length) { err.textContent = "Marca a quién le toca."; return; }
-      const datos = { nombre: f.nombre.value.trim(), tipo: f.tipo.value, descripcion: f.descripcion.value.trim(), documento_id: f.tipo.value === "aceptar" ? (f.doc.value || null) : null, para };
+      const datos = { nombre: f.nombre.value.trim(), tipo: f.tipo.value, descripcion: f.descripcion.value.trim(), documento_id: f.tipo.value === "aceptar" ? (f.doc.value || null) : null, para, compromiso: !!f.compromiso.value };
       const mal = t && t.activo && problemaTramite({ ...datos, documento: docs.find(d => d.id === datos.documento_id) }); if (mal) { err.textContent = mal; return; }
       const b = f.querySelector("[type=submit]"); b.disabled = true;
       try { await D.guardarTramite({ ...(t ? { id: t.id } : {}), ...datos }); await cargarTramites(); vistaTramites(t ? `«${datos.nombre}» se ha guardado.` : `«${datos.nombre}» se ha creado como borrador.`); }
