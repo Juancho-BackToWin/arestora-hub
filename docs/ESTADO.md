@@ -4,6 +4,9 @@
 
 ## Última actualización: 23/12/2026
 
+### Hecho el 23/12/2026 · Onboarding v30 · Subtítulos
+- Fallo encontrado al revisar C12: al activar los subtítulos de cualquier cápsula desaparecía el vídeo. Corregido (detalle en `onboarding/LEEME.md`).
+
 ### Hecho el 23/12/2026 · Onboarding v29 · Cápsula C12 corregida
 - **Petición de Juancho:** el día extra de vacaciones depende del contrato, y la cápsula no habla de la jornada, solo del horario flexible. Corregidos texto, claves y test; vídeo nuevo (0:55).
 
