@@ -1,0 +1,147 @@
+{
+ "id": "onb-c12",
+ "nombre": "Onboarding-Arestora-C12",
+ "formato": "16:9",
+ "tema": "arestora",
+ "marca": {
+  "kicker": "Onboarding · Cápsula 12",
+  "titulo": "Condiciones de trabajo"
+ },
+ "escenas": [
+  {
+   "id": "s01",
+   "modo": "D",
+   "kicker": "Bloque 5 · Tus condiciones",
+   "texto": "Vamos con tus condiciones de trabajo. Nuestro convenio es el de empresas de consultoría, y lo tienes en Documentos.",
+   "claves": {
+    "condiciones": "a",
+    "consultoría": "a",
+    "Documentos": "a"
+   },
+   "visual": [],
+   "fondo": "fotos/ARW-13.webp"
+  },
+  {
+   "id": "s02",
+   "modo": "L",
+   "kicker": "Vacaciones",
+   "texto": "Vacaciones: el convenio marca veintitrés días laborables al año. Si tu contrato es indefinido o anual, tienes un día más por acuerdo interno: veinticuatro en total.",
+   "claves": {
+    "veintitrés": "a",
+    "indefinido": "a",
+    "anual": "a",
+    "veinticuatro": "a"
+   },
+   "mostrar": {
+    "veintitrés": "23",
+    "un día más": "1 día más",
+    "veinticuatro": "24"
+   },
+   "visual": [
+    {
+     "tipo": "tarjetas",
+     "compacta": true,
+     "items": [
+      {
+       "kicker": "Según convenio",
+       "titulo": "23 días laborables",
+       "sub": "Para toda la plantilla",
+       "en": "veintitrés días"
+      },
+      {
+       "kicker": "Contrato indefinido o anual",
+       "titulo": "+1 día",
+       "sub": "Por acuerdo interno: 24 en total",
+       "en": "un día más"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "modo": "D",
+   "kicker": "Cómo se piden",
+   "texto": "Se calculan según tu fecha de incorporación, y se piden con quince días de antelación.",
+   "claves": {
+    "incorporación": "a",
+    "quince": "a"
+   },
+   "mostrar": {
+    "quince": "15"
+   },
+   "visual": [
+    {
+     "tipo": "chips",
+     "estilo": "",
+     "items": [
+      {
+       "texto": "Según tu fecha de incorporación",
+       "en": "según tu"
+      },
+      {
+       "texto": "Aviso: 15 días antes",
+       "en": "quince días"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "modo": "L",
+   "kicker": "Horario",
+   "texto": "Y el horario es flexible. Hay una franja fija, de nueve y media a dos, y el resto lo organizas tú, dentro de unos márgenes.",
+   "claves": {
+    "flexible": "a",
+    "fija": "a",
+    "organizas": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Horario flexible",
+     "en": "flexible",
+     "estilo": "solid"
+    },
+    {
+     "tipo": "dibujo",
+     "forma": "reloj",
+     "desde": "9:30",
+     "hasta": "14:00",
+     "en": "de nueve"
+    },
+    {
+     "tipo": "chip",
+     "texto": "Franja fija: 9:30 a 14:00",
+     "en": "de nueve",
+     "estilo": ""
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "modo": "D",
+   "kicker": "¿Dudas?",
+   "texto": "¿Dudas sobre tu contrato o tus condiciones? Habla con Administración.",
+   "claves": {
+    "Administración": "a"
+   },
+   "visual": [
+    {
+     "tipo": "chip",
+     "texto": "admon@grupoarestora.com",
+     "en": "tu contrato",
+     "estilo": "solid"
+    }
+   ],
+   "cierre": {
+    "en": "Administración",
+    "titulo_en": "Administración",
+    "titulo": "Tu contrato",
+    "acento": "es la referencia.",
+    "boton": "Hacer la autoevaluación"
+   }
+  }
+ ]
+}
