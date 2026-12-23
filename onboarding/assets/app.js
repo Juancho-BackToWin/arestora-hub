@@ -630,7 +630,49 @@
   }
   function activarCopiar(raiz = document) { raiz.querySelectorAll("[data-copiar]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copiar); b.nextElementSibling.textContent = "Copiado"; } catch (e) { b.nextElementSibling.textContent = "Selecciónalo y cópialo a mano"; } }); }
 
-  async function vistaPanel() {
+  // Editar el tipo de acceso de una persona ya dada de alta (solo administradores; lo impide también la base de datos).
+  const ROLES = { persona: "Persona nueva", responsable: "Responsable de acogida", admin: "Administrador" };
+  const nombreAcceso = p => esRed(p) ? TIPOS[p.tipo] : (ROLES[p.rol] || p.rol);
+  const puedeEditarAcceso = p => perfil.rol === "admin" && !esRed() && p.id !== perfil.id;
+  function formAccesoHTML(p) {
+    const its = (p.itinerarios || []).filter(k => k !== "red");
+    return `<form class="formu" data-acceso style="padding:18px;white-space:normal">
+        <label>Tipo de acceso<select name="tipo">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${(p.tipo || "matriz") === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+        <label class="solo-matriz">Rol<select name="rol">${Object.entries(ROLES).map(([k, t]) => `<option value="${k}" ${p.rol === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+        <div class="solo-matriz" style="font-size:13px;font-weight:600;color:var(--gris)">Itinerarios<span class="checks" style="margin-top:12px">${Object.entries(K.itinerarios).filter(([k]) => k !== "red").map(([k, v]) => `<label><input type="checkbox" name="it" value="${k}" ${(its.length ? its.includes(k) : k === "comun") ? "checked" : ""}> ${esc(v.nombre)}</label>`).join("")}</span></div>
+        <label class="solo-consultor" style="grid-column:1/-1;flex-direction:row;gap:10px;align-items:center"><input type="checkbox" name="previo" style="width:auto" ${p.homologado_previo ? "checked" : ""}> Ya homologado/a: no repite la homologación</label>
+        <p data-nota style="grid-column:1/-1;margin:0;font-size:13px;color:var(--gris)"></p>
+        <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-pri" type="submit">Guardar acceso</button><button class="btn btn-sec" type="button" data-cancelar>Cancelar</button></div>
+        <div class="error" style="grid-column:1/-1" role="alert"></div></form>`;
+  }
+  function activarFormAcceso(f, p, alGuardar, alCancelar) {
+    const err = f.querySelector(".error"), nota = f.querySelector("[data-nota]");
+    const ver = () => {
+      const tipo = f.tipo.value, red = tipo !== "matriz";
+      f.querySelectorAll(".solo-matriz").forEach(e => e.classList.toggle("oculto", red));
+      f.querySelectorAll(".solo-consultor").forEach(e => e.classList.toggle("oculto", tipo !== "consultor"));
+      nota.textContent = (red ? `Recibe el itinerario «${(K.itinerarios.red || {}).nombre || "Red"}» y deja de ver lo reservado al equipo de matriz.`
+        : f.rol.value === "admin" ? "Ve y gestiona todo: personas, accesos, documentos y fichas."
+        : f.rol.value === "responsable" ? "Ve el Panel, da altas y asigna contraseñas, pero no cambia tipos de acceso."
+        : "Solo ve su propio recorrido.") + " Su progreso y sus tests se conservan.";
+    };
+    f.tipo.onchange = ver; f.rol.onchange = ver; ver();
+    f.querySelector("[data-cancelar]").onclick = alCancelar;
+    f.onsubmit = async ev => {
+      ev.preventDefault(); err.textContent = "";
+      const tipo = f.tipo.value, matriz = tipo === "matriz";
+      const cambios = { tipo, rol: matriz ? f.rol.value : "persona", itinerarios: matriz ? [...f.querySelectorAll("[name=it]:checked")].map(x => x.value) : ["red"] };
+      if (!cambios.itinerarios.length) { err.textContent = "Marca al menos un itinerario."; return; }
+      if (tipo === "consultor" && f.previo.checked !== !!p.homologado_previo) Object.assign(cambios, f.previo.checked
+        ? { homologado_previo: true, homologacion_validada: p.homologacion_validada || new Date().toISOString(), homologacion_validada_por: perfil.id }
+        : { homologado_previo: false, homologacion_validada: null, homologacion_validada_por: null });
+      const b = f.querySelector("button[type=submit]"); b.disabled = true;
+      try { await D.cambiarTipoAcceso(p.id, cambios); await alGuardar(`Guardado: ${p.nombre} entra ahora como «${nombreAcceso({ ...p, ...cambios })}». Lo verá al volver a cargar la página.`); }
+      catch (e) { err.textContent = e.message || "No se pudo guardar"; b.disabled = false; }
+    };
+  }
+
+  async function vistaPanel(aviso) {
     if (!esGestor()) return vistaNoEncontrada();
     marco(`<section class="oscuro sec-compacta"><div class="envoltura"><p class="kicker">Panel</p><h1 style="margin-bottom:0">Acogida de <span class="acento">nuevas incorporaciones.</span></h1></div></section>
       <section class="seccion"><div class="envoltura"><div id="pp"><p>Cargando…</p></div></div></section>`, "panel");
@@ -640,22 +682,23 @@
     const orden = { "Pendiente de validar": 0, "Conversación pendiente": 0, "Compromiso pendiente": 1, "Repasando tras suspender": 1, "Test pendiente": 2, "Viendo cápsulas": 3, "Sin empezar": 4, "Completado": 5, "Homologado/a": 5, "Acceso desactivado": 6 };
     lista.sort((a, b) => ((orden[a.s.estado] ?? 9) - (orden[b.s.estado] ?? 9)) || String(b.s.ultima || "").localeCompare(String(a.s.ultima || "")));
     const filas = lista.map(({ perfil: p, s }) => `<tr>
-        <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(esRed(p) ? TIPOS[p.tipo] : p.rol)}</div></td>
+        <td><b>${esc(p.nombre)}</b><div style="font-size:12px;color:var(--gris)">${esc(p.usuario || "")} · ${esc(nombreAcceso(p))}</div></td>
         <td><div class="mini"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div style="font-size:12px;color:var(--gris);margin-top:4px">${s.vistas.length}/${s.caps.length} cápsulas</div></td>
         <td><span class="estado ${s.clase}">${esc(s.estado)}</span><div style="font-size:12px;color:var(--gris);margin-top:6px;max-width:300px">${esc(s.falta)}</div></td>
         <td style="font-size:13px">${s.ests.map((x, i) => `${esc(x.nombre)}: ${x.e.aprobado ? "<b>aprobado</b>" : x.e.intentos.length ? `${x.e.intentos.length} intento${x.e.intentos.length > 1 ? "s" : ""}, mejor ${s.mejor[i]} %` : "sin hacer"}`).join("<br>")}</td>
         <td style="font-size:13px">${s.listaDudas.length ? s.listaDudas.slice(0, 2).map(d => esc(d.c.id + " · " + d.c.titulo)).join("<br>") : `<span style="color:var(--gris)">—</span>`}</td>
         <td style="font-size:13px;white-space:nowrap">${hace(s.ultima)}</td>
         <td style="white-space:nowrap">${s.estado === "Pendiente de validar" && perfil.rol === "admin" ? `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-validar="${esc(p.id)}">Validar homologación</button> ` : ""}${s.ests.filter(x => x.e.bloqueado).map(x => `<button class="btn btn-pri" style="padding:8px 14px;font-size:13px" data-desb="${esc(p.id)}" data-it="${x.it}">Hablado · desbloquear</button>`).join(" ")}
-          <a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/panel/${esc(p.id)}">Ver ficha</a></td></tr>`).join("");
+          <a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/panel/${esc(p.id)}">Ver ficha</a>${puedeEditarAcceso(p) ? ` <button class="btn btn-sec" type="button" style="padding:8px 14px;font-size:13px" data-editar="${esc(p.id)}" aria-expanded="false">Editar acceso</button>` : ""}</td></tr>`).join("");
     // Dónde cuesta más, sumando a todas las personas
     const glob = {};
     lista.forEach(x => x.s.listaDudas.forEach(d => { const g = glob[d.c.id] = glob[d.c.id] || { c: d.c, n: 0, personas: 0 }; g.n += d.n; g.personas++; }));
     const top = Object.values(glob).sort((a, b) => b.n - a.n).slice(0, 5);
     const cuenta = e => lista.filter(x => x.s.estado === e).length;
     $("#pp").innerHTML = `
+      ${aviso ? `<div class="resultado ok aparece" role="status" style="margin-bottom:24px">${esc(aviso)}</div>` : ""}
       <div class="rejilla" style="margin-bottom:34px">${[["En curso", lista.filter(x => ["Viendo cápsulas", "Test pendiente", "Repasando tras suspender", "Compromiso pendiente"].includes(x.s.estado)).length], ["Sin empezar", cuenta("Sin empezar")], ["Necesitan conversación o validación", cuenta("Conversación pendiente") + cuenta("Pendiente de validar")], ["Completados u homologados", cuenta("Completado") + cuenta("Homologado/a")]].map(([t, n], i) => `<div class="tarjeta ${i === 2 && n ? "destacada" : ""}" style="min-height:0"><span class="num">${esc(t.toUpperCase())}</span><h3 style="font-size:40px;margin:6px 0 0">${n}</h3></div>`).join("")}</div>
-      <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Avance</th><th>Estado y qué le falta</th><th>Tests</th><th>Más dudas en</th><th>Última actividad</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="7">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div>
+      <div style="overflow:auto"><table class="tabla"><thead><tr><th>Persona</th><th>Avance</th><th>Estado y qué le falta</th><th>Tests</th><th>Más dudas en</th><th>Última actividad</th><th></th></tr></thead><tbody>${filas || `<tr><td colspan="7">Todavía no hay nadie dado de alta.</td></tr>`}</tbody></table></div><div id="edacceso"></div>
       ${top.length ? `<p class="kicker" style="margin-top:44px">Dónde cuesta más (todas las personas)</p><div style="overflow:auto"><table class="tabla"><tbody>${top.map(g => `<tr><td><b>${esc(g.c.id)}</b> ${esc(g.c.titulo)}</td><td>${g.n} fallo${g.n > 1 ? "s" : ""}</td><td>${g.personas} persona${g.personas > 1 ? "s" : ""}</td><td><a class="btn btn-sec" style="padding:8px 14px;font-size:13px" href="#/c/${esc(g.c.id)}">Ver cápsula</a></td></tr>`).join("")}</tbody></table></div>
         <p style="font-size:13px;color:var(--gris)">Cuenta las respuestas falladas en autoevaluaciones y tests. Si una cápsula se repite aquí, quizá haya que explicarla mejor.</p>` : ""}
       ${perfil.rol === "admin" ? `<p class="kicker" style="margin-top:48px">Documentos para todo el personal</p>
@@ -676,6 +719,15 @@
         <div style="display:flex;align-items:end"><button class="btn btn-pri" type="submit">Dar de alta</button></div>
         <div class="error" id="ae" style="grid-column:1/-1"></div>
       </form><div id="cred"></div>`;
+    // Editar acceso: el formulario se abre justo debajo de la tabla, para que en el móvil no quede cortado por el desplazamiento lateral
+    const cerrarEd = () => { $("#edacceso").innerHTML = ""; document.querySelectorAll("[data-editar]").forEach(b => b.setAttribute("aria-expanded", "false")); };
+    document.querySelectorAll("[data-editar]").forEach(b => b.onclick = () => {
+      const abierto = b.getAttribute("aria-expanded") === "true"; cerrarEd(); if (abierto) return;
+      const p = lista.find(x => x.perfil.id === b.dataset.editar).perfil, c = $("#edacceso");
+      c.innerHTML = `<p class="kicker" style="margin-top:24px">Editar acceso · ${esc(p.nombre)}</p>${formAccesoHTML(p)}`; b.setAttribute("aria-expanded", "true");
+      activarFormAcceso(c.querySelector("form"), p, async m => { await vistaPanel(m); scrollTo({ top: 0, behavior: "smooth" }); }, () => { cerrarEd(); b.focus(); });
+      c.scrollIntoView({ behavior: "smooth", block: "center" }); c.querySelector("select").focus({ preventScroll: true });
+    });
     document.querySelectorAll("[data-validar]").forEach(b => b.onclick = async () => {
       b.disabled = true;
       try { await D.homologacion(b.dataset.validar, { homologacion_validada: new Date().toISOString(), homologacion_validada_por: perfil.id }); vistaPanel(); } catch (e) { alert(e.message || "No se pudo validar"); b.disabled = false; }
@@ -732,14 +784,14 @@
     };
   }
 
-  async function vistaPersona(id) {
+  async function vistaPersona(id, aviso) {
     if (!esGestor()) return vistaNoEncontrada();
     const ps = await D.personas(); const x = ps.find(q => q.perfil.id === id); if (!x) return vistaNoEncontrada();
     const p = x.perfil, pr = x.progreso, caps = capsDe(p), s = seguimiento(p, pr);
     const av = pr.autovaloracion;
     const puedeGestionar = p.id !== perfil.id && (p.rol !== "admin" || perfil.rol === "admin");
     const dato = (t, v, sub) => `<div class="tarjeta" style="min-height:0"><span class="num">${esc(t)}</span><h3 style="margin:6px 0 0">${v}</h3>${sub ? `<p style="margin:6px 0 0;font-size:13px;color:var(--gris)">${sub}</p>` : ""}</div>`;
-    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(esRed(p) ? TIPOS[p.tipo] : p.rol)} · ${esc((p.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" + "))}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Usuario: ${esc(p.usuario || "")} · Alta: ${fecha(p.alta)}</p></div></section>
+    marco(`<section class="oscuro sec-compacta"><div class="envoltura"><div class="migas"><a href="#/panel">Panel</a></div><p class="kicker">${esc(nombreAcceso(p))} · ${esc((p.itinerarios || ["comun"]).map(i => K.itinerarios[i].nombre).join(" + "))}</p><h1 style="margin-bottom:0">${esc(p.nombre)}</h1><p>Usuario: ${esc(p.usuario || "")} · Alta: ${fecha(p.alta)}</p></div></section>
       <section class="seccion"><div class="envoltura">
         <div class="rejilla" style="margin-bottom:34px">
           ${dato("ESTADO", `<span class="estado ${s.clase}" style="font-size:14px">${esc(s.estado)}</span>`, esc(s.falta))}
@@ -761,12 +813,14 @@
             <p class="kicker" style="margin-top:30px">Autovaloración</p>${av ? `<div class="nada" style="color:var(--noche)">${bloquesDe(p).map(b => `${esc(b.titulo)}: <b>${esc(av.datos[b.id] || "–")}</b>/5`).join("<br>")}${av.datos.mejor ? `<p><b>Explicar mejor:</b> ${esc(av.datos.mejor)}</p>` : ""}${av.datos.util ? `<p><b>Más útil:</b> ${esc(av.datos.util)}</p>` : ""}</div>` : `<div class="nada">Pendiente.</div>`}
             ${esConsultor(p) ? `<p class="kicker" style="margin-top:30px">Homologación</p><div class="nada" style="color:var(--noche)">${p.homologado_previo ? "Ya estaba homologado/a antes de la web: tiene el certificado y ve los vídeos como consulta." : p.homologacion_validada ? `Validada el ${fecha(p.homologacion_validada)}.` : pendienteValidar(p, pr) ? "Ha aprobado y firmado el compromiso. Falta tu OK." : "Aún no ha terminado el test y el compromiso."}
               ${perfil.rol === "admin" ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${pendienteValidar(p, pr) ? `<button class="btn btn-pri" id="validar">Validar homologación</button>` : ""}<button class="btn btn-sec" id="previo">${p.homologado_previo ? "Quitar «ya homologado/a»" : "Marcar como ya homologado/a"}</button></div><span class="error" id="he"></span>` : ""}</div>` : ""}
+            ${puedeEditarAcceso(p) ? `<p class="kicker" style="margin-top:30px">Tipo de acceso</p>${aviso ? `<div class="resultado ok" role="status" style="margin-bottom:14px">${esc(aviso)}</div>` : ""}<div id="edacceso">${formAccesoHTML(p)}</div>` : ""}
             ${puedeGestionar ? `<p class="kicker" style="margin-top:30px">Acceso</p>
               <form class="formu" id="fclave" style="grid-template-columns:1fr;padding:18px">
                 <label>Nueva contraseña<span style="display:flex;gap:8px"><input type="text" name="clave" minlength="8" required style="flex:1"><button class="btn btn-sec" type="button" id="gen" style="padding:8px 12px;font-size:13px">Generar</button></span></label>
                 <div><button class="btn btn-pri" type="submit">Asignar contraseña</button></div><div class="error" id="ce"></div></form><div id="cred"></div>
               <div style="margin-top:18px"><button class="btn btn-sec" id="act">${p.activo ? "Desactivar acceso" : "Reactivar acceso"}</button></div>` : ""}
           </aside></div></div></section>`, "panel");
+    const fa = $("#edacceso form"); if (fa) activarFormAcceso(fa, p, m => vistaPersona(id, m), () => vistaPersona(id));
     const b = $("#act"); if (b) b.onclick = async () => { await D.activar(p.id, !p.activo); vistaPersona(id); };
     const hom = async cambios => { try { await D.homologacion(p.id, cambios); vistaPersona(id); } catch (e) { $("#he").textContent = e.message; } };
     if ($("#validar")) $("#validar").onclick = () => hom({ homologacion_validada: new Date().toISOString(), homologacion_validada_por: perfil.id });

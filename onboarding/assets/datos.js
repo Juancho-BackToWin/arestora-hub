@@ -109,6 +109,10 @@
       const d = leerLS(); const u = Object.values(d.usuarios).find(x => x.id === id); if (!u) throw new Error("No existe esa persona");
       Object.assign(u, cambios); guardarLS(d);
     },
+    async cambiarTipoAcceso(id, cambios) {
+      await prueba.homologacion(id, cambios); const d = leerLS();
+      (d.fichas || []).filter(f => f.user_id === id).forEach(f => { f.grupo = cambios.tipo; }); guardarLS(d);
+    },
     async idDeUsuario(usuario) { const d = leerLS(); const u = d.usuarios[String(usuario).trim().toLowerCase()]; return u ? u.id : null; },
     async miFicha() { const d = leerLS(); return (d.fichas || []).find(f => f.user_id === d.sesion) || null; },
     async guardarMiFicha(f, foto) {
@@ -256,6 +260,16 @@
     async homologacion(id, cambios) {
       const r = await (await c()).from("perfiles").update(cambios).eq("id", id).select("id");
       if (r.error || !r.data || !r.data.length) throw new Error("No se pudo guardar: solo un administrador puede hacerlo");
+    },
+    // Tipo de acceso, rol e itinerarios. Su ficha de Personas cambia de grupo a la vez: de él depende quién la ve.
+    async cambiarTipoAcceso(id, cambios) {
+      await nube.homologacion(id, cambios);
+      try {
+        const cl = await c(), f = ok(await cl.from("fichas").select("id,grupo,publicada").eq("user_id", id).maybeSingle());
+        if (!f || f.grupo === cambios.tipo) return;
+        if (f.publicada) await nube.guardarFicha({ id: f.id, grupo: cambios.tipo });
+        else ok(await cl.from("fichas").update({ grupo: cambios.tipo }).eq("id", f.id));
+      } catch (e) { throw new Error("El acceso se ha cambiado, pero no el grupo de su ficha: cámbialo en Personas."); }
     },
     async idDeUsuario(usuario) {
       const r = ok(await (await c()).from("perfiles").select("id").eq("usuario", String(usuario).trim().toLowerCase()).maybeSingle());

@@ -55,3 +55,7 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - Consultor nuevo: test → compromiso → **«Pendiente de validar»** en el Panel → un admin pulsa «Validar homologación» → certificado (fecha = validación).
 - Ya homologados: casilla «Ya homologado/a» en el alta (o botón en su ficha del Panel). Certificado directo; el itinerario les queda como consulta.
 - «Tu ficha» (`#/ficha`, botón en Personas): cada persona (matriz o red) rellena su ficha, sube su foto a `onboarding/fichas/borradores/<uid>-…` y la envía con consentimiento (`fichas.user_id`, `consentimiento`, `enviada`). Queda como borrador; el admin la revisa y la publica desde Personas (al guardar, la foto pasa a `fichas/matriz/` o `fichas/red/`). No se publica sin consentimiento. Trigger `fichas_propia_normalizar`: quien no es admin no elige grupo, orden ni publicación.
+
+## Editar el tipo de acceso (v25, 23/12/2026)
+- Panel → «Editar acceso» en cada persona (y también dentro de su ficha): cambia tipo (matriz, delegado, consultor), rol, itinerarios y «ya homologado/a». Solo administradores (política `perfiles_admin`); nadie edita su propio acceso, así que siempre queda un administrador.
+- El progreso y los tests se conservan. Si la persona tiene ficha en Personas, cambia de grupo a la vez (`cambiarTipoAcceso` en `datos.js`).
