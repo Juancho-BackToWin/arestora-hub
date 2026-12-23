@@ -64,3 +64,9 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - El catálogo de documentos vive en la tabla `documentos` (SQL en `onboarding/sql/20261223_documentos.sql`): nombre, categoría, quién lo ve (`para`: matriz, seleccion, delegado, consultor), cápsulas donde aparece, oculto. `documentosGenerales` y los `documentos` de cada cápsula en `contenido.js` ya solo alimentan el modo prueba.
 - Página Documentos: agrupada por categorías; cada persona ve solo las suyas. Los administradores tienen «Subir documento», «Editar» (también sustituye el archivo), «Ocultar/Mostrar», «Eliminar» (segundo clic; borra el archivo) y «Ver como» cada tipo de persona. Se pueden crear categorías nuevas al subir o editar.
 - La regla se aplica en la base de datos también al archivo (política `onboarding_leer`): oculto o no destinado a esa persona = tampoco se descarga. Los responsables de matriz ven todo lo no oculto.
+
+## Trámites (v27, 23/12/2026)
+- Tablas `tramites` y `tramites_estado` (SQL en `onboarding/sql/20261223_tramites.sql`). Dos tipos: `aceptar` (leer un documento de Documentos y aceptarlo) y `externo` (se hace fuera: formación en PRL, reconocimiento médico; solo «gestionado», nunca datos ni resultados).
+- Aceptar guarda fecha, declaración, nombre, ruta y huella del archivo. Solo entra por `aceptar_tramite` / `marcar_tramite`; nadie puede editarlo. No es una firma electrónica cualificada.
+- Si se sustituye el archivo de un documento con trámite, el anterior se conserva (solo lo ven administradores) y todos vuelven a aceptar el nuevo.
+- Nacen como borrador; los administradores los activan en «Trámites». El Panel muestra «x/y trámites» y la ficha de cada persona el detalle. Los trámites no condicionan el certificado.

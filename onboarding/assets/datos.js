@@ -70,7 +70,7 @@
       (p.conversaciones = p.conversaciones || []).push({ itinerario, fecha: new Date().toISOString() }); guardarLS(d);
     },
     async urlVideo(ruta) { return "assets/prueba/" + ruta.split("/").pop(); },
-    async urlDocumento(ruta) { return "#"; },
+    async urlDocumento(ruta) { return location.hash; },
     async documentos() {
       const d = leerLS(), yo = Object.values(d.usuarios).find(x => x.id === d.sesion) || {};
       if (!d.documentos) {
@@ -89,6 +89,15 @@
       else d.documentos.push({ ...cambios, ...extra, id: "d" + Date.now(), ruta: "docs/" + archivo.name, oculto: false });
       guardarLS(d);
     },
+    async tramites() {
+      const docs = await prueba.documentos(), d = leerLS(), yo = Object.values(d.usuarios).find(x => x.id === d.sesion) || {};
+      if (!d.tramites) { d.tramites = [["Protocolo de prevención del acoso", "aceptar", "docs/Protocolo-acoso.pdf", true], ["Uso del correo, los equipos y las contraseñas", "aceptar", null, false], ["Formación en prevención de riesgos laborales", "externo", null, true]].map(([nombre, tipo, documento_id, activo], i) => ({ id: "t" + i, nombre, tipo, documento_id, activo, descripcion: "Texto de ejemplo.", para: ["matriz"] })); d.testados = []; guardarLS(d); }
+      return { lista: d.tramites.filter(t => t.activo || yo.rol === "admin").map(t => ({ ...t, documento: docs.find(x => x.id === t.documento_id) || null })), estados: d.testados.filter(e => e.user_id === d.sesion || yo.rol !== "persona") };
+    },
+    async guardarTramite(t) { const d = leerLS(); if (t.id) d.tramites = d.tramites.map(x => x.id === t.id ? { ...x, ...t } : x); else d.tramites.push({ activo: false, ...t, id: "t" + Date.now() }); guardarLS(d); },
+    async borrarTramite(id) { const d = leerLS(); if (d.testados.some(e => e.tramite_id === id)) throw new Error("Ya lo ha hecho alguien: desactívalo en lugar de eliminarlo."); d.tramites = d.tramites.filter(x => x.id !== id); guardarLS(d); },
+    async aceptarTramite(id) { const d = leerLS(), t = d.tramites.find(x => x.id === id), doc = d.documentos.find(x => x.id === t.documento_id); d.testados.push({ tramite_id: id, user_id: d.sesion, documento_ruta: doc.ruta, fecha: new Date().toISOString() }); guardarLS(d); },
+    async marcarTramite(id, user, hecho) { const d = leerLS(); d.testados = d.testados.filter(e => !(e.tramite_id === id && e.user_id === user)); if (hecho) d.testados.push({ tramite_id: id, user_id: user, fecha: new Date().toISOString() }); guardarLS(d); },
     async borrarDocumento(x) { const d = leerLS(); d.documentos = d.documentos.filter(y => y.id !== x.id); guardarLS(d); },
     async personas() {
       const d = leerLS();
@@ -244,11 +253,13 @@
     async documentos() { return ok(await (await c()).from("documentos").select("*").order("orden").order("nombre")); },
     async guardarDocumento(cambios, archivo, previo) {
       const cl = await c(), datos = { ...cambios, actualizado: new Date().toISOString() }, id = datos.id; delete datos.id;
-      let subida = null;
+      let subida = null, enlazado = false;
       if (archivo) {
         const ext = archivo.name.split(".").pop().toLowerCase();
         // Mismo formato: se sustituye en su sitio. Si no, archivo nuevo y se borra el anterior al final.
-        const misma = previo && previo.ruta.toLowerCase().endsWith("." + ext);
+        // Si alguien tiene que aceptar este documento (Trámites), el archivo anterior se conserva como prueba y el nuevo se vuelve a aceptar.
+        enlazado = !!previo && ok(await cl.from("tramites").select("id").eq("documento_id", previo.id).limit(1)).length > 0;
+        const misma = previo && !(enlazado && previo.archivo) && previo.ruta.toLowerCase().endsWith("." + ext);
         const base = datos.nombre.normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").slice(0, 60) || "documento";
         datos.ruta = misma ? previo.ruta : `docs/${base}-${Date.now().toString(36)}.${ext}`;
         await nube.subirDocumento(datos.ruta, archivo); if (!misma) subida = datos.ruta;
@@ -256,10 +267,28 @@
       }
       const r = id ? await cl.from("documentos").update(datos).eq("id", id).select("id") : await cl.from("documentos").insert(datos).select("id");
       if (r.error || !r.data || !r.data.length) { if (subida) await cl.storage.from("onboarding").remove([subida]); throw new Error("No se pudo guardar: solo un administrador puede hacerlo"); }
-      if (subida && previo && previo.archivo) await cl.storage.from("onboarding").remove([previo.ruta]);
+      if (subida && previo && previo.archivo && !enlazado) await cl.storage.from("onboarding").remove([previo.ruta]);
     },
+    // Trámites. Aceptar y marcar pasan por funciones de la base de datos: guardan fecha, documento y huella, y nadie puede editarlos después.
+    async tramites() {
+      const cl = await c(), [t, e] = await Promise.all([cl.from("tramites").select("*, documento:documentos(id,nombre,ruta,tipo,archivo,oculto,para)").order("orden").order("creado"), cl.from("tramites_estado").select("tramite_id,user_id,documento_ruta,fecha").order("fecha", { ascending: false })]);
+      return { lista: ok(t), estados: ok(e) };
+    },
+    async guardarTramite(datos) {
+      const cl = await c(), { id, ...x } = datos; x.actualizado = new Date().toISOString();
+      const r = id ? await cl.from("tramites").update(x).eq("id", id).select("id") : await cl.from("tramites").insert(x).select("id");
+      if (r.error || !r.data || !r.data.length) throw new Error(r.error && r.error.code === "23514" ? "Para tenerlo activo hace falta un documento." : "No se pudo guardar: solo un administrador puede hacerlo");
+    },
+    async borrarTramite(id) {
+      const r = await (await c()).from("tramites").delete().eq("id", id).select("id");
+      if (r.error && r.error.code === "23503") throw new Error("Ya lo ha hecho alguien: desactívalo en lugar de eliminarlo.");
+      if (r.error || !r.data || !r.data.length) throw new Error("No se pudo eliminar: solo un administrador puede hacerlo");
+    },
+    async aceptarTramite(id) { const r = await (await c()).rpc("aceptar_tramite", { p_id: id }); if (r.error) throw new Error("No se pudo guardar: " + r.error.message); },
+    async marcarTramite(id, user, hecho) { const r = await (await c()).rpc("marcar_tramite", { p_id: id, p_user: user, p_hecho: hecho }); if (r.error) throw new Error("No se pudo guardar: " + r.error.message); },
     async borrarDocumento(d) {
       const cl = await c(), r = await cl.from("documentos").delete().eq("id", d.id).select("id");
+      if (r.error && r.error.code === "23503") throw new Error("Se usa en Trámites: ocúltalo o quítalo antes de su trámite.");
       if (r.error || !r.data || !r.data.length) throw new Error("No se pudo eliminar: solo un administrador puede hacerlo");
       if (d.archivo) { const b = await cl.storage.from("onboarding").remove([d.ruta]); if (b.error) throw new Error("Ya no aparece en la lista, pero el archivo no se pudo borrar del almacén."); }
     },
