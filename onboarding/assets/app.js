@@ -1204,7 +1204,8 @@
 .compromiso blockquote{margin:18px 0;padding:18px 22px;border-radius:14px;background:var(--claro);font-size:17px;line-height:1.6}
 .linkedin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--claro);border-radius:14px;padding:14px 18px;margin-top:14px}
 .linkedin code{font:inherit;font-weight:600;color:var(--noche)}
-@media(max-width:620px){.ficha-det{grid-template-columns:1fr}.ficha-det-foto{max-width:220px}.modal{padding:0}.modal-caja{border-radius:0;min-height:100%}}`;
+@media(max-width:620px){.ficha-det{grid-template-columns:1fr}.ficha-det-foto{max-width:220px}.modal{padding:0}.modal-caja{border-radius:0;min-height:100%}}
+@media(max-width:1120px){.nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--noche);flex-direction:column;padding:10px 20px 18px}.nav.abierto{display:flex}.menu-movil{display:block;margin-left:auto}}`;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
