@@ -5,7 +5,7 @@
 ## Última actualización: 23/12/2026
 
 ### Hecho el 23/12/2026 · Onboarding v29 · Cápsula C12 corregida
-- **Petición de Juancho:** el día extra de vacaciones y la jornada dependen del contrato. Corregidos texto, claves y test; el vídeo antiguo se retira hasta tener el nuevo (pieza en `onboarding/piezas/C12.json`, guion pendiente de su OK).
+- **Petición de Juancho:** el día extra de vacaciones depende del contrato, y la cápsula no habla de la jornada, solo del horario flexible. Corregidos texto, claves y test; vídeo nuevo (0:55).
 
 ### Hecho el 23/12/2026 · Onboarding v28 · Convenio, protección de datos y PRL
 - **Petición de Juancho:** añadir protección de datos, convenio con enlace para ver si está actualizado, ficha de información y evaluación de riesgos del puesto. Detalle en `onboarding/LEEME.md`.

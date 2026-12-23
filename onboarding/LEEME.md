@@ -78,6 +78,6 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - SQL en `onboarding/sql/20261223_documentos_enlace.sql`.
 
 ## C12 corregida (contenido y app v29, 23/12/2026)
-- Según el Manual de Acogida (v. 261126): 23 días laborables por convenio y +1 solo con contrato indefinido o anual; la jornada es la del contrato (la completa, 40 h, hoy 38 h 30 min por acuerdo interno). Antes la cápsula lo daba para todos.
-- El vídeo antiguo (`videos/C12.mp4`) se retira (`video: null`, modo lectura) hasta subir el nuevo. Pieza: `onboarding/piezas/C12.json`. Al subirlo, restaurar `video` y `subtitulos`, actualizar `duracion` y publicar versión nueva.
+- Según el Manual de Acogida (v. 261126): 23 días laborables por convenio y +1 solo con contrato indefinido o anual. Decisión de Juancho: la cápsula no habla de la jornada; sí del horario flexible con franja fija.
+- Vídeo nuevo con voz oficial (0:55), pieza en `onboarding/piezas/C12.json`. Se sube desde el Panel («Subida en bloque», `C12.mp4` y `C12.vtt`), que sustituye al antiguo, antes de publicar la v29.
 - «Ver como»: ya no salen a los administradores los documentos sin archivo ni enlace.

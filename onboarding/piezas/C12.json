@@ -91,12 +91,19 @@
    "id": "s04",
    "modo": "L",
    "kicker": "Horario",
-   "texto": "El horario es flexible, con una franja fija: de nueve y media a dos.",
+   "texto": "Y el horario es flexible. Hay una franja fija, de nueve y media a dos, y el resto lo organizas tú, dentro de unos márgenes.",
    "claves": {
     "flexible": "a",
-    "fija": "a"
+    "fija": "a",
+    "organizas": "a"
    },
    "visual": [
+    {
+     "tipo": "chip",
+     "texto": "Horario flexible",
+     "en": "flexible",
+     "estilo": "solid"
+    },
     {
      "tipo": "dibujo",
      "forma": "reloj",
@@ -106,52 +113,15 @@
     },
     {
      "tipo": "chip",
-     "texto": "9:30 a 14:00",
+     "texto": "Franja fija: 9:30 a 14:00",
      "en": "de nueve",
-     "estilo": "solid"
+     "estilo": ""
     }
-   ],
-   "revisar": [
-    "media a"
    ]
   },
   {
    "id": "s05",
    "modo": "D",
-   "kicker": "Jornada",
-   "texto": "La jornada es la que marca tu contrato. La completa es de cuarenta horas semanales que, por acuerdo interno, hoy se quedan en treinta y ocho y media: el viernes sales antes.",
-   "claves": {
-    "contrato": "a",
-    "cuarenta": "a",
-    "viernes": "a"
-   },
-   "mostrar": {
-    "cuarenta": "40",
-    "treinta y ocho y media": "38 h 30 min"
-   },
-   "visual": [
-    {
-     "tipo": "chip",
-     "texto": "La de tu contrato",
-     "en": "la que marca",
-     "estilo": "solid"
-    },
-    {
-     "tipo": "reescribe",
-     "antes": "40 h",
-     "despues": "38 h 30 min",
-     "en": "cuarenta horas",
-     "cambio": "treinta y",
-     "etiqueta": "Jornada completa, a la semana"
-    }
-   ],
-   "revisar": [
-    "y ocho"
-   ]
-  },
-  {
-   "id": "s06",
-   "modo": "L",
    "kicker": "¿Dudas?",
    "texto": "¿Dudas sobre tu contrato o tus condiciones? Habla con Administración.",
    "claves": {
