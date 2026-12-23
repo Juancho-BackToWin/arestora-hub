@@ -2,7 +2,11 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 22/12/2026
+## Última actualización: 23/12/2026
+
+### Hecho el 23/12/2026 · Onboarding v25 · Editar el tipo de acceso
+- **Petición de Juancho:** poder editar en el Panel de la acogida el tipo de acceso de cada persona. Botón «Editar acceso» en cada fila y en su ficha: tipo, rol, itinerarios y «ya homologado/a». Solo administradores. Detalle en `onboarding/LEEME.md`.
+- Probado en 390 y 1280 px en modo prueba, y el permiso en la base de datos (administrador sí, responsable no).
 
 ### Hecho el 22/12/2026 · v5.9.9 · Cerebro de Autoridad (panel `cerebro_aut`)
 - **Petición de Juancho (22/12, 02:43):** un cerebro que lleve de principio a fin las menciones y los enlaces de terceros.
