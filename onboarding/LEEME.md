@@ -70,3 +70,9 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - Aceptar guarda fecha, declaración, nombre, ruta y huella del archivo. Solo entra por `aceptar_tramite` / `marcar_tramite`; nadie puede editarlo. No es una firma electrónica cualificada.
 - Si se sustituye el archivo de un documento con trámite, el anterior se conserva (solo lo ven administradores) y todos vuelven a aceptar el nuevo.
 - Nacen como borrador; los administradores los activan en «Trámites». El Panel muestra «x/y trámites» y la ficha de cada persona el detalle. Los trámites no condicionan el certificado.
+
+## Enlaces oficiales, convenio y PRL (v28, 23/12/2026)
+- Un documento puede ser un enlace (`enlace`) en vez de un archivo, y llevar una página donde ver si sigue vigente (`comprobar`). El convenio apunta al BOE: XIX Convenio (BOE-A-2025-7766) y tablas 2026 (BOE-A-2026-9024).
+- Lo que no tiene ni archivo ni enlace solo lo ven los administradores («Falta el archivo»).
+- `tramites.compromiso = false`: la persona declara solo que lo ha recibido y leído (ficha y evaluación de riesgos).
+- SQL en `onboarding/sql/20261223_documentos_enlace.sql`.

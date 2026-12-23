@@ -86,7 +86,7 @@
       await prueba.documentos(); const d = leerLS();
       const extra = archivo ? { archivo: true, tipo: archivo.name.split(".").pop().toUpperCase() } : {};
       if (cambios.id) d.documentos = d.documentos.map(x => x.id === cambios.id ? { ...x, ...cambios, ...extra } : x);
-      else d.documentos.push({ ...cambios, ...extra, id: "d" + Date.now(), ruta: "docs/" + archivo.name, oculto: false });
+      else d.documentos.push({ ...cambios, ...extra, ruta: "docs/" + (archivo ? archivo.name : ""), ...cambios, id: "d" + Date.now(), oculto: false });
       guardarLS(d);
     },
     async tramites() {
