@@ -2,7 +2,12 @@
 
 > Se actualiza al cerrar cada tarea. Plan y reglas en `docs/HUB_MAESTRO.md`.
 
-## Última actualización: 23/12/2026
+## Última actualización: 24/12/2026
+
+### Hecho el 24/12/2026 · v5.9.10 · Cerebro I+D+i (panel `cerebro_idi`)
+- **Petición de Juancho (24/12, 00:13):** ver en el Hub que el Cerebro I+D+i y el recolector de los ordenadores funcionan.
+- **Catálogo:** herramienta nueva `cerebro-idi` (Dirección Arestora). **Portada:** línea en `PANELES` y `CEREBROS`; **cerebro.html:** entrada `cerebro_idi`. **Supabase:** `hub_paneles_app` (`cerebro_idi` → `cerebro-idi`).
+- Lo publica la tarea «Cerebro I+D+i» (lunes, miércoles y viernes, 13:36, nube). Manual y registros, en la carpeta de Drive del Cerebro.
 
 ### Hecho el 23/12/2026 · Onboarding v30 · Subtítulos
 - Fallo encontrado al revisar C12: al activar los subtítulos de cualquier cápsula desaparecía el vídeo. Corregido (detalle en `onboarding/LEEME.md`).
