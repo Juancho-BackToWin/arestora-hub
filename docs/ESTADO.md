@@ -4,6 +4,10 @@
 
 ## Última actualización: 23/12/2026
 
+### Hecho el 23/12/2026 · Onboarding v26 · Documentos por categorías y gestión por el administrador
+- **Petición de Juancho:** agrupar los documentos por categorías y que el administrador pueda subir, ocultar y eliminar. Detalle en `onboarding/LEEME.md`; SQL en `onboarding/sql/20261223_documentos.sql`.
+- Probado en 390 y 1280 px en modo prueba, y los permisos en la base de datos por tipo de persona.
+
 ### Hecho el 23/12/2026 · Onboarding v25 · Editar el tipo de acceso
 - **Petición de Juancho:** poder editar en el Panel de la acogida el tipo de acceso de cada persona. Botón «Editar acceso» en cada fila y en su ficha: tipo, rol, itinerarios y «ya homologado/a». Solo administradores. Detalle en `onboarding/LEEME.md`.
 - Probado en 390 y 1280 px en modo prueba, y el permiso en la base de datos (administrador sí, responsable no).

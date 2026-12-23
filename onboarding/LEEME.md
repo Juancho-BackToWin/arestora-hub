@@ -59,3 +59,8 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 ## Editar el tipo de acceso (v25, 23/12/2026)
 - Panel → «Editar acceso» en cada persona (y también dentro de su ficha): cambia tipo (matriz, delegado, consultor), rol, itinerarios y «ya homologado/a». Solo administradores (política `perfiles_admin`); nadie edita su propio acceso, así que siempre queda un administrador.
 - El progreso y los tests se conservan. Si la persona tiene ficha en Personas, cambia de grupo a la vez (`cambiarTipoAcceso` en `datos.js`).
+
+## Documentos por categorías y gestionables (v26, 23/12/2026)
+- El catálogo de documentos vive en la tabla `documentos` (SQL en `onboarding/sql/20261223_documentos.sql`): nombre, categoría, quién lo ve (`para`: matriz, seleccion, delegado, consultor), cápsulas donde aparece, oculto. `documentosGenerales` y los `documentos` de cada cápsula en `contenido.js` ya solo alimentan el modo prueba.
+- Página Documentos: agrupada por categorías; cada persona ve solo las suyas. Los administradores tienen «Subir documento», «Editar» (también sustituye el archivo), «Ocultar/Mostrar», «Eliminar» (segundo clic; borra el archivo) y «Ver como» cada tipo de persona. Se pueden crear categorías nuevas al subir o editar.
+- La regla se aplica en la base de datos también al archivo (política `onboarding_leer`): oculto o no destinado a esa persona = tampoco se descarga. Los responsables de matriz ven todo lo no oculto.

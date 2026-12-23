@@ -71,6 +71,25 @@
     },
     async urlVideo(ruta) { return "assets/prueba/" + ruta.split("/").pop(); },
     async urlDocumento(ruta) { return "#"; },
+    async documentos() {
+      const d = leerLS(), yo = Object.values(d.usuarios).find(x => x.id === d.sesion) || {};
+      if (!d.documentos) {
+        const K = window.CONTENIDO, base = x => ({ id: x.ruta, nombre: x.nombre, ruta: x.ruta, tipo: x.tipo, oculto: false, archivo: true });
+        d.documentos = [...K.documentosGenerales.map(x => ({ ...base(x), categoria: x.para ? "PAMEE" : "Conoce Arestora", para: x.para || (x.soloMatriz ? ["matriz"] : ["matriz", "delegado", "consultor"]), capsulas: x.capsulas || [] })),
+          ...K.bloques.flatMap(b => b.capsulas).flatMap(c => (c.documentos || []).map(x => ({ ...base(x), categoria: "Selección · Guías", para: ["seleccion"], capsulas: [c.id] })))];
+        guardarLS(d);
+      }
+      const tipo = yo.tipo || "matriz";
+      return d.documentos.filter(x => yo.rol === "admin" || (!x.oculto && (x.para.includes(tipo) || (x.para.includes("seleccion") && yo.itinerarios.includes("seleccion")) || (tipo === "matriz" && yo.rol === "responsable"))));
+    },
+    async guardarDocumento(cambios, archivo) {
+      await prueba.documentos(); const d = leerLS();
+      const extra = archivo ? { archivo: true, tipo: archivo.name.split(".").pop().toUpperCase() } : {};
+      if (cambios.id) d.documentos = d.documentos.map(x => x.id === cambios.id ? { ...x, ...cambios, ...extra } : x);
+      else d.documentos.push({ ...cambios, ...extra, id: "d" + Date.now(), ruta: "docs/" + archivo.name, oculto: false });
+      guardarLS(d);
+    },
+    async borrarDocumento(x) { const d = leerLS(); d.documentos = d.documentos.filter(y => y.id !== x.id); guardarLS(d); },
     async personas() {
       const d = leerLS();
       return Object.values(d.usuarios).map(({ clave, ...u }) => ({ perfil: u, progreso: d.progreso[u.id] || progresoVacio() }));
@@ -198,8 +217,8 @@
       const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 60 * 3));
       return d.signedUrl;
     },
-    async urlDocumento(ruta) {
-      const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 30, { download: true }));
+    async urlDocumento(ruta, nombre) {
+      const d = ok(await (await c()).storage.from("onboarding").createSignedUrl(ruta, 60 * 30, { download: nombre ? nombre.replace(/[\\/:*?"<>|]+/g, "-") + "." + ruta.split(".").pop() : true }));
       return d.signedUrl;
     },
     async personas() {
@@ -216,9 +235,33 @@
       if (r.error) throw new Error(r.error.message.includes("different") ? "La nueva contraseña debe ser distinta" : "No se pudo cambiar la contraseña");
     },
     async subirDocumento(ruta, archivo) {
-      const ext = ruta.split(".").pop().toLowerCase(), tipos = { mp4: "video/mp4", vtt: "text/vtt", pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+      const ext = ruta.split(".").pop().toLowerCase(), tipos = { mp4: "video/mp4", vtt: "text/vtt", pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
       const r = await (await c()).storage.from("onboarding").upload(ruta, archivo, { upsert: true, contentType: tipos[ext] || archivo.type || "application/octet-stream" });
       if (r.error) throw new Error("No se pudo subir: solo un administrador puede hacerlo");
+      if (ruta.startsWith("docs/")) await (await c()).from("documentos").update({ archivo: true }).eq("ruta", ruta);
+    },
+    // Catálogo de documentos (tabla documentos). La base de datos filtra lo que ve cada persona y solo deja escribir a administradores.
+    async documentos() { return ok(await (await c()).from("documentos").select("*").order("orden").order("nombre")); },
+    async guardarDocumento(cambios, archivo, previo) {
+      const cl = await c(), datos = { ...cambios, actualizado: new Date().toISOString() }, id = datos.id; delete datos.id;
+      let subida = null;
+      if (archivo) {
+        const ext = archivo.name.split(".").pop().toLowerCase();
+        // Mismo formato: se sustituye en su sitio. Si no, archivo nuevo y se borra el anterior al final.
+        const misma = previo && previo.ruta.toLowerCase().endsWith("." + ext);
+        const base = datos.nombre.normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").slice(0, 60) || "documento";
+        datos.ruta = misma ? previo.ruta : `docs/${base}-${Date.now().toString(36)}.${ext}`;
+        await nube.subirDocumento(datos.ruta, archivo); if (!misma) subida = datos.ruta;
+        datos.tipo = ext === "jpeg" ? "JPG" : ext.toUpperCase(); datos.archivo = true;
+      }
+      const r = id ? await cl.from("documentos").update(datos).eq("id", id).select("id") : await cl.from("documentos").insert(datos).select("id");
+      if (r.error || !r.data || !r.data.length) { if (subida) await cl.storage.from("onboarding").remove([subida]); throw new Error("No se pudo guardar: solo un administrador puede hacerlo"); }
+      if (subida && previo && previo.archivo) await cl.storage.from("onboarding").remove([previo.ruta]);
+    },
+    async borrarDocumento(d) {
+      const cl = await c(), r = await cl.from("documentos").delete().eq("id", d.id).select("id");
+      if (r.error || !r.data || !r.data.length) throw new Error("No se pudo eliminar: solo un administrador puede hacerlo");
+      if (d.archivo) { const b = await cl.storage.from("onboarding").remove([d.ruta]); if (b.error) throw new Error("Ya no aparece en la lista, pero el archivo no se pudo borrar del almacén."); }
     },
     async asignarClave(id, clave) {
       const r = await (await c()).functions.invoke("clave-persona", { body: { id, clave } });
