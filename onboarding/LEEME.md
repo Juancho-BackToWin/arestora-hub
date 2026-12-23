@@ -76,3 +76,8 @@ Para publicar cambios: minificar, subir a `marca/app/vN+1/` y cambiar la versió
 - Lo que no tiene ni archivo ni enlace solo lo ven los administradores («Falta el archivo»).
 - `tramites.compromiso = false`: la persona declara solo que lo ha recibido y leído (ficha y evaluación de riesgos).
 - SQL en `onboarding/sql/20261223_documentos_enlace.sql`.
+
+## C12 corregida (contenido y app v29, 23/12/2026)
+- Según el Manual de Acogida (v. 261126): 23 días laborables por convenio y +1 solo con contrato indefinido o anual; la jornada es la del contrato (la completa, 40 h, hoy 38 h 30 min por acuerdo interno). Antes la cápsula lo daba para todos.
+- El vídeo antiguo (`videos/C12.mp4`) se retira (`video: null`, modo lectura) hasta subir el nuevo. Pieza: `onboarding/piezas/C12.json`. Al subirlo, restaurar `video` y `subtitulos`, actualizar `duracion` y publicar versión nueva.
+- «Ver como»: ya no salen a los administradores los documentos sin archivo ni enlace.

@@ -459,7 +459,7 @@
     let todos = null; try { todos = await D.documentos(); } catch (e) {}
     const gestiona = admin && !verComo;
     // Lo que aún no tiene archivo ni enlace solo lo ve quien gestiona
-    const docs = (todos || []).filter(d => (gestiona || disponible(d)) && !(admin && verComo) || (!d.oculto && (d.para.includes(verComo) || (verComo === "seleccion" && d.para.includes("matriz")))));
+    const docs = (todos || []).filter(d => (gestiona || disponible(d)) && (!(admin && verComo) || (!d.oculto && (d.para.includes(verComo) || (verComo === "seleccion" && d.para.includes("matriz"))))));
     const mias = new Set(capsDe(perfil).map(c => c.id));
     const cats = [...new Set(docs.map(d => d.categoria))].sort((x, y) => { const i = CATEGORIAS.indexOf(x), j = CATEGORIAS.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || x.localeCompare(y, "es"); });
     const pie = d => { const cs = d.capsulas.filter(x => admin || mias.has(x)); return [cs.length ? `Se explica en ${esc(cs.join(", "))}` : "", gestiona ? `Lo ven: ${esc(d.para.map(k => PUBLICOS[k] || k).join(", "))}` : ""].filter(Boolean).join(" · "); };
