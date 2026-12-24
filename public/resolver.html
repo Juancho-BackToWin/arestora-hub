@@ -143,7 +143,7 @@ document.addEventListener("click", async ev => {
   /* Los cerebros entienden OK, NO y CAMBIA. «Ya está hecho» llega como OK con ese comentario: comprueban, no ejecutan.
      «Arréglalo tú» sin solución escrita llega como CAMBIA con la orden; con solución, como OK a esa solución. */
   if(r === "HECHO"){ r = "OK"; com = "Ya está hecho"; }
-  if(r === "ARREGLA"){ if(o.solucion) r = "OK"; else { r = "CAMBIA"; com = "Arréglalo tú. Busca la causa, corrígela y comprueba el resultado. Si algo exige a una persona, deja la solución con los pasos y el enlace exacto."; } }
+  if(r === "ARREGLA"){ if(o.solucion){ r = "OK"; com = "Solución: " + o.solucion.slice(0, 600); } else { r = "CAMBIA"; com = "Arréglalo tú. Busca la causa, corrígela y comprueba el resultado. Si algo exige a una persona, deja la solución con los pasos y el enlace exacto."; } }
   const bs = caja.querySelectorAll("button"); bs.forEach(x => x.disabled = true);
   try{
     await HubPend.responder(o, r, com);

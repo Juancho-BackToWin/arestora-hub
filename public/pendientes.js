@@ -105,8 +105,12 @@ const queDe = o => atiendeA(o) === o.panel ? o.t : `[${PANELES[o.panel].nombre}]
 /* ---------- Lo contestado ya no se vuelve a pedir ----------
    Decisión: queda contestada. Incidencia: se da por encargada 72 h; si sigue fallando después, vuelve a salir. */
 function respuestaDe(o, R){
-  return arr(R).find(r => r.panel === atiendeA(o) && ((r.item_id && r.item_id === (o.id || o.clave)) || norma(r.que) === norma(queDe(o)))
-    && (o.tipo === "decidir" ? horasDesde(r.creado) < 24*30 : horasDesde(r.creado) < 72)) || null;
+  const d = Date.parse(o.desde || "");
+  const r = arr(R).find(r => (r.panel === atiendeA(o) || r.panel === o.panel) && (isNaN(d) || Date.parse(r.creado) >= d) && ((r.item_id && r.item_id === (o.id || o.clave)) || norma(r.que) === norma(queDe(o)) || (o.bloqueo && o.idBase && r.item_id === o.idBase))
+    && (o.tipo === "decidir" ? horasDesde(r.creado) < 24*30 : horasDesde(r.creado) < 72));
+  // El cerebro la atendió y después la ha vuelto a publicar: sigue abierta (mismo criterio que cerebro.html).
+  if(r && r.que_hizo && o.pub > Date.parse(r.leido || r.creado) + 9e5) return null;
+  return r || null;
 }
 
 /* Lo que espera una decisión en un panel (también lo usan los globos de las tarjetas). */
@@ -143,10 +147,10 @@ function lista(P, R, ve){
   for(const k of Object.keys(CEREBROS)){
     if(!ve(k)) continue;
     const s = semaforoCerebro(P[k]), bl = arr(P[k] && P[k].datos && P[k].datos.bloqueos).filter(b => b && b.que);
-    bl.forEach(b => L.push(punto(k, "arreglar", b.que, {...b, id:b.id || "INC-" + huella(b.que)}, {bloqueo:true})));
+    bl.forEach(b => L.push(punto(k, "arreglar", b.que, {...b, id:"INC-" + (b.id || huella(b.que))}, {bloqueo:true, idBase:String(b.id || ""), pub:Date.parse(P[k].datos.ultima_pasada || "")})));
     // El semáforo solo es un punto propio si nada más lo explica (bloqueos o decisiones pendientes) o si el cerebro está parado.
     if(s.c !== "verde" && (s.parado || !(bl.length || L.some(o => o.panel === k && o.tipo === "decidir"))))
-      L.push(punto(k, "arreglar", `${CEREBROS[k].nombre} · ${s.t.toLowerCase()}: ${s.m}`, {id:"INC-semaforo-" + k}, {de:"Vigilancia del Hub", parado:!!s.parado}));
+      L.push(punto(k, "arreglar", `${CEREBROS[k].nombre} · ${s.t.toLowerCase()}: ${s.m}`, {id:s.parado ? "INC-parado-" + String(P[k] && P[k].datos.proxima_pasada || "").slice(0, 16) : "INC-semaforo-" + k}, {de:"Vigilancia del Hub", parado:!!s.parado}));
   }
   arr(P.lab && P.lab.datos.salud).filter(s => s && s.estado === "rojo").forEach(s =>
     L.push(punto("lab", "arreglar", `${s.k}: ${s.texto}`, {id:"INC-salud-" + huella(s.k)}, {de:"Salud de las automatizaciones"})));

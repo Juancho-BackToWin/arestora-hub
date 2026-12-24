@@ -112,7 +112,7 @@ en `pintarCifras()`.
 | F17 | Semáforo del Cerebro Deporte Seguro (verde funciona, amarillo algún fallo, rojo no funciona) en «Cómo va», en la tarjeta de DeporteSeguro y en «Te necesita» | Hecha (v5.9) |
 | F18 | Cerebro de marketing en el Hub y página común de todos los cerebros (`cerebro.html`) | Hecha (v5.9.2) |
 | F19 | Cerebro del Ranking (`cerebro_rk`) y, para todos los cerebros: responder OK / No / «Cambia algo» desde su página (`hub_responder_cerebro`), «Tus respuestas» con lo que hizo el Cerebro (`hub_cerebro_mis_respuestas`, columna `que_hizo`) y «Novedades del Cerebro» (`datos.novedades`, también acepta `informe` y `siguiente`) | Hecha (v5.9.4) |
-| F20 | «Resolver»: cada pendiente del Hub abre una pantalla para decidirlo o corregirlo, con respuesta y con lo que se hizo | Hecha (v5.9.11) |
+| F20 | «Resolver»: cada pendiente del Hub abre una pantalla para decidirlo o corregirlo, con respuesta y con lo que se hizo | Hecha (v5.9.13) |
 | F16 | Usuarios y accesos: administradores (Juancho y María José), acceso por herramienta y por parte de cada herramienta, registro de cambios, «Mi cuenta» para cambiar la contraseña | Hecha (v5.8) |
 
 ---
