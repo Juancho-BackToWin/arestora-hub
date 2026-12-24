@@ -48,15 +48,16 @@ se agrupa es el acceso, no los datos: los del seller siguen en su aplicación y 
 | Accesos | `hub_accesos` (cuenta, herramienta = id del catálogo, `secciones` o todas). Las partes de cada herramienta están en `hub_secciones` (qué llaves del panel protege cada una) y el panel de cada herramienta en `hub_paneles_app`. Funciones: `hub_es_admin()`, `hub_puede(app, seccion)`, `hub_mis_permisos()`. Pantalla: `usuarios.html` (solo administración; «Mi cuenta» para todos). Altas y contraseñas: función `hub-usuarios`. Cada cambio queda en `hub_registro` |
 | Paneles privados | Tabla `hub_paneles` (clave, datos jsonb, actualizado, origen) en `captacion-arestora`. Lectura directa solo administración; el resto lee con `hub_panel(clave)`, que quita las partes sin permiso |
 | Cómo se escriben | Las tareas programadas llaman a `hub_publicar(clave, datos, origen)`; Red BTW y el Lab llaman a `hub_recibir(panel, ficha, datos)` con su ficha |
-| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller`, `cerebro_ds`, `cerebro_mkt`, `cerebro_myp` (Mente y Personas), `cerebro_rk` (Ranking), `cerebro_red` (Red BTW) `cerebro_aut` (Autoridad) y `cerebro_idi` (I+D+i) (cerebros: mismo contrato, rojo si no publica 3 h después de su próxima pasada; detalle común en `cerebro.html?c=<panel>`; para añadir uno, una línea en `CEREBROS` y otra en `PANELES` de `hub.html` y en `CEREBROS` de `cerebro.html`) |
+| Paneles actuales | `tareas`, `publicidad`, `red`, `lab`, `geo`, `ranking`, `odoo`, `seller`, `cerebro_ds`, `cerebro_mkt`, `cerebro_myp` (Mente y Personas), `cerebro_rk` (Ranking), `cerebro_red` (Red BTW) `cerebro_aut` (Autoridad) y `cerebro_idi` (I+D+i) (cerebros: mismo contrato, rojo si no publica 3 h después de su próxima pasada; detalle común en `cerebro.html?c=<panel>`; para añadir uno, una línea en `CEREBROS` y otra en `PANELES` de `pendientes.js` y en `CEREBROS` de `cerebro.html`) |
 | Contrato de avisos | Un panel avisa a Juancho poniendo en `datos.esperan_ok` una lista de `{que}`; Red y Lab usan `datos.pendientes` con `{texto, enlace}`. La portada los junta en «Te necesita». Al guardar, la base de datos quita de `esperan_ok` lo cerrado en `hub_avisos_cerrados` (botón «Ya está resuelto») y aparta en `esperan_ok_caducados` lo que tenga `desde` de hace más de 14 días |
 | Cifra norte de los cerebros | Campo opcional `datos.norte` = `{nombre, valor, meta, periodo, estado (verde/amarillo/rojo), nota}`. `cerebro.html` lo enseña arriba, encima de las cifras. Una sola cifra de negocio por cerebro; sin dato, «—» (v5.9.8) |
+| Resolver desde el enlace | **Regla (Juancho, 24/12/2026): todo lo que sale en el Hub, en un correo o en un push y hay que resolver lleva un enlace donde se corrige o se decide.** `resolver.html?p=<panel>&i=<id>` abre un punto; `?p=<panel>`, los de un panel; sin nada, todos. Qué está pendiente lo decide `pendientes.js` (única fuente: `PANELES`, `CEREBROS`, semáforo y enlaces), que usan la portada, `resolver.html` y los demás paneles. Cada punto puede traer `id` (estable), `enlace` y `enlace_texto` (dónde se corrige), `solucion` y `quien` (`claude`/`juancho`); además se convierten en botones las direcciones https del propio texto. Lo contestado en un panel sin cerebro va al cerebro que lo atiende (`atiende()`; por defecto `cerebro_mkt`) con `[Nombre del panel]` delante. Las incidencias llevan `item_id` `INC…` y vuelven a salir a las 72 h si siguen fallando. Red BTW y Seller se deciden en su aplicación: el enlace lleva a esa pantalla |
 | Salud | La portada avisa si un panel lleva más horas sin actualizar que su límite (tareas 14 h, publicidad 26 h, red, lab y seller 1 h, geo 8 días) y lista las automatizaciones en rojo de `lab.datos.salud` |
 | Versión | `public/version.json` lleva una huella; si no coincide con la de `hub.html`, el botón «Actualizar» se enciende |
 
 **Para añadir una fuente nueva a «Te necesita» o a «Cómo va»** no se toca la lógica de cada
 herramienta: la herramienta (o una tarea programada) publica su panel en `hub_paneles` con el
-contrato de arriba, y en `hub.html` se añade una línea a `PANELES` y, si aporta cifra, una tarjeta
+contrato de arriba, y en `pendientes.js` se añade una línea a `PANELES` y, si aporta cifra, una tarjeta
 en `pintarCifras()`.
 
 ---
@@ -111,6 +112,7 @@ en `pintarCifras()`.
 | F17 | Semáforo del Cerebro Deporte Seguro (verde funciona, amarillo algún fallo, rojo no funciona) en «Cómo va», en la tarjeta de DeporteSeguro y en «Te necesita» | Hecha (v5.9) |
 | F18 | Cerebro de marketing en el Hub y página común de todos los cerebros (`cerebro.html`) | Hecha (v5.9.2) |
 | F19 | Cerebro del Ranking (`cerebro_rk`) y, para todos los cerebros: responder OK / No / «Cambia algo» desde su página (`hub_responder_cerebro`), «Tus respuestas» con lo que hizo el Cerebro (`hub_cerebro_mis_respuestas`, columna `que_hizo`) y «Novedades del Cerebro» (`datos.novedades`, también acepta `informe` y `siguiente`) | Hecha (v5.9.4) |
+| F20 | «Resolver»: cada pendiente del Hub abre una pantalla para decidirlo o corregirlo, con respuesta y con lo que se hizo | Hecha (v5.9.11) |
 | F16 | Usuarios y accesos: administradores (Juancho y María José), acceso por herramienta y por parte de cada herramienta, registro de cambios, «Mi cuenta» para cambiar la contraseña | Hecha (v5.8) |
 
 ---

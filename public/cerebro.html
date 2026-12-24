@@ -49,6 +49,7 @@ h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:7
 .ok h2 b{font-size:clamp(30px,9vw,44px);color:var(--nacc);line-height:1}
 .ok ul{list-style:none;margin:10px 0 0;padding:0}
 .ok li{border-top:1px solid var(--nline);padding:11px 0 12px;font-size:15px}
+.ok li a{color:var(--nacc);overflow-wrap:anywhere}
 .ok li small{display:block;color:var(--nmute);font-size:12.5px}
 .resp{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .resp button{font:600 13.5px Poppins,system-ui,sans-serif;border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer;border:1px solid var(--nline);background:transparent;color:#fff}
@@ -93,6 +94,7 @@ footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
 <footer id="pie"></footer>
 </div>
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script>
 (function(){
 "use strict";
@@ -147,7 +149,7 @@ function lista(titulo, items, fila, vacio){
 function pintar(p){
   const D = p.datos || {}, s = semaforo(p);
   $("#act").textContent = D.ultima_pasada ? `Última pasada${D.tipo_pasada ? ` (${esc(D.tipo_pasada)})` : ""}: ${fecha(D.ultima_pasada)} · próxima: ${fecha(D.proxima_pasada)}` : "Aún sin pasadas registradas";
-  $("#sem").innerHTML = `<div class="sem" data-c="${s.c}" role="status"><i aria-hidden="true"></i><div><b>${esc(s.t)}${D.modo ? ` · modo ${esc(String(D.modo).toLowerCase())}` : ""}</b><span>${esc(s.m)}</span></div></div>`;
+  $("#sem").innerHTML = `<div class="sem" data-c="${s.c}" role="status"><i aria-hidden="true"></i><div><b>${esc(s.t)}${D.modo ? ` · modo ${esc(String(D.modo).toLowerCase())}` : ""}</b><span>${esc(s.m)}</span>${s.c !== "verde" ? `<span style="display:block;margin-top:4px"><a style="color:var(--nacc)" href="${esc(HubPend.url(k))}">Resolver →</a></span>` : ""}</div></div>`;
   const obj = arr(D.objetivos);
   const cumplen = obj.filter(o => o.estado === "verde").length;
   const cif = $("#cifras"); cif.hidden = false;
@@ -159,7 +161,7 @@ function pintar(p){
     <div class="cifra"><b>${arr(D.aprendido).length || arr(D.aprendizajes).length}</b><span>aprendizajes en 7 días</span></div>`;
   const ok = arr(D.esperan_ok).filter(x => x && (x.que || x.tarea));
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu OK" : "esperan tu OK"}</h2>
-    <ul>${ok.map((x, i) => `<li>${esc(x.que || x.tarea)}${(x.por_que || x.porque) ? `<small>${esc(x.por_que || x.porque)}</small>` : ""}${x.coste ? `<small>Coste: ${esc(x.coste)}</small>` : ""}${x.nota ? `<small>${esc(x.nota)}</small>` : ""}${x.si_no_respondes ? `<small>Si no respondes: ${esc(x.si_no_respondes)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}
+    <ul>${ok.map((x, i) => `<li>${HubPend.conEnlaces(x.que || x.tarea)}${enlace(x.enlace) ? ` <a href="${esc(x.enlace)}" target="_blank" rel="noopener">${esc(x.enlace_texto || "Abrir")}</a>` : ""}${(x.por_que || x.porque) ? `<small>${esc(x.por_que || x.porque)}</small>` : ""}${x.coste ? `<small>Coste: ${esc(x.coste)}</small>` : ""}${x.nota ? `<small>${esc(x.nota)}</small>` : ""}${x.si_no_respondes ? `<small>Si no respondes: ${esc(x.si_no_respondes)}</small>` : ""}${x.desde ? `<small>Desde ${fecha(x.desde)}</small>` : ""}
       <div class="resp" data-i="${i}"><button type="button" class="si" data-r="OK">OK</button><button type="button" data-r="NO">No</button><button type="button" data-r="CAMBIA">Cambia algo</button></div></li>`).join("")}</ul>
     <p class="nota" style="color:var(--nmute)">Tu respuesta le llega al Cerebro en su próxima pasada. Abajo ves si ya la ha leído y qué ha hecho.</p></div>` : "";
   responder(ok);
@@ -167,7 +169,7 @@ function pintar(p){
   const html = [];
   if(D.resumen) html.push(`<section><h2>Lo que tienes que saber</h2><div class="resumen">${esc(D.resumen)}</div></section>`);
   html.push(lista("Novedades del Cerebro", arr(D.novedades).concat(arr(D.informe).map(x => ({fecha:x.fecha, texto:x.texto || x.que, nivel:x.nivel, enlace:x.enlace}))).slice(0, 15), n => `<div class="fila"><span class="pill ${color(n.nivel)}">${esc(n.nivel === "rojo" ? "Importante" : n.nivel === "amarillo" ? "Atención" : "Info")}</span>${esc(n.texto || n.que)}<span class="m">${fecha(n.fecha)}${enlace(n.enlace) ? ` · <a href="${esc(n.enlace)}" target="_blank" rel="noopener">Ver</a>` : ""}</span></div>`));
-  html.push(lista("Lo que no ha podido hacer", arr(D.bloqueos), x => `<div class="fila"><span class="pill rojo">Bloqueado</span>${esc(x.que)}<span class="m">${x.por_que ? esc(x.por_que) : ""}${x.desde ? " · desde " + fecha(x.desde) : ""}</span></div>`));
+  html.push(lista("Lo que no ha podido hacer", arr(D.bloqueos), x => `<div class="fila"><span class="pill rojo">Bloqueado</span>${esc(x.que)}<span class="m">${x.por_que ? esc(x.por_que) : ""}${x.desde ? " · desde " + fecha(x.desde) : ""} · <a href="${esc(HubPend.url(k, x.id || "INC-" + HubPend.huella(x.que)))}">Resolver →</a></span></div>`));
   html.push(lista("Objetivos", obj, o => {
     const pct = Number(o.progreso_pct);
     return `<div class="fila"><span class="pill ${color(o.estado)}">${esc(o.estado === "verde" ? "En meta" : o.estado === "rojo" ? "Lejos" : o.estado === "amarillo" ? "En camino" : "Sin medir")}</span><b>${esc(o.nombre)}</b>

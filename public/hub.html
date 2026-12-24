@@ -86,6 +86,9 @@
   .tn .de{display:block;font-size:12.5px;color:var(--suave);margin-top:2px}
   .tn a.ir{flex:none;align-self:center;font:700 13px inherit;color:var(--azul);text-decoration:none;padding:8px 12px;border-radius:10px;background:#EEF3FE;white-space:nowrap}
   .tn a.ir:hover{background:#DFE8FD}
+  .tn + .todo{display:block;padding:13px 16px;border-top:1px solid var(--borde);font-size:14px;font-weight:700;color:var(--azul);text-decoration:none}
+  .tn .txt{overflow-wrap:anywhere}
+  .tn .txt > .que{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
   .calma{padding:18px 16px;font-size:15px;color:var(--verde)}
   .aviso-entrar{padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:15px}
   .btn{display:inline-block;text-align:center;padding:11px 16px;border-radius:12px;font:700 14.5px inherit;border:0;cursor:pointer;text-decoration:none}
@@ -198,8 +201,9 @@
 </div></footer>
 
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script>
-const HUELLA = "hub-v5910-20261224";
+const HUELLA = "hub-v5911-20261224";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 const num = v => (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v);
@@ -211,102 +215,29 @@ let conSesion = false;
 let PERM = null;       // permisos de la cuenta (hub_mis_permisos): {acceso, admin, nombre, apps}
 const puedeApp = app => !PERM || HubSesion.puedeCon(PERM, app);
 
-/* Paneles privados que alimentan la portada. limite_h: cuántas horas puede pasar sin
-   actualizarse antes de avisar (los mismos límites que usa cada panel en su banda). */
-const PANELES = {
-  tareas:     {nombre:"Tareas programadas", url:"tareas.html",        limite_h:14},
-  publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
-  leads:      {nombre:"Leads de Meta",       url:"publicidad.html",    limite_h:14},
-  leads_web:  {nombre:"Leads de la web",     url:"publicidad.html",    limite_h:14},
-  webs:       {nombre:"Estado de las webs",  url:"hub.html",           limite_h:3},
-  red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1},
-  lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
-  geo:        {nombre:"Visibilidad IA",      url:"visibilidad-ia.html",limite_h:8*24+2},
-  ranking:    {nombre:"Ranking RRHH",        url:"ranking-rrhh.html",  limite_h:26},
-  odoo:       {nombre:"Odoo",                url:"https://odoo.grupoarestora.com/", limite_h:26},
-  seller:     {nombre:"Aresstore Seller Hub", url:"https://aresstore-seller-hub.vercel.app/#gestion/vivo", limite_h:1},
-  /* El Cerebro no usa límite fijo: dice cuándo es su próxima pasada y el semáforo lo calcula (semaforoCerebro). */
-  cerebro_ds: {nombre:"Cerebro Deporte Seguro", url:"cerebro.html?c=cerebro_ds", limite_h:Infinity},
-  cerebro_mkt:{nombre:"Cerebro de marketing", url:"cerebro.html?c=cerebro_mkt", limite_h:Infinity},
-  cerebro_myp:{nombre:"Cerebro de Mente y Personas", url:"cerebro.html?c=cerebro_myp", limite_h:Infinity},
-  cerebro_rk: {nombre:"Cerebro del Ranking",  url:"cerebro.html?c=cerebro_rk",  limite_h:Infinity},
-  cerebro_red:{nombre:"Cerebro de la Red BTW", url:"cerebro.html?c=cerebro_red", limite_h:Infinity},
-  cerebro_aut:{nombre:"Cerebro de Autoridad", url:"cerebro.html?c=cerebro_aut", limite_h:Infinity},
-  cerebro_idi:{nombre:"Cerebro I+D+i", url:"cerebro.html?c=cerebro_idi", limite_h:Infinity}
-};
-/* Cerebros del Hub (22/12/2026): todos con el mismo contrato y el mismo semáforo; cada uno con su
-   página de detalle (cerebro.html?c=<panel>) y su franja en la tarjeta de su herramienta.
-   Para añadir un cerebro nuevo basta una línea aquí y otra en PANELES. */
-const CEREBROS = {
-  cerebro_ds:  {nombre:"Cerebro Deporte Seguro", tarjeta:"deporteseguro"},
-  cerebro_mkt: {nombre:"Cerebro de marketing",   tarjeta:"cerebro-marketing"},
-  cerebro_myp: {nombre:"Cerebro de Mente y Personas", tarjeta:"mente-y-personas"},
-  cerebro_rk:  {nombre:"Cerebro del Ranking",    tarjeta:"ranking-rrhh"},
-  cerebro_red: {nombre:"Cerebro de la Red BTW",  tarjeta:"red-btw"},
-  cerebro_aut: {nombre:"Cerebro de Autoridad",   tarjeta:"cerebro-autoridad"},
-  cerebro_idi: {nombre:"Cerebro I+D+i",          tarjeta:"cerebro-idi"}
-};
+/* Qué paneles hay, el semáforo de los cerebros y lo que espera a Juancho: en pendientes.js, que también
+   usan resolver.html y los demás paneles. */
+const { PANELES, CEREBROS, semaforoCerebro, horasDesde, hace } = HubPend;
 const verCerebro = k => !!(P[k] || (PERM && PERM.admin));
+let R = [];            // lo ya contestado (30 días): no se vuelve a pedir
 
-/* ---------- Semáforo del Cerebro Deporte Seguro (20/12/2026, Juancho) ----------
-   Verde: funciona. Amarillo: funciona con algún fallo. Rojo: el Cerebro no funciona.
-   El color lo decide el Hub, no solo el Cerebro: si no publica a su hora (próxima pasada + 3 h),
-   se pone rojo aunque lo último que dijera fuera verde, porque un cerebro parado no puede avisar. */
-const MARGEN_CEREBRO_H = 3;
-function semaforoCerebro(p){
-  if(!p) return {c:"rojo", t:"No funciona", m:"No hay datos del Cerebro en el Hub: no ha publicado nunca"};
-  const d = p.datos || {};
-  const prox = Date.parse(d.proxima_pasada || "");
-  const ult = d.ultima_pasada || p.actualizado;
-  const hUlt = horasDesde(ult);
-  const tarde = !isNaN(prox) ? (Date.now() - prox) / 36e5 > MARGEN_CEREBRO_H : (hUlt !== null && hUlt > 75);
-  const cuando = hUlt === null ? "" : ` · última pasada hace ${hace(hUlt)}`;
-  if(tarde) return {c:"rojo", t:"No funciona", m:`No ha hecho la pasada prevista${!isNaN(prox) ? " del " + new Date(prox).toLocaleString("es-ES",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}) : ""}${cuando}`};
-  const e = ["verde","amarillo","rojo"].includes(d.estado) ? d.estado : "amarillo";
-  const t = {verde:"Funciona", amarillo:"Algún fallo", rojo:"No funciona"}[e];
-  return {c:e, t, m:String(d.motivo || (e === "verde" ? "Todo medido y sin fallos pendientes" : "Sin motivo indicado")) + cuando, modo:String(d.modo || "")};
-}
-
-/* ---------- Te necesita: todo lo que espera a Juancho, de todos los paneles, en una lista ---------- */
-function pendientesDe(k, d){
-  d = d || {};
-  const enlaceRed = e => /^https:\/\/red\.grupoarestora\.com\//.test(e || "") ? e : "";
-  /* Seller: propuestas de los agentes que esperan tu OK (lo publica gestion-arestora cada 15 min). Solo texto. */
-  if(k === "seller"){
-    const ok = e => /^https:\/\/aresstore-seller-hub\.vercel\.app\//.test(e || "") ? e : "";
-    return (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href: ok(p.enlace) || PANELES.seller.url}));
-  }
-  if(k === "red")  return (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href: enlaceRed(p.enlace) || PANELES.red.url}));
-  if(k === "lab"){
-    const l = (Array.isArray(d.pendientes) ? d.pendientes : []).map(p => ({t:String(p.texto||""), href:PANELES.lab.url}));
-    let visto = null; try{ visto = localStorage.getItem("hub_lab_visto"); }catch(e){}
-    const nuevos = visto && Array.isArray(d.eventos) ? d.eventos.filter(e => e && e.fecha > visto).length : 0;
-    if(nuevos) l.push({t:`${nuevos} ${nuevos === 1 ? "novedad" : "novedades"} en el Lab desde tu última visita`, href:PANELES.lab.url});
-    return l;
-  }
-  return (Array.isArray(d.esperan_ok) ? d.esperan_ok : []).filter(x => x && (x.que || x.tarea)).map(x => ({t:String(x.que || x.tarea), href:PANELES[k].url}));
-}
-function horasDesde(iso){ const t = Date.parse(iso); return isNaN(t) ? null : (Date.now() - t) / 36e5; }
-function hace(h){ return h < 1 ? `${Math.max(1, Math.round(h*60))} min` : h <= 48 ? `${Math.round(h)} h` : `${Math.round(h/24)} días`; }
-
+/* ---------- Te necesita: todo lo que hay que decidir o arreglar, cada cosa con su enlace para resolverla ---------- */
+function pendientesDe(k, d){ return HubPend.lista({[k]:{datos:d, actualizado:new Date().toISOString()}}, R, () => false).filter(o => o.tipo === "decidir" && !o.resp); }
 function listaNecesita(){
-  const L = [];
-  for(const k of Object.keys(PANELES)){
-    const p = P[k]; if(!p) continue;
-    pendientesDe(k, p.datos).forEach(x => L.push({...x, de:PANELES[k].nombre, tipo:"ok"}));
-    const h = horasDesde(p.actualizado);
-    if(h !== null && h > PANELES[k].limite_h)
-      L.push({t:`${PANELES[k].nombre} no se actualiza desde hace ${hace(h)}: la tarea que lo alimenta puede estar parada`, href:PANELES[k].url, de:"Vigilancia del Hub", tipo:"salud"});
-  }
-  // Cerebro Deporte Seguro: amarillo o rojo entra en «Te necesita» (solo para quien puede ver su panel).
+  const todo = HubPend.lista(P, R, verCerebro).filter(o => !o.resp), L = [];
+  todo.filter(o => !o.bloqueo && o.grupo !== "tareas").forEach(o => L.push({t:o.t, de:o.de, href:o.href, tipo:o.tipo === "decidir" ? "ok" : "salud", a:o.fuera ? "Decidir →" : "Resolver →"}));
+  // Los bloqueos de cada cerebro y las tareas en rojo van en una línea por grupo: se abren todos juntos.
   for(const k of Object.keys(CEREBROS)){
-    if(!verCerebro(k)) continue;
-    const sc = semaforoCerebro(P[k]);
-    if(sc.c !== "verde") L.push({t:`${CEREBROS[k].nombre} · ${sc.t.toLowerCase()}: ${sc.m}`, href:PANELES[k].url, de:"Vigilancia del Hub", tipo:"salud"});
+    const b = todo.filter(o => o.bloqueo && o.panel === k); if(!b.length) continue;
+    L.push({t: b.length === 1 ? b[0].t : `${b.length} cosas que no ha podido hacer: ${b.map(o => o.t).join(" · ")}`, de:CEREBROS[k].nombre, href: b.length === 1 ? b[0].href : HubPend.url(k), tipo:"salud", a:"Resolver →"});
   }
-  // Automatizaciones en rojo según la salud del Lab.
-  const sal = P.lab && Array.isArray(P.lab.datos.salud) ? P.lab.datos.salud : [];
-  sal.filter(s => s && s.estado === "rojo").forEach(s => L.push({t:`${s.k}: ${s.texto}`, href:PANELES.lab.url, de:"Salud de las automatizaciones", tipo:"salud"}));
+  const tr = todo.filter(o => o.grupo === "tareas");
+  if(tr.length) L.push({t: tr.length === 1 ? tr[0].t : `${tr.length} tareas programadas en rojo`, de:"Tareas programadas", href: tr.length === 1 ? tr[0].href : HubPend.url("tareas"), tipo:"salud", a:"Resolver →"});
+  // Las novedades del Lab informan: no piden nada, pero se cuentan hasta que se visita su panel.
+  let visto = null; try{ visto = localStorage.getItem("hub_lab_visto"); }catch(e){}
+  const ev = P.lab && P.lab.datos && P.lab.datos.eventos;
+  const nuevos = visto && Array.isArray(ev) ? ev.filter(e => e && e.fecha > visto).length : 0;
+  if(nuevos) L.push({t:`${nuevos} ${nuevos === 1 ? "novedad" : "novedades"} en el Lab desde tu última visita`, de:PANELES.lab.nombre, href:PANELES.lab.url, tipo:"ok", a:"Ver →"});
   return L;
 }
 
@@ -326,8 +257,9 @@ function pintarNecesita(){
   pintarGlobo(n);
   if(!n){ c.innerHTML = `<div class="calma">✓ Nada espera tu intervención. Todos los paneles están al día.</div>`; return; }
   c.innerHTML = `<ul class="tn">${L.map(x => `<li class="${x.tipo}"><span class="ico" aria-hidden="true">${x.tipo === "salud" ? "⚠" : "●"}</span>
-     <span class="txt">${esc(x.t)}<span class="de">${esc(x.de)}</span></span>
-     ${x.href ? `<a class="ir" href="${esc(x.href)}"${/^https?:/.test(x.href) ? ' target="_blank" rel="noopener"' : ""}>Ir →</a>` : ""}</li>`).join("")}</ul>`;
+     <span class="txt"><span class="que">${esc(x.t)}</span><span class="de">${esc(x.de)}</span></span>
+     ${x.href ? `<a class="ir" href="${esc(x.href)}"${/^https?:/.test(x.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(x.a || "Ir →")}</a>` : ""}</li>`).join("")}</ul>
+    <a class="todo" href="resolver.html">Resolver todo en una pantalla →</a>`;
 }
 function pintarGlobo(n){
   $("#marca").innerHTML = "ARESTORA HUB" + (n > 0 ? `<span class="globo" title="${n} ${n === 1 ? "cosa espera" : "cosas esperan"} tu intervención">${n > 99 ? "99+" : n}</span>` : "");
@@ -586,6 +518,7 @@ async function cargarPaneles(){
     const nuevo = {};
     await Promise.all(Object.keys(PANELES).map(async k => { try{ const p = await HubSesion.leerPanel(k); if(p) nuevo[k] = p; }catch(e){} }));
     P = nuevo; pintarTodo();
+    try{ R = await HubPend.respuestas(verCerebro); pintarTodo(); }catch(e){}
   }catch(e){ document.documentElement.classList.remove("comprobando"); pintarTodo(); }
 }
 cargarCatalogo().then(cargarPaneles);
