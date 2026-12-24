@@ -169,7 +169,7 @@ function incidencias(p, s){
 }
 function respuestaDe(x){
   const d = Date.parse(x.desde || "");
-  return RESP.find(r => String(r.item_id || "").startsWith("INC") && (x.id ? r.item_id === x.item : r.que === x.que) && (isNaN(d) || Date.parse(r.creado) >= d));
+  return RESP.find(r => (x.id ? (r.item_id === x.item || r.item_id === String(x.id)) : r.que === x.que) && (isNaN(d) || Date.parse(r.creado) >= d));
 }
 function pintarIncidencias(){
   const sec = document.getElementById("incidencias"); if(!sec) return;
