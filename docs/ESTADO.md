@@ -4,6 +4,12 @@
 
 ## Última actualización: 24/12/2026
 
+### Hecho el 24/12/2026 · v5.9.11 · Incidencias con su solución (todos los cerebros)
+- **Petición de Juancho (24/12, 10:28):** que cada incidencia se cuente en el Hub y se proponga la solución ahí mismo, en el enlace, para dejarla lista.
+- **cerebro.html:** la sección «Incidencias y su solución» sustituye a «Lo que no ha podido hacer» y va la primera. Cada fila de `datos.bloqueos` admite `solucion`, `quien` (`claude` o `juancho`), `enlace` y `enlace_texto`. Botones «Hazlo», «Ya está hecho» y «Cambia algo»; la respuesta va a `hub_cerebro_respuestas` con `item_id` que empieza por `INC`. Si el cerebro no hizo su pasada, la página crea la incidencia sola.
+- **Portada:** los cerebros en amarillo o rojo enlazan en «Te necesita» directamente a sus incidencias («Resolver →»).
+- Contrato completo: `arestora-marketing/sistema/INCIDENCIAS.md`.
+
 ### Hecho el 24/12/2026 · v5.9.10 · Cerebro I+D+i (panel `cerebro_idi`)
 - **Petición de Juancho (24/12, 00:13):** ver en el Hub que el Cerebro I+D+i y el recolector de los ordenadores funcionan.
 - **Catálogo:** herramienta nueva `cerebro-idi` (Dirección Arestora). **Portada:** línea en `PANELES` y `CEREBROS`; **cerebro.html:** entrada `cerebro_idi`. **Supabase:** `hub_paneles_app` (`cerebro_idi` → `cerebro-idi`).
