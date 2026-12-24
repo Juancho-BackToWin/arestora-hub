@@ -72,6 +72,16 @@ section>h2{font-size:19px;margin:0 0 10px;font-weight:700}
 .pill.rojo{background:#FBE3E1;color:#9B2C24}.pill.rojo::before{background:var(--rojo)}
 .barra-p{height:8px;border-radius:99px;background:#EEF0F4;margin-top:6px;overflow:hidden}
 .barra-p i{display:block;height:100%;background:var(--acc)}
+.inc{background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;border-left:5px solid var(--rojo);font-size:14.5px}
+.inc.enviada{border-left-color:var(--ambar)}.inc.hecha{border-left-color:var(--verde)}
+.inc b.t{display:block;font-size:16px;line-height:1.35}
+.inc .m{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.inc .sol{background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px;white-space:pre-line}
+.inc .sol strong{display:block;font-size:12.5px;color:var(--acc)}
+.inc .resp button,.inc .resp a{font:600 13.5px Poppins,system-ui,sans-serif;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer;border:1px solid var(--acc);background:transparent;color:var(--acc);text-decoration:none;display:inline-flex;align-items:center}
+.inc .resp .si{background:var(--acc);color:#fff}
+.inc .resp textarea{background:#fff;color:var(--ink);border-color:var(--line)}
+.inc .resp .msg{color:var(--mute)}
 .vacio{background:var(--card);border-radius:14px;padding:22px;margin-top:20px;color:var(--mute)}
 .nota{font-size:13px;color:var(--mute);margin:6px 0 0}
 footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
@@ -134,7 +144,7 @@ function semaforo(p){
   const prox = Date.parse(d.proxima_pasada || ""), hU = horas(d.ultima_pasada || p.actualizado);
   const tarde = !isNaN(prox) ? (Date.now() - prox) / 36e5 > MARGEN_H : (hU !== null && hU > 75);
   const cuando = hU === null ? "" : ` · última pasada hace ${hace(hU)}`;
-  if(tarde) return {c:"rojo", t:"No funciona", m:`No ha hecho la pasada prevista${!isNaN(prox) ? " del " + fecha(d.proxima_pasada) : ""}${cuando}`};
+  if(tarde) return {c:"rojo", parado:true, t:"No funciona", m:`No ha hecho la pasada prevista${!isNaN(prox) ? " del " + fecha(d.proxima_pasada) : ""}${cuando}`};
   const e = color(d.estado) || "amarillo";
   return {c:e, t:{verde:"Funciona", amarillo:"Algún fallo", rojo:"No funciona"}[e], m:String(d.motivo || "") + cuando};
 }
@@ -142,6 +152,65 @@ function semaforo(p){
 function lista(titulo, items, fila, vacio){
   if(!items.length) return vacio ? `<section><h2>${titulo}</h2><div class="tarjeta"><div class="fila">${vacio}</div></div></section>` : "";
   return `<section><h2>${titulo}</h2><div class="tarjeta">${items.map(fila).join("")}</div></section>`;
+}
+
+/* Incidencias (24/12/2026, Juancho): cada fallo con su solución y el botón para dejarlo resuelto aquí mismo.
+   Salen de datos.bloqueos ({id, que, por_que, desde, solucion, quien, enlace, enlace_texto}); si el cerebro no hizo
+   su pasada, la incidencia la crea la página, porque un cerebro parado no puede avisar.
+   Contrato y quién las resuelve: arestora-marketing/sistema/INCIDENCIAS.md. */
+let RESP = [], INC = [];
+function incidencias(p, s){
+  const D = p.datos || {}, L = [];
+  if(s.parado) L.push({id:"parado-" + String(D.proxima_pasada || "").slice(0, 16), que:`El Cerebro no ha hecho la pasada prevista${D.proxima_pasada ? " del " + fecha(D.proxima_pasada) : ""}`,
+    por_que:"Lo que ves en esta página es de su última pasada y puede estar anticuado.", desde:D.proxima_pasada,
+    solucion:"Claude busca por qué no trabajó su tarea programada, la arregla y publica aquí el estado al día."});
+  arr(D.bloqueos).filter(x => x && x.que).forEach(x => L.push(x));
+  return L.map(x => ({...x, pub:Date.parse(D.ultima_pasada || ""), que:String(x.que), item:"INC-" + String(x.id || "")}));
+}
+function respuestaDe(x){
+  const d = Date.parse(x.desde || "");
+  return RESP.find(r => String(r.item_id || "").startsWith("INC") && (x.id ? r.item_id === x.item : r.que === x.que) && (isNaN(d) || Date.parse(r.creado) >= d));
+}
+function pintarIncidencias(){
+  const sec = document.getElementById("incidencias"); if(!sec) return;
+  if(!INC.length){ sec.hidden = true; return; }
+  sec.hidden = false;
+  sec.innerHTML = `<h2>${INC.length === 1 ? "1 incidencia y su solución" : INC.length + " incidencias y su solución"}</h2>` + INC.map((x, i) => {
+    const r = respuestaDe(x), u = enlace(x.enlace), tuya = x.quien === "juancho";
+    const sol = x.solucion || "Claude busca la causa, propone el arreglo y lo aplica si está dentro de lo que ya tiene autorizado. Si no, te lo pide aquí.";
+    /* Si el cerebro ha vuelto a publicar la incidencia después de atender la respuesta, sigue abierta: se puede responder otra vez. */
+    const sigue = r && r.que_hizo && x.pub > Date.parse(r.leido || r.creado) + 9e5;
+    const pie = r && !sigue ? `<div class="resp"><span class="msg">${r.que_hizo ? "Claude: " + esc(r.que_hizo) : `Enviado el ${fecha(r.creado)}. ${r.leido ? "Leído; en marcha." : "Se atiende en la próxima pasada."}`}</span></div>`
+      : `<div class="resp" data-inc="${i}">${sigue ? `<span class="msg">Sigue abierta. Lo último que hizo Claude: ${esc(r.que_hizo)}</span>` : ""}${tuya && u ? `<a class="si" href="${esc(u)}" target="_blank" rel="noopener">${esc(x.enlace_texto || "Abrir y resolver")}</a>` : ""}
+        ${tuya ? `<button type="button" data-r="HECHO">Ya está hecho</button>` : `<button type="button" class="si" data-r="OK">Hazlo</button>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.enlace_texto || "Ver")}</a>` : ""}`}
+        <button type="button" data-r="CAMBIA">Cambia algo</button></div>`;
+    return `<div class="inc${r && !sigue ? (r.que_hizo ? " hecha" : " enviada") : ""}"><b class="t">${esc(x.que)}</b><span class="m">${esc(x.por_que || "")}${x.desde ? (x.por_que ? " · " : "") + "Desde " + fecha(x.desde) : ""}</span>
+      <div class="sol"><strong>${tuya ? "Lo que tienes que hacer" : "Solución propuesta"}</strong>${esc(sol)}</div>${pie}</div>`;
+  }).join("");
+  sec.querySelectorAll("[data-inc]").forEach(box => {
+    const x = INC[Number(box.dataset.inc)];
+    const aviso = t => { let m = box.querySelector(".msg"); if(!m){ box.insertAdjacentHTML("beforeend", `<span class="msg"></span>`); m = box.querySelector(".msg"); } m.textContent = t; };
+    const enviar = async (r, com) => {
+      if(r === "CAMBIA" && !com){ aviso("Escribe qué hay que cambiar."); return; }
+      box.querySelectorAll("button").forEach(b => b.disabled = true);
+      try{
+        const c = await HubSesion.cliente();
+        const { error } = await c.rpc("hub_responder_cerebro", {p_panel:k, p_item_id:x.item, p_que:x.que, p_respuesta:r, p_comentario:com || null});
+        if(error) throw error;
+        await misRespuestas();
+      }catch(e){ box.querySelectorAll("button").forEach(b => b.disabled = false);
+        aviso(/permiso/.test(String(e && e.message)) ? "Tu cuenta no puede responder a este Cerebro." : "No se ha podido enviar. Vuelve a intentarlo."); }
+    };
+    box.querySelectorAll("button[data-r]").forEach(b => b.onclick = () => {
+      const r = b.dataset.r;
+      if(r === "HECHO") return enviar("OK", "Ya está hecho");
+      if(r === "OK") return enviar("OK", x.solucion ? "Solución: " + String(x.solucion).slice(0, 600) : null);
+      if(box.querySelector("textarea")) return;
+      box.insertAdjacentHTML("beforeend", `<textarea aria-label="Qué hay que cambiar" placeholder="¿Qué hay que cambiar?"></textarea><button type="button" class="si" data-env="1">Enviar</button>`);
+      const ta = box.querySelector("textarea"); ta.focus();
+      box.querySelector("[data-env]").onclick = () => enviar("CAMBIA", ta.value.trim());
+    });
+  });
 }
 
 function pintar(p){
@@ -164,10 +233,10 @@ function pintar(p){
     <p class="nota" style="color:var(--nmute)">Tu respuesta le llega al Cerebro en su próxima pasada. Abajo ves si ya la ha leído y qué ha hecho.</p></div>` : "";
   responder(ok);
 
-  const html = [];
+  INC = incidencias(p, s);
+  const html = [`<section id="incidencias" hidden></section>`];
   if(D.resumen) html.push(`<section><h2>Lo que tienes que saber</h2><div class="resumen">${esc(D.resumen)}</div></section>`);
   html.push(lista("Novedades del Cerebro", arr(D.novedades).concat(arr(D.informe).map(x => ({fecha:x.fecha, texto:x.texto || x.que, nivel:x.nivel, enlace:x.enlace}))).slice(0, 15), n => `<div class="fila"><span class="pill ${color(n.nivel)}">${esc(n.nivel === "rojo" ? "Importante" : n.nivel === "amarillo" ? "Atención" : "Info")}</span>${esc(n.texto || n.que)}<span class="m">${fecha(n.fecha)}${enlace(n.enlace) ? ` · <a href="${esc(n.enlace)}" target="_blank" rel="noopener">Ver</a>` : ""}</span></div>`));
-  html.push(lista("Lo que no ha podido hacer", arr(D.bloqueos), x => `<div class="fila"><span class="pill rojo">Bloqueado</span>${esc(x.que)}<span class="m">${x.por_que ? esc(x.por_que) : ""}${x.desde ? " · desde " + fecha(x.desde) : ""}</span></div>`));
   html.push(lista("Objetivos", obj, o => {
     const pct = Number(o.progreso_pct);
     return `<div class="fila"><span class="pill ${color(o.estado)}">${esc(o.estado === "verde" ? "En meta" : o.estado === "rojo" ? "Lejos" : o.estado === "amarillo" ? "En camino" : "Sin medir")}</span><b>${esc(o.nombre)}</b>
@@ -182,8 +251,9 @@ function pintar(p){
   html.push(lista("Decisiones en prueba", arr(D.decisiones), x => `<div class="fila"><b>${esc(x.id || "")}</b> ${esc(x.que)}<span class="m">${x.evalua ? "Se evalúa el " + esc(x.evalua) : ""}${x.estado ? " · " + esc(x.estado) : ""}</span></div>`));
   html.push(lista("Lo próximo", arr(D.proximo).concat(arr(D.proximos), arr(D.siguiente).map(x => ({que:x.texto || x.que, cuando:x.cuando}))), x => `<div class="fila">${esc(x.que)}<span class="m">${esc(x.cuando || "")}</span></div>`));
   html.push(`<section id="misresp" hidden></section>`);
-  $("#main").innerHTML = html.join("") || `<div class="vacio">El Cerebro aún no ha publicado detalle.</div>`;
-  misRespuestas();
+  $("#main").innerHTML = html.join("");
+  pintarIncidencias();
+  misRespuestas().then(() => { if(location.hash === "#incidencias" && !pintar.ido){ pintar.ido = true; const q = document.getElementById("incidencias"); if(q && !q.hidden) q.scrollIntoView(); } });
 }
 
 /* Responder desde el Hub (22/12/2026, para todos los cerebros): OK, No o «Cambia algo» con comentario.
@@ -225,7 +295,9 @@ async function misRespuestas(){
   try{
     const c = await HubSesion.cliente();
     const { data, error } = await c.rpc("hub_cerebro_mis_respuestas", {p_panel:k});
-    if(error || !arr(data).length) return;
+    if(error) return;
+    RESP = arr(data); pintarIncidencias();
+    if(!RESP.length) return;
     sec.hidden = false;
     sec.innerHTML = `<h2>Tus respuestas (30 días)</h2><div class="tarjeta">${arr(data).map(r => `<div class="fila"><span class="pill ${r.leido ? "verde" : "amarillo"}">${r.leido ? "Leída" : "Pendiente"}</span><b>${esc(r.respuesta === "OK" ? "OK" : r.respuesta === "NO" ? "No" : "Cambia algo")}</b> · ${esc(r.que)}
       <span class="m">${fecha(r.creado)}${r.comentario ? " · " + esc(r.comentario) : ""}${r.que_hizo ? " · El Cerebro: " + esc(r.que_hizo) : r.leido ? " · Leída el " + fecha(r.leido) : ""}</span></div>`).join("")}</div>`;
@@ -252,7 +324,7 @@ async function cargar(){
   }
 }
 cargar();
-document.addEventListener("visibilitychange", () => { if(!document.hidden) cargar(); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && !document.querySelector(".resp textarea")) cargar(); });
 })();
 </script>
 </body>
