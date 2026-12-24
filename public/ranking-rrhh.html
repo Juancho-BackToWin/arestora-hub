@@ -35,6 +35,8 @@ h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:7
 .ok h2{margin:0;color:#fff;font-size:16px;display:flex;align-items:baseline;gap:10px}
 .ok h2 b{font-size:clamp(30px,9vw,44px);color:var(--nacc);line-height:1}
 .ok ul{list-style:none;margin:10px 0 0;padding:0}
+.resolver{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;margin-top:9px;border-radius:999px;background:#8FB8EC;color:#0E192F!important;font:600 13.5px Poppins,system-ui,sans-serif;text-decoration:none}
+.resolver:hover{background:#B4D0F3}
 .ok li{border-top:1px solid var(--nline);padding:11px 0 12px;font-size:15px}
 main{padding:4px max(5vw,16px) 30px}
 section{margin-top:26px}
@@ -86,6 +88,7 @@ summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}
 <footer id="pie">Plan maestro en el repositorio arestora-marketing (carpeta ranking). Lo recalcula cada mañana la tarea «Ranking RRHH · control y panel». Un paso solo se da por hecho con su evidencia.</footer>
 </div>
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script src="banda.js"></script>
 <script>
 (function(){
@@ -119,7 +122,7 @@ function pintar(p, rc){
     <div class="cifra"><b>${r.retrasados ?? 0}</b><span>${r.retrasados === 1 ? "paso retrasado" : "pasos retrasados"}</span></div>`;
   const ok = Array.isArray(D.esperan_ok) ? D.esperan_ok.filter(x => x && x.que) : [];
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "te necesita" : "te necesitan"}</h2>
-    <ul>${ok.map(x => `<li>${esc(String(x.que).replace(/^Ranking RRHH · /, ""))}</li>`).join("")}</ul></div>` : "";
+    <ul>${ok.map(x => `<li>${esc(String(x.que).replace(/^Ranking RRHH · /, ""))}<br><a class="resolver" href="${esc(HubPend.url("ranking", x.id, x.que || x.tarea))}">Resolver →</a></li>`).join("")}</ul></div>` : "";
   const pasos = Array.isArray(D.pasos) ? D.pasos : [], porId = Object.fromEntries(pasos.map(x => [x.id, x]));
   const prox = (D.proximos || []).map(id => porId[id]).filter(Boolean);
   const fases = (D.fases || []).map(f => `<div class="fase"><h3>${esc(f.nombre)} ${pill(f.estado)}</h3>

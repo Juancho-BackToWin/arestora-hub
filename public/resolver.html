@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolver · Arestora Hub</title>
+<meta name="theme-color" content="#0E192F">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Resolver (24/12/2026): la pantalla a la que llega todo enlace del Hub, del correo o del móvil cuando hay
+   algo que decidir o corregir. ?p=<panel>&i=<id> abre un punto; ?p=<panel>, los de un panel; sin nada, todos. */
+:root{color-scheme:light;--bg:#EAEEF5;--card:#FFFFFF;--ink:#0E192F;--mute:#5B6478;--line:#DCE2EF;--acc:#254D9D;--night:#0E192F;--nacc:#8FB8EC;--rojo:#9B2C24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto}
+header{background:var(--night);color:#fff;padding:22px max(5vw,16px) 24px}
+.volver{color:var(--nacc);font-size:14px;font-weight:500;text-decoration:none;display:inline-block;min-height:32px}
+.volver:hover{text-decoration:underline}
+h1{font-size:clamp(23px,5.8vw,30px);line-height:1.15;margin:8px 0 4px;font-weight:700}
+header p{margin:0;color:var(--nacc);font-size:14.5px}
+main{padding:6px max(5vw,16px) 40px}
+h2{font-size:17px;margin:26px 0 10px;font-weight:700}
+.p{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+.p.foco{box-shadow:0 0 0 2px var(--acc)}
+.de{font-size:12.5px;color:var(--mute);margin:0 0 4px}
+.p h3{font-size:16px;line-height:1.4;margin:0;font-weight:600;overflow-wrap:anywhere}
+.p h3 a,.dato a{color:var(--acc);font-weight:500}
+.dato{margin:8px 0 0;font-size:14.5px;overflow-wrap:anywhere}
+.dato b{font-weight:600}
+.sol{background:#EEF3FB;border-radius:10px;padding:10px 12px}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.b{font:600 14.5px/1.2 Poppins,system-ui,sans-serif;border-radius:999px;padding:12px 18px;min-height:44px;cursor:pointer;border:1px solid var(--acc);background:#fff;color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;max-width:100%}
+.b.pri{background:var(--acc);color:#fff}
+.b:disabled{opacity:.5;cursor:default}
+.b:focus-visible,.volver:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+textarea{width:100%;min-height:88px;border-radius:10px;border:1px solid var(--line);font:15px/1.45 Poppins,system-ui,sans-serif;padding:10px 12px;margin-top:12px;color:var(--ink);background:#fff}
+label{display:block;font-size:14px;font-weight:600;margin-top:12px}
+label + textarea{margin-top:6px}
+.msg{font-size:14px;margin:12px 0 0;color:#1D6B47;font-weight:500}
+.msg.mal{color:var(--rojo)}
+.pie{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.pie a{color:var(--acc)}
+.vacio{background:var(--card);border-radius:14px;padding:20px;margin-top:20px}
+details{margin-top:26px}
+summary{font-size:15px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc)}
+.r{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:14px;overflow-wrap:anywhere}
+.r span{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="volver" href="hub.html">← Volver al Hub</a>
+  <h1 id="titulo">Resolver</h1>
+  <p id="sub">Comprobando tu sesión…</p>
+</header>
+<main id="main"><div class="vacio">Cargando…</div></main>
+</div>
+<script src="sesion.js"></script>
+<script src="pendientes.js"></script>
+<script>
+(function(){
+"use strict";
+const { PANELES, CEREBROS, esc, conEnlaces } = HubPend;
+const $ = s => document.querySelector(s);
+const q = new URLSearchParams(location.search), qp = q.get("p") || "", qi = q.get("i") || "";
+const fecha = s => { const t = Date.parse(s || ""); return isNaN(t) ? esc(s) : new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"numeric",year:"numeric"}); };
+let P = {}, R = [], PERM = null, L = [], escribiendo = false;
+
+const nombreResp = r => /^Ya está hecho/.test(r.comentario || "") ? "Ya está hecho" : r.respuesta === "OK" ? "OK" : r.respuesta === "NO" ? "No" : "Con instrucciones";
+/* Cuándo lo verá quien lo atiende. Si está parado, se dice. */
+function cuando(o){
+  const a = HubPend.atiendeA(o), p = P[a], n = CEREBROS[a].nombre;
+  if(p && HubPend.semaforoCerebro(p).parado) return `Lo atiende el ${n}, que ahora mismo está parado: puede tardar.`;
+  const t = p && Date.parse(p.datos.proxima_pasada || "");
+  return `Lo atiende el ${n}` + (t && t > Date.now() ? `, en su próxima pasada (${new Date(t).toLocaleString("es-ES",{weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}).` : ", en su próxima pasada.");
+}
+
+function tarjeta(o, foco){
+  const i = L.indexOf(o), d = (t, v) => v ? `<p class="dato"><b>${t}</b> ${conEnlaces(v)}</p>` : "";
+  const persona = o.quien === "juancho";
+  const enl = o.enlaces.map((e, n) => `<a class="b${(persona || o.fuera) && n === 0 ? " pri" : ""}" href="${esc(e.url)}"${/^https:/.test(e.url) ? ' target="_blank" rel="noopener"' : ""}>${esc(e.t)}</a>`).join("");
+  const bot = (r, t, pri) => `<button type="button" class="b${pri ? " pri" : ""}" data-i="${i}" data-r="${r}">${t}</button>`;
+  const botones = o.fuera ? "" : o.tipo === "decidir"
+    ? bot("OK", "OK, adelante", true) + bot("NO", "No") + bot("CAMBIA", "Cambiar o contestar") + bot("HECHO", "Ya está hecho")
+    : bot("ARREGLA", o.solucion ? "Hazlo" : "Arréglalo tú", !persona) + bot("HECHO", "Ya está hecho") + bot("CAMBIA", "Dar instrucciones");
+  return `<article class="p${foco ? " foco" : ""}" id="p${i}"><p class="de">${esc(o.de)}${o.desde ? " · desde el " + fecha(o.desde) : ""}</p>
+    <h3>${conEnlaces(o.t)}</h3>
+    ${d("Por qué:", o.por)}${d("Coste:", o.coste)}${d("Más datos:", o.nota)}${d("Si no respondes:", o.sino)}
+    ${o.solucion ? `<p class="dato sol"><b>Solución propuesta:</b> ${conEnlaces(o.solucion)}</p>` : ""}
+    ${enl ? `<div class="acc">${enl}</div>` : ""}
+    ${botones ? `<div class="acc" data-caja="${i}">${botones}</div>` : ""}
+    <p class="pie">${o.fuera ? "Se decide en su propia aplicación: el botón te lleva a la pantalla." : esc(cuando(o))}${o.fuera ? "" : ` <a href="${esc(PANELES[o.panel].url)}">Ver el panel completo</a>`}</p></article>`;
+}
+function pintar(){
+  const pend = L.filter(o => !o.resp);
+  const foco = qi ? pend.find(o => o.panel === qp && (o.id === qi || o.clave === qi)) : null;
+  const antes = qi && !foco ? L.find(o => o.resp && o.panel === qp && (o.id === qi || o.clave === qi)) : null;
+  const rq = antes ? antes.resp : qi && !foco && PANELES[qp] ? R.find(r => (r.panel === HubPend.atiende(qp) || r.panel === "cerebro_mkt") && (r.item_id === qi || HubPend.huella(r.que) === qi)) : null;
+  const resto = pend.filter(o => o !== foco && (!qp || qi || o.panel === qp));
+  const nombre = qp && PANELES[qp] && !qi ? PANELES[qp].nombre : "";
+  $("#titulo").textContent = nombre ? `Resolver · ${nombre}` : "Resolver";
+  const n = resto.length + (foco ? 1 : 0);
+  $("#sub").textContent = n ? `${n} ${n === 1 ? "cosa pendiente" : "cosas pendientes"}. Decide o corrige aquí mismo.` : "Nada pendiente.";
+  const h = [];
+  if(foco) h.push(`<h2>Lo que has abierto</h2>` + tarjeta(foco, true));
+  else if(qi) h.push(rq
+    ? `<h2>Lo que has abierto</h2><div class="p foco"><h3>Ya está contestado</h3><p class="dato">${conEnlaces(rq.que)}</p><p class="dato"><b>Tu respuesta:</b> ${esc(nombreResp(rq))}${rq.comentario ? " · " + esc(rq.comentario) : ""} (${fecha(rq.creado)})</p><p class="dato"><b>Qué se hizo:</b> ${rq.que_hizo ? conEnlaces(rq.que_hizo) : "aún no se ha ejecutado."}</p></div>`
+    : `<h2>Lo que has abierto</h2><div class="p foco"><h3>Este punto ya no está pendiente en el Hub</h3><p class="dato">Se resolvió, caducó o ha cambiado. Si sigue haciendo falta, volverá a salir aquí.</p></div>`);
+  const corte = h.length;
+  const gr = (t, xs) => { if(xs.length) h.push(`<h2>${t} · ${xs.length}</h2>` + xs.map(o => tarjeta(o)).join("")); };
+  gr("Para decidir", resto.filter(o => o.tipo === "decidir"));
+  gr("Para corregir", resto.filter(o => o.tipo === "arreglar" && o.grupo !== "tareas"));
+  gr("Tareas programadas en rojo", resto.filter(o => o.grupo === "tareas"));
+  // Si se ha abierto un punto concreto, lo demás queda plegado debajo.
+  if(qi && resto.length) h.splice(corte, h.length, `<details><summary>Ver lo demás pendiente · ${resto.length}</summary>${h.slice(corte).join("")}</details>`);
+  if(!n && !qi) h.push(`<div class="vacio">Nada espera tu intervención${nombre ? " en " + esc(nombre) : ""}.${qp ? ' <a href="resolver.html">Ver todo lo pendiente</a>' : ""}</div>`);
+  if(n && qp && !qi) h.push(`<p class="pie"><a href="resolver.html">Ver lo pendiente de todo el Hub</a></p>`);
+  const rs = R.filter(r => !qp || qi || r.panel === HubPend.atiende(qp)).slice(0, 30);
+  if(rs.length) h.push(`<details><summary>Lo que ya has contestado (30 días) · ${rs.length}</summary>${rs.map(r => `<div class="r"><b>${esc(nombreResp(r))}</b> · ${conEnlaces(r.que)}${r.comentario ? `<span>${esc(r.comentario)}</span>` : ""}<span>${esc(CEREBROS[r.panel].nombre)} · ${fecha(r.creado)} · ${r.que_hizo ? "Hecho: " + esc(r.que_hizo) : r.leido ? "Leído, sin resultado anotado" : "Pendiente de leer"}</span></div>`).join("")}</details>`);
+  $("#main").innerHTML = h.join("");
+}
+function aviso(caja, t, mal){ let m = caja.querySelector(".msg"); if(!m){ caja.insertAdjacentHTML("beforeend", `<p class="msg" role="status" style="width:100%"></p>`); m = caja.querySelector(".msg"); } m.textContent = t; m.className = "msg" + (mal ? " mal" : ""); }
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-r]"); if(!b) return;
+  const o = L[Number(b.dataset.i)], caja = b.closest("[data-caja]"); if(!o || !caja) return;
+  let r = b.dataset.r, com = null;
+  if(r === "CAMBIA"){
+    let ta = caja.querySelector("textarea");
+    if(!ta){
+      escribiendo = true;
+      caja.insertAdjacentHTML("beforeend", `<label style="width:100%">${o.tipo === "decidir" ? "¿Qué hay que cambiar o qué contestas?" : "¿Cómo quieres que se arregle?"}<textarea></textarea></label><button type="button" class="b pri" data-i="${b.dataset.i}" data-r="CAMBIA">Enviar</button>`);
+      caja.querySelector("textarea").focus(); return;
+    }
+    com = ta.value.trim(); if(!com){ aviso(caja, "Escribe la respuesta antes de enviar.", true); ta.focus(); return; }
+  }
+  /* Los cerebros entienden OK, NO y CAMBIA. «Ya está hecho» llega como OK con ese comentario: comprueban, no ejecutan.
+     «Arréglalo tú» sin solución escrita llega como CAMBIA con la orden; con solución, como OK a esa solución. */
+  if(r === "HECHO"){ r = "OK"; com = "Ya está hecho"; }
+  if(r === "ARREGLA"){ if(o.solucion){ r = "OK"; com = "Solución: " + o.solucion.slice(0, 600); } else { r = "CAMBIA"; com = "Arréglalo tú. Busca la causa, corrígela y comprueba el resultado. Si algo exige a una persona, deja la solución con los pasos y el enlace exacto."; } }
+  const bs = caja.querySelectorAll("button"); bs.forEach(x => x.disabled = true);
+  try{
+    await HubPend.responder(o, r, com);
+    o.resp = {respuesta:r}; escribiendo = false;
+    caja.innerHTML = ""; aviso(caja, "Enviado. " + cuando(o));
+    const n = L.filter(x => !x.resp).length;
+    $("#sub").textContent = n ? `${n} ${n === 1 ? "cosa pendiente" : "cosas pendientes"} en todo el Hub.` : "Nada pendiente.";
+  }catch(e){
+    bs.forEach(x => x.disabled = false);
+    aviso(caja, /permiso/.test(String(e && e.message)) ? "Tu cuenta no puede decidir esto. Pídeselo a Juancho o a María José." : "No se ha podido enviar. Vuelve a intentarlo.", true);
+  }
+});
+
+async function cargar(){
+  if(escribiendo) return;
+  try{
+    const c = await HubSesion.exigir(); if(!c) return;
+    PERM = await HubSesion.permisos();
+    if(!PERM.acceso){ HubSesion.sinAcceso(PERM); return; }
+    const nuevo = {};
+    let fallos = 0;
+    await Promise.all(Object.keys(PANELES).map(async k => { try{ const p = await HubSesion.leerPanel(k); if(p) nuevo[k] = p; }catch(e){ fallos++; } }));
+    if(fallos === Object.keys(PANELES).length) throw new Error("sin conexión");
+    P = nuevo;
+    const ve = k => !!(P[k] || PERM.admin);
+    R = await HubPend.respuestas(ve);
+    L = HubPend.lista(P, R, ve);
+    pintar();
+  }catch(e){
+    $("#sub").textContent = "No se han podido cargar los datos.";
+    $("#main").innerHTML = `<div class="vacio">Comprueba la conexión y vuelve a intentarlo.</div>`;
+  }
+}
+cargar();
+let ocultoDesde = 0;
+document.addEventListener("visibilitychange", () => { if(document.hidden) ocultoDesde = Date.now(); else if(Date.now() - ocultoDesde > 60000) cargar(); });
+})();
+</script>
+</body>
+</html>

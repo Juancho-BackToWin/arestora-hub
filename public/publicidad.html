@@ -41,6 +41,8 @@ h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:7
 .ok h2{margin:0;color:#fff;font-size:16px;display:flex;align-items:baseline;gap:10px}
 .ok h2 b{font-size:clamp(30px,9vw,44px);color:var(--nacc);line-height:1}
 .ok ul{list-style:none;margin:10px 0 0;padding:0}
+.resolver{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;margin-top:9px;border-radius:999px;background:#8FB8EC;color:#0E192F!important;font:600 13.5px Poppins,system-ui,sans-serif;text-decoration:none}
+.resolver:hover{background:#B4D0F3}
 .ok li{border-top:1px solid var(--nline);padding:11px 0 12px}
 .ok li strong{display:block;color:#fff;font-size:15px;font-weight:600}
 .ok li span{display:block;font-size:14px;color:var(--nmute);margin-top:3px}
@@ -172,6 +174,7 @@ footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
 </div>
 <div class="burbuja" id="burbuja" role="tooltip" hidden></div>
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script src="banda.js"></script>
 <script>
 (function(){
@@ -261,7 +264,7 @@ function pintar(p){
   $("#resumen").textContent = D.resumen || "";
   const ok = Array.isArray(D.esperan_ok) ? D.esperan_ok.filter(x => x && (x.que || x.tarea)) : [];
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b>${ok.length === 1 ? "propuesta espera tu OK" : "propuestas esperan tu OK"}</h2><ul>${ok.map(x =>
-     `<li><strong>${esc(x.que)}</strong>${x.por_que?`<em>${esc(x.por_que)}</em>`:""}<i>${esc(x.tarea||"")}${x.desde?` · desde ${fecha(x.desde)}`:""} · responde en la conversación de esa tarea</i></li>`).join("")}</ul></div>` : "";
+     `<li><strong>${esc(x.que)}</strong>${x.por_que?`<em>${esc(x.por_que)}</em>`:""}<i>${esc(x.tarea||"")}${x.desde?` · desde ${fecha(x.desde)}`:""}</i><a class="resolver" href="${esc(HubPend.url("publicidad", x.id, x.que || x.tarea))}">Resolver →</a></li>`).join("")}</ul></div>` : "";
   const av = Array.isArray(D.avisos) ? D.avisos.filter(Boolean) : [];
   $("#avisos").innerHTML = av.map(a => `<li>${esc(a)}</li>`).join("");
 
