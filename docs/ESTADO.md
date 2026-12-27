@@ -264,4 +264,5 @@ En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de l
 - Nuevas `public/resolver.html` y `public/pendientes.js` (regla y contrato en `HUB_MAESTRO.md` §1). «Te necesita» incluye ahora los `bloqueos` de los cerebros y las tareas en rojo, agrupados en una línea.
 - Botón «Resolver» en Tareas, Publicidad, Ranking, Visibilidad IA, Innovation Lab y en la página de cada cerebro. Los avisos del Seller llevaban a «En vivo», donde no se puede decidir: ahora van a `#gestion/cerebro`, que tiene Aprobar y Rechazar.
 - Sin cambios en la base de datos: usa `hub_responder_cerebro`, `hub_cerrar_aviso` y `hub_cerebro_mis_respuestas`.
-- Pendiente: que las respuestas se atiendan antes de la pasada diaria (tarea «Hub · resolver incidencias» de `arestora-marketing/sistema/INCIDENCIAS.md`, sin crear).
+- Publicado el 27/12/2026 con OK de Juancho (PR #56) y comprobado en producción con su sesión. Las incidencias las atiende «Hub · resolver incidencias» (11:43 y 18:43).
+- v5.9.14 (27/12): el límite de «Leads de Meta» y «Leads de la web» pasa de 14 a 19 h; se actualizan a las 7:20 y 14:20, y avisaban en falso cada madrugada.
