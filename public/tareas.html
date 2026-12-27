@@ -118,10 +118,11 @@ footer{font-size:12px;color:var(--mute);padding:0 max(5vw,18px) 30px}
   <select id="cat" aria-label="Categoría"><option value="">Todas las categorías</option></select>
 </div>
 <main id="lista"><div class="vacio">Cargando…</div></main>
-<footer>Lo actualiza la tarea «Vigilante · tareas programadas» dos veces al día (7:53 y 19:53). El vigilante solo diagnostica y avisa; para pausar, lanzar o arreglar una tarea, pulsa «Pedir a Claude» y pégalo en un chat del proyecto Marketing Arestora.</footer>
+<footer>Lo actualiza la tarea «Vigilante · tareas programadas» dos veces al día (7:53 y 19:53). El vigilante solo diagnostica y avisa; una tarea en rojo se manda arreglar con «Resolver»; para pausar, lanzar o cambiar otra, pulsa «Copiar para un chat» y pégalo en el proyecto Marketing Arestora.</footer>
 </div>
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><p id="dlgT"></p><div class="acciones"><button class="btn" id="dlgOk" type="button">Sí, quitarlo</button><button class="btn sec" id="dlgNo" type="button">Cancelar</button></div></div></div>
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script src="banda.js"></script>
 <script>
 {
@@ -148,15 +149,8 @@ function renderOK(){
  el.className="ok";
  const plural=L.length===1?"propuesta espera tu OK":"propuestas esperan tu OK";
  el.innerHTML=`<div class="cab"><b>${L.length}</b><span>${plural}</span></div><ul>`+L.map(p=>{
-  const u=/^https:\/\//i.test(p.sesion_url||"")?p.sesion_url:"";
-  /* Lo que viene de «archivos» lo dejó preparado una tarea de TEC12 en las carpetas de
-     Arestora: no hay ninguna conversación que abrir, así que mandar ahí a Juancho sería
-     mandarlo a un sitio que no existe. */
-  const resp=u
-   ?`<a class="resp" href="${esc(u)}" target="_blank" rel="noopener">Responder</a>`
-   :p.origen==="archivos"
-   ?`<span class="alt">Está preparado en los archivos de Arestora, no en una conversación. Dale el visto bueno a la tarea que lo dejó listo.</span>`
-   :`<span class="alt">Abre la conversación de la tarea «${esc(p.tarea||"sin nombre")}»${p.desde?" del "+esc(fmt(p.desde)):""} en tu lista de chats de Claude y responde ahí.</span>`;
+  /* Se decide en el Hub (24/12/2026): ya no hay que buscar la conversación de la tarea. */
+  const resp=`<a class="resp" href="${esc(HubPend.url("tareas",p.id,p.que||p.tarea))}">Resolver →</a>`;
   const d=hace(p.desde);
   return `<li><b>${esc(p.tarea||"Sin nombre")}</b>`
    +(p.que?`<span class="q">${esc(p.que)}</span>`:"")
@@ -195,7 +189,7 @@ function ficha(f,e,s){const ej=(e.ejecuciones||[]).slice(0,10);
 ${row("Riesgos",esc((f.riesgos||[]).join(" · ")))}
  ${row("Reorientación pendiente",esc(f.reorientacion))}
  <div><dt>Últimas ejecuciones</dt><dd>${ej.length?`<table><thead><tr><th>Fecha</th><th class="n">Duración</th><th>Resultado</th></tr></thead><tbody>${ej.map(x=>`<tr><td>${fmt(x.fecha)}</td><td class="n">${dur(x.dur_s)}</td><td>${esc(x.resultado)}</td></tr>`).join("")}</tbody></table>`:"Sin ejecuciones registradas todavía."}</dd></div></dl>
- <div class="acciones"><button class="btn" data-pedir="${esc(f.id||f.nombre)}">Pedir a Claude</button></div>
+ <div class="acciones">${s==="rojo"?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(HubPend.url("tareas","INC-"+(f.id||HubPend.huella(f.nombre))))}">Resolver →</a>`:""}<button class="btn${s==="rojo"?" sec":""}" data-pedir="${esc(f.id||f.nombre)}">Copiar para un chat</button></div>
  <div class="aviso" id="msg"></div></div>`}
 function confirmar(t){return new Promise(ok=>{$("#dlgT").textContent=t;$("#dlg").classList.add("on");$("#dlgOk").focus();
  const fin=v=>{$("#dlg").classList.remove("on");$("#dlgOk").onclick=$("#dlgNo").onclick=null;ok(v)};$("#dlgOk").onclick=()=>fin(true);$("#dlgNo").onclick=()=>fin(false)})}

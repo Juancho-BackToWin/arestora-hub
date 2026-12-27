@@ -35,6 +35,8 @@ h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:7
 .ok h2{margin:0;color:#fff;font-size:16px;display:flex;align-items:baseline;gap:10px}
 .ok h2 b{font-size:clamp(30px,9vw,44px);color:var(--nacc);line-height:1}
 .ok ul{list-style:none;margin:10px 0 0;padding:0}
+.resolver{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;margin-top:9px;border-radius:999px;background:#8FB8EC;color:#0E192F!important;font:600 13.5px Poppins,system-ui,sans-serif;text-decoration:none}
+.resolver:hover{background:#B4D0F3}
 .ok li{border-top:1px solid var(--nline);padding:11px 0 12px;font-size:15px}
 main{padding:4px max(5vw,16px) 30px}
 section{margin-top:26px}
@@ -74,6 +76,7 @@ footer{font-size:12.5px;color:var(--mute);padding:6px max(5vw,16px) 34px}
 <footer id="pie">Mide cada lunes si Grupo Arestora aparece cuando alguien pregunta a una IA por lo que hacemos. Fuentes: mediciones del Motor GEO (repositorio arestora-marketing, carpeta visibilidad-ia).</footer>
 </div>
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script src="banda.js"></script>
 <script>
 (function(){
@@ -96,7 +99,7 @@ function pintar(p){
     <div class="cifra"><b>${(D.motores || []).filter(m => m.estado === "activo").length}</b><span>motores midiendo</span></div>`;
   const ok = Array.isArray(D.esperan_ok) ? D.esperan_ok.filter(x => x && (x.que || x.tarea)) : [];
   $("#ok").innerHTML = ok.length ? `<div class="ok"><h2><b>${ok.length}</b> ${ok.length === 1 ? "espera tu OK" : "esperan tu OK"}</h2>
-    <ul>${ok.map(x => `<li>${esc(x.que || x.tarea)}</li>`).join("")}</ul></div>` : "";
+    <ul>${ok.map(x => `<li>${esc(x.que || x.tarea)}<br><a class="resolver" href="${esc(HubPend.url("geo", x.id, x.que || x.tarea))}">Resolver →</a></li>`).join("")}</ul></div>` : "";
   const mot = (D.motores || []).map(m => `<tr><td>${esc(m.nombre)}${m.nota ? `<p class="nota">${esc(m.nota)}</p>` : ""}</td>
     <td><span class="pill ${m.estado === "activo" ? "verde" : ""}">${m.estado === "activo" ? "Activo" : "Descartado"}</span></td>
     <td class="n">${m.estado === "activo" ? pc(m.pct) : "—"}</td><td class="n">${m.anterior_pct == null ? "—" : pc(m.anterior_pct)}</td><td>${fecha(m.fecha)}</td></tr>`).join("");

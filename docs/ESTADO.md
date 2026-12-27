@@ -258,3 +258,10 @@ En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de l
 
 ## 22/12/2026 · Hub v5.9.5 · «Lo que no ha podido hacer» (todos los cerebros)
 - `cerebro.html` enseña `datos.bloqueos` (`[{que, por_que, desde}]`) encima de los objetivos: lo que el cerebro no pudo hacer en su pasada y por qué (sesión caducada, modo automático, ordenador apagado…). Así un fallo silencioso se ve en el Hub.
+
+## 24/12/2026 · Hub v5.9.13 · resolver desde el enlace
+- Orden de Juancho: «todo lo que salga en el Hub y que tenga que resolverse debe darme acceso, en el enlace, a corregirlo o decidir allí; para todo el Hub y todas las comunicaciones».
+- Nuevas `public/resolver.html` y `public/pendientes.js` (regla y contrato en `HUB_MAESTRO.md` §1). «Te necesita» incluye ahora los `bloqueos` de los cerebros y las tareas en rojo, agrupados en una línea.
+- Botón «Resolver» en Tareas, Publicidad, Ranking, Visibilidad IA, Innovation Lab y en la página de cada cerebro. Los avisos del Seller llevaban a «En vivo», donde no se puede decidir: ahora van a `#gestion/cerebro`, que tiene Aprobar y Rechazar.
+- Sin cambios en la base de datos: usa `hub_responder_cerebro`, `hub_cerrar_aviso` y `hub_cerebro_mis_respuestas`.
+- Pendiente: que las respuestas se atiendan antes de la pasada diaria (tarea «Hub · resolver incidencias» de `arestora-marketing/sistema/INCIDENCIAS.md`, sin crear).

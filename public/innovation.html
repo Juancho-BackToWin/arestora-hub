@@ -133,6 +133,7 @@ footer{font-size:12.5px;color:var(--mute);padding:0 max(5vw,18px) 34px}
 <footer>Se actualiza solo cada 15 minutos (lo calcula participa.grupoarestora.com con los datos reales del Lab) y al pulsar «Actualizar ahora». Las automatizaciones salen del cuadro de tareas programadas. Aquí no hay nombres ni correos de participantes: para eso, el panel de validación.</footer>
 </div>
 <script src="sesion.js"></script>
+<script src="pendientes.js"></script>
 <script src="banda.js"></script>
 <script>
 {
@@ -175,9 +176,9 @@ function render(){
 
  let h="";
  // 1. Te necesita
- const items=pend.map(p=>`<li class="item"><span class="dot t-${esc(p.tipo)}"></span><span><b>${esc(p.texto)}</b><span class="p">${({arreglar:"Algo no funciona",ok:"Espera tu OK",revisar:"Revísalo o decide"})[p.tipo]||""}</span>${url(p.enlace)?`<a class="ir" href="${esc(p.enlace)}" target="_blank" rel="noopener">Ir →</a>`:""}</span></li>`)
-  .concat(okLab.map(p=>`<li class="item"><span class="dot t-ok"></span><span><b>${esc(p.que||p.tarea)}</b><span class="p">Espera tu OK · ${esc(p.tarea||"")}${p.desde?" · "+esc(hace(p.desde)):""}</span>${url(p.sesion_url)?`<a class="ir" href="${esc(p.sesion_url)}" target="_blank" rel="noopener">Responder →</a>`:""}</span></li>`));
- h+=seccion("necesita","Te necesita","Lo que no avanza sin ti. Los OK de las tareas te llegan también por correo («Espera tu OK»).",nTe,
+ const items=pend.map(p=>`<li class="item"><span class="dot t-${esc(p.tipo)}"></span><span><b>${esc(p.texto)}</b><span class="p">${({arreglar:"Algo no funciona",ok:"Espera tu OK",revisar:"Revísalo o decide"})[p.tipo]||""}</span><a class="ir" href="${esc(HubPend.url("lab",p.clave?"lab-"+p.clave:"",p.texto))}">Resolver →</a></span></li>`)
+  .concat(okLab.map(p=>`<li class="item"><span class="dot t-ok"></span><span><b>${esc(p.que||p.tarea)}</b><span class="p">Espera tu OK · ${esc(p.tarea||"")}${p.desde?" · "+esc(hace(p.desde)):""}</span><a class="ir" href="${esc(HubPend.url("tareas",p.id,p.que||p.tarea))}">Resolver →</a></span></li>`));
+ h+=seccion("necesita","Te necesita","Lo que no avanza sin ti. «Resolver» abre cada punto para decidirlo o corregirlo.",nTe,
   items.length?`<ul class="lista">${items.join("")}</ul>`:`<div class="vacio">Nada espera tu intervención. El Lab funciona solo.</div>`);
 
  // 2. Novedades
@@ -210,12 +211,12 @@ function render(){
  const ORD={rojo:0,ambar:1,gris:2,verde:3};
  tLab.sort((a,b)=>(ORD[a.semaforo]??2)-(ORD[b.semaforo]??2)||String(a.proxima||"").localeCompare(String(b.proxima||"")));
  h+=seccion("automatizaciones","Automatizaciones del Lab",T?`Las tareas programadas que hacen funcionar el Lab, según el vigilante (${esc(hace(T.ultima_revision||T.generado)||"sin fecha")}).`:"No se ha podido leer el cuadro de tareas.",nAut,
-  tLab.length?`<div class="bloque" style="padding:6px 10px;overflow-x:auto"><table><thead><tr><th></th><th>Tarea</th><th>Próxima</th><th>Estado</th></tr></thead><tbody>${tLab.map(f=>`<tr><td><span class="dot d-${esc(f.semaforo||"gris")}"></span></td><td><b>${esc((f.nombre||"").replace(/ · (TEC12 sin carpetas|nube|Chrome TEC12)$/,""))}</b></td><td>${esc(fmt(f.proxima,true))}</td><td>${esc(f.motivo||"")}</td></tr>`).join("")}</tbody></table></div>`:`<div class="vacio">Sin tareas del Lab en el cuadro.</div>`);
+  tLab.length?`<div class="bloque" style="padding:6px 10px;overflow-x:auto"><table><thead><tr><th></th><th>Tarea</th><th>Próxima</th><th>Estado</th></tr></thead><tbody>${tLab.map(f=>`<tr><td><span class="dot d-${esc(f.semaforo||"gris")}"></span></td><td><b>${esc((f.nombre||"").replace(/ · (TEC12 sin carpetas|nube|Chrome TEC12)$/,""))}</b></td><td>${esc(fmt(f.proxima,true))}</td><td>${esc(f.motivo||"")}${f.semaforo==="rojo"?` <a class="ir" href="${esc(HubPend.url("tareas","INC-"+(f.id||HubPend.huella(f.nombre))))}">Resolver →</a>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="vacio">Sin tareas del Lab en el cuadro.</div>`);
 
  // 6. Salud
  const sal=D.salud||[];
  h+=seccion("salud","Salud del sistema","Si algo de esto se pone en rojo, el Lab deja de funcionar solo.",nSal,
-  `<div class="bloque" style="padding:6px 10px"><table><tbody>${sal.map(s=>`<tr><td style="width:22px"><span class="dot d-${esc(s.estado)}"></span></td><td><b>${esc(s.k)}</b></td><td>${esc(s.texto)}</td></tr>`).join("")}</tbody></table></div>`);
+  `<div class="bloque" style="padding:6px 10px"><table><tbody>${sal.map(s=>`<tr><td style="width:22px"><span class="dot d-${esc(s.estado)}"></span></td><td><b>${esc(s.k)}</b></td><td>${esc(s.texto)}${s.estado==="rojo"?` <a class="ir" href="${esc(HubPend.url("lab","INC-salud-"+HubPend.huella(s.k)))}">Resolver →</a>`:""}</td></tr>`).join("")}</tbody></table></div>`);
 
  // 7. Rumbo
  const bl=(t,xs,cls,dot)=>xs&&xs.length?`<div class="bloque ${cls||""}"><h3><span class="dot d-${dot}"></span>${esc(t)}</h3><ul>${xs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
