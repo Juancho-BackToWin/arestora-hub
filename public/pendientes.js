@@ -11,8 +11,8 @@ const SELLER = "https://aresstore-seller-hub.vercel.app/#gestion/cerebro"; // la
 const PANELES = {
   tareas:     {nombre:"Tareas programadas", url:"tareas.html",        limite_h:14},
   publicidad: {nombre:"Publicidad",          url:"publicidad.html",    limite_h:26},
-  leads:      {nombre:"Leads de Meta",       url:"publicidad.html",    limite_h:14},
-  leads_web:  {nombre:"Leads de la web",     url:"publicidad.html",    limite_h:14, arreglo:{t:"Abrir WordPress", url:"https://grupoarestora.com/wp-admin/"}},
+  leads:      {nombre:"Leads de Meta",       url:"publicidad.html",    limite_h:19},
+  leads_web:  {nombre:"Leads de la web",     url:"publicidad.html",    limite_h:19, arreglo:{t:"Abrir WordPress", url:"https://grupoarestora.com/wp-admin/"}},
   webs:       {nombre:"Estado de las webs",  url:"hub.html",           limite_h:3},
   red:        {nombre:"Red BTW",             url:"red-btw.html",       limite_h:1, fuera:true},
   lab:        {nombre:"Innovation Lab",      url:"innovation.html",    limite_h:1},
