@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abriendo el Seller · Arestora Hub</title>
+<meta name="theme-color" content="#0E192F">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+body{margin:0;min-height:100vh;background:#0E192F;color:#fff;font:16px/1.5 Poppins,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box}
+main{width:100%;max-width:400px}
+h1{font-size:24px;line-height:1.2;margin:0 0 10px}
+p{color:#C9D6EE;margin:0 0 22px}
+.b{display:inline-block;border-radius:999px;padding:12px 22px;font:600 16px Poppins,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;background:#8FB8EC;color:#0E192F;margin-right:10px}
+.s{background:none;color:#8FB8EC;border:1px solid #8FB8EC}
+</style>
+</head>
+<body>
+<main aria-live="polite">
+  <h1 id="t">Abriendo el Seller…</h1>
+  <p id="d">Entras con tu sesión del Hub.</p>
+  <div id="a" hidden><button type="button" class="b" id="r">Reintentar</button><a class="b s" href="hub.html">Volver al Hub</a></div>
+</main>
+<script src="sesion.js"></script>
+<script>
+// Lleva la sesión del Hub al Aresstore Seller Hub (30/12/2026). Pide un acceso de un solo uso para
+// esta misma cuenta (hub-entrar-movil) y lo entrega en el «#», que no viaja a ningún servidor.
+// El destino es fijo: nunca se toma de la dirección. Sin sesión, sesion.js manda a entrar.html y vuelve aquí.
+(function(){
+  const SELLER = "https://aresstore-seller-hub.vercel.app/";
+  const v = new URLSearchParams(location.search).get("v") === "cerebro" ? "cerebro" : "vivo";
+  const $ = id => document.getElementById(id);
+  function fallo(t, d){ $("t").textContent = t; $("d").textContent = d; $("a").hidden = false; }
+  $("r").onclick = () => location.reload();
+  (async () => {
+    try{
+      if(!(await HubSesion.exigir())) return;
+      const p = await HubSesion.permisos();
+      if(!p.acceso || !p.admin){ fallo("Sin acceso al Seller", "Esta cuenta no tiene permiso para esta herramienta."); $("r").hidden = true; return; }
+      const j = await HubSesion.accesoOtroDispositivo();
+      if(!j.token_hash) throw new Error("sin acceso");
+      location.replace(SELLER + "#acceso=" + encodeURIComponent(j.token_hash) + "&v=" + v);
+    }catch(e){ fallo("No se ha podido abrir", "Comprueba la conexión y vuelve a intentarlo."); }
+  })();
+})();
+</script>
+</body>
+</html>
