@@ -266,3 +266,7 @@ En «Enviar» aparece arriba la opción «Enviármelo a mí» con el correo de l
 - Sin cambios en la base de datos: usa `hub_responder_cerebro`, `hub_cerrar_aviso` y `hub_cerebro_mis_respuestas`.
 - Publicado el 27/12/2026 con OK de Juancho (PR #56) y comprobado en producción con su sesión. Las incidencias las atiende «Hub · resolver incidencias» (11:43 y 18:43).
 - v5.9.14 (27/12): el límite de «Leads de Meta» y «Leads de la web» pasa de 14 a 19 h; se actualizan a las 7:20 y 14:20, y avisaban en falso cada madrugada.
+
+## 30/12/2026 · Entrar en el Seller con la sesión del Hub
+- Nueva `public/entrar-seller.html`: el Seller, si no tiene sesión, viene aquí; con la sesión del Hub se pide un acceso de un solo uso (`hub-entrar-movil`) y se vuelve al Seller ya dentro. Sin contraseña ni correo propios. El destino es fijo.
+- El Hub sigue sin leer las tablas de `gestion-arestora`: los datos los pide el Seller a su función `seller-panel`, que solo deja pasar a la cuenta de Juancho.
